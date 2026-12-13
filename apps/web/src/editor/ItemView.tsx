@@ -1,0 +1,214 @@
+'use client';
+
+import { memo, useMemo } from 'react';
+import { CSS_FAMILY, SYMBOLS, arrowHead, lineEnds, type Asset, type Item } from './model';
+import { toHex } from './geometry';
+
+const urls = new WeakMap<Uint8Array, string>();
+function assetUrl(asset: Asset) {
+  let u = urls.get(asset.bytes);
+  if (!u) {
+    u = URL.createObjectURL(
+      new Blob([asset.bytes as Uint8Array<ArrayBuffer>], { type: asset.mime }),
+    );
+    urls.set(asset.bytes, u);
+  }
+  return u;
+}
+
+/** Draws one item on screen exactly as it will be drawn in the PDF. Interaction is handled by the overlay. */
+function ItemViewImpl({ item, scale, asset }: { item: Item; scale: number; asset?: Asset }) {
+  const url = useMemo(() => (asset ? assetUrl(asset) : undefined), [asset]);
+
+  if (item.kind === 'mark') {
+    return (
+      <>
+        {item.quads.map((q, i) => {
+          const xs = [q[0]!, q[2]!, q[4]!, q[6]!];
+          const ys = [q[1]!, q[3]!, q[5]!, q[7]!];
+          const x0 = Math.min(...xs);
+          const y0 = Math.min(...ys);
+          const w = Math.max(...xs) - x0;
+          const h = Math.max(...ys) - y0;
+          const color = toHex(item.color);
+          const style =
+            item.mark === 'highlight'
+              ? {
+                  top: y0 * scale,
+                  height: h * scale,
+                  background: color,
+                  opacity: 0.4,
+                  mixBlendMode: 'multiply' as const,
+                }
+              : item.mark === 'underline'
+                ? {
+                    top: (y0 + h * 0.9) * scale,
+                    height: Math.max(1, h * 0.07 * scale),
+                    background: color,
+                  }
+                : {
+                    top: (y0 + h * 0.5) * scale,
+                    height: Math.max(1, h * 0.07 * scale),
+                    background: color,
+                  };
+          return (
+            <div
+              key={i}
+              className="pointer-events-none absolute"
+              style={{ left: x0 * scale, width: w * scale, ...style }}
+            />
+          );
+        })}
+      </>
+    );
+  }
+
+  const box = {
+    left: item.x * scale,
+    top: item.y * scale,
+    width: item.w * scale,
+    height: item.h * scale,
+  };
+  switch (item.kind) {
+    case 'text':
+      return (
+        <div
+          className="pointer-events-none absolute whitespace-pre-wrap break-words"
+          dir="auto"
+          style={{
+            ...box,
+            height: 'auto',
+            minHeight: box.height,
+            fontFamily: CSS_FAMILY[item.family],
+            fontSize: item.size * scale,
+            lineHeight: item.lineHeight,
+            color: toHex(item.color),
+            fontWeight: item.bold ? 700 : 400,
+            fontStyle: item.italic ? 'italic' : 'normal',
+            textAlign: item.align,
+          }}
+        >
+          {item.text}
+        </div>
+      );
+    case 'image':
+      return (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          className="pointer-events-none absolute select-none"
+          style={{ ...box, opacity: item.opacity, transform: `rotate(${item.rotate}deg)` }}
+        />
+      );
+    case 'whiteout':
+      return <div className="pointer-events-none absolute bg-white" style={box} />;
+    default:
+      return (
+        <svg
+          className="pointer-events-none absolute overflow-visible"
+          style={box}
+          viewBox={`${item.x} ${item.y} ${Math.max(item.w, 0.01)} ${Math.max(item.h, 0.01)}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <SvgBody item={item} />
+        </svg>
+      );
+  }
+}
+
+function SvgBody({ item }: { item: Item }) {
+  const stroke = {
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    vectorEffect: 'non-scaling-stroke' as const,
+  };
+  if (item.kind === 'ink') {
+    return (
+      <>
+        {item.strokes.map((s, i) => (
+          <polyline
+            key={i}
+            points={s.map(([u, v]) => `${item.x + u * item.w},${item.y + v * item.h}`).join(' ')}
+            fill="none"
+            stroke={toHex(item.color)}
+            strokeWidth={item.width}
+            {...stroke}
+            vectorEffect={undefined}
+          />
+        ))}
+      </>
+    );
+  }
+  if (item.kind === 'symbol') {
+    if (item.symbol === 'dot') {
+      const r = Math.min(item.w, item.h) * 0.3;
+      return (
+        <circle cx={item.x + item.w / 2} cy={item.y + item.h / 2} r={r} fill={toHex(item.color)} />
+      );
+    }
+    return (
+      <>
+        {SYMBOLS[item.symbol].map((s, i) => (
+          <polyline
+            key={i}
+            points={s.map(([u, v]) => `${item.x + u * item.w},${item.y + v * item.h}`).join(' ')}
+            fill="none"
+            stroke={toHex(item.color)}
+            strokeWidth={Math.max(1, Math.min(item.w, item.h) * 0.12)}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+      </>
+    );
+  }
+  if (item.kind === 'shape') {
+    const common = {
+      stroke: item.width > 0 ? toHex(item.stroke) : 'none',
+      strokeWidth: item.width,
+      strokeLinecap: 'round' as const,
+      strokeLinejoin: 'round' as const,
+    };
+    if (item.shape === 'rect')
+      return (
+        <rect
+          x={item.x}
+          y={item.y}
+          width={item.w}
+          height={item.h}
+          fill={item.fill ? toHex(item.fill) : 'none'}
+          {...common}
+        />
+      );
+    if (item.shape === 'ellipse')
+      return (
+        <ellipse
+          cx={item.x + item.w / 2}
+          cy={item.y + item.h / 2}
+          rx={item.w / 2}
+          ry={item.h / 2}
+          fill={item.fill ? toHex(item.fill) : 'none'}
+          {...common}
+        />
+      );
+    const [a, b] = lineEnds(item);
+    const head = item.shape === 'arrow' ? arrowHead(a, b, item.width) : null;
+    return (
+      <>
+        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} {...common} />
+        {head && (
+          <polyline
+            points={`${head[0].join(',')} ${b.join(',')} ${head[1].join(',')}`}
+            fill="none"
+            {...common}
+          />
+        )}
+      </>
+    );
+  }
+  return null;
+}
+
+export const ItemView = memo(ItemViewImpl);

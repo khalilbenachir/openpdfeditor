@@ -350,7 +350,14 @@ async function runOp(s: Session, op: Op, index: number): Promise<OpReport> {
         w,
         layout,
         op.size,
-        (_i, width) => (rtl ? op.at[0] - width : op.at[0]),
+        (_i, width) => {
+          if (op.width === undefined) return rtl ? op.at[0] - width : op.at[0];
+          const left = op.at[0];
+          const right = op.at[0] + op.width;
+          if (op.align === 'center') return (left + right - width) / 2;
+          const atEnd = (op.align === 'end') !== rtl;
+          return atEnd ? right - width : left;
+        },
         op.at[1],
         op.lineHeight,
         op.color,

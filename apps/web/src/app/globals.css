@@ -8,3 +8,106 @@
 .pdf-text-layer ::selection {
   background: color-mix(in srgb, var(--color-brand-blue) 30%, transparent);
 }
+
+/* The same fonts the PDF engine embeds, so text looks the same on screen and in the download. */
+@font-face {
+  font-family: 'OPE Sans';
+  src: url('/fonts/LiberationSans-Regular.ttf');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Sans';
+  src: url('/fonts/LiberationSans-Bold.ttf');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Sans';
+  src: url('/fonts/LiberationSans-Italic.ttf');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Sans';
+  src: url('/fonts/LiberationSans-BoldItalic.ttf');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Serif';
+  src: url('/fonts/LiberationSerif-Regular.ttf');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Serif';
+  src: url('/fonts/LiberationSerif-Bold.ttf');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Serif';
+  src: url('/fonts/LiberationSerif-Italic.ttf');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Serif';
+  src: url('/fonts/LiberationSerif-BoldItalic.ttf');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Mono';
+  src: url('/fonts/LiberationMono-Regular.ttf');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Mono';
+  src: url('/fonts/LiberationMono-Bold.ttf');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Mono';
+  src: url('/fonts/LiberationMono-Italic.ttf');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Mono';
+  src: url('/fonts/LiberationMono-BoldItalic.ttf');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Arabic';
+  src: url('/fonts/NotoNaskhArabic-Regular.ttf');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Arabic';
+  src: url('/fonts/NotoNaskhArabic-Bold.ttf');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Hand';
+  src: url('/fonts/Caveat.ttf');
+  font-display: swap;
+}

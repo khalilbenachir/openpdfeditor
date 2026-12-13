@@ -35,9 +35,16 @@ export async function openPdf(
 /** @deprecated use openPdf */
 export const uploadPdf = openPdf;
 
-/** Click Download and return the saved PDF bytes. TODO(Phase 4): implement with the editor. */
-export async function download(_page: Page): Promise<Uint8Array> {
-  throw new Error('download: not implemented yet (Phase 4, editor)');
+/** Click Download and return the saved PDF bytes and file name. */
+export async function download(page: Page): Promise<Uint8Array> {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download', exact: true }).click(),
+  ]);
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  return new Uint8Array(Buffer.concat(chunks));
 }
 
 /** Read a downloaded PDF with @ope/pdf-ops (the same code the editor uses). */

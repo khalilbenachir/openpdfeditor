@@ -41,6 +41,135 @@
       "goToPage": "Ir a la página {number}",
       "openAnother": "Abrir otro archivo"
     },
-    "or": "o"
+    "or": "o",
+    "continue": "Continuar con {name}",
+    "restore": {
+      "title": "¿Restaurar tus cambios?",
+      "body": "Estabas editando {name} en este dispositivo el {date, date, medium} a las {date, time, short}. Continúa donde lo dejaste o empieza de nuevo desde el archivo original.",
+      "restore": "Restaurar cambios",
+      "startOver": "Empezar de nuevo"
+    },
+    "editor": {
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "tools": "Herramientas",
+      "textInput": "Texto",
+      "resize": "Cambiar tamaño",
+      "toolNames": {
+        "select": "Seleccionar",
+        "text": "Añadir texto",
+        "image": "Añadir imagen",
+        "sign": "Firmar",
+        "initials": "Iniciales",
+        "draw": "Dibujar",
+        "rect": "Rectángulo",
+        "ellipse": "Elipse",
+        "line": "Línea",
+        "arrow": "Flecha",
+        "whiteout": "Tapar en blanco",
+        "highlight": "Resaltar texto",
+        "underline": "Subrayar texto",
+        "strikeout": "Tachar texto",
+        "check": "Marca de verificación",
+        "cross": "Cruz",
+        "dot": "Punto",
+        "date": "Fecha"
+      },
+      "items": {
+        "text": "Cuadro de texto",
+        "image": "Imagen",
+        "ink": "Dibujo",
+        "rect": "Rectángulo",
+        "ellipse": "Elipse",
+        "line": "Línea",
+        "arrow": "Flecha",
+        "whiteout": "Tapado en blanco",
+        "highlight": "Resaltado",
+        "underline": "Subrayado",
+        "strikeout": "Tachado",
+        "check": "Marca de verificación",
+        "cross": "Cruz",
+        "dot": "Punto"
+      },
+      "download": {
+        "button": "Descargar",
+        "busy": "Preparando tu PDF…",
+        "done": "Tu PDF editado se ha descargado.",
+        "failed": "No se pudo guardar el PDF. Inténtalo de nuevo o deshaz tu último cambio."
+      },
+      "errors": {
+        "image": "No se pudo leer esta imagen. Prueba con un archivo JPG o PNG."
+      },
+      "pages": {
+        "addBlank": "Añadir página en blanco",
+        "moveUp": "Subir la página {number}",
+        "moveDown": "Bajar la página {number}",
+        "rotate": "Girar la página {number}",
+        "delete": "Eliminar la página {number}"
+      },
+      "props": {
+        "title": "Propiedades",
+        "selected": "{count, plural, one {# elemento seleccionado} other {# elementos seleccionados}}",
+        "newItems": "Estilo de los elementos nuevos",
+        "color": "Color",
+        "strokeWidth": "Grosor de línea",
+        "fill": "Relleno",
+        "fillColor": "Color de relleno",
+        "font": "Fuente",
+        "fonts": {
+          "sans": "Sans",
+          "serif": "Serif",
+          "mono": "Monoespaciada",
+          "handwriting": "Manuscrita"
+        },
+        "size": "Tamaño",
+        "bold": "Negrita",
+        "italic": "Cursiva",
+        "align": "Alineación del texto",
+        "alignText": {
+          "start": "Inicio",
+          "center": "Centro",
+          "end": "Final"
+        },
+        "lineHeight": "Interlineado",
+        "opacity": "Opacidad",
+        "rotate": "Rotación",
+        "alignItems": "Alinear",
+        "alignTo": {
+          "left": "Izquierda",
+          "center": "Centro",
+          "right": "Derecha",
+          "top": "Arriba",
+          "middle": "Medio",
+          "bottom": "Abajo"
+        },
+        "order": "Orden",
+        "toFront": "Al frente",
+        "toBack": "Al fondo",
+        "forward": "Adelante",
+        "backward": "Atrás",
+        "delete": "Eliminar"
+      },
+      "sign": {
+        "title": "Añade tu firma",
+        "initialsTitle": "Añade tus iniciales",
+        "saved": "Guardadas en este dispositivo",
+        "useSaved": "Usar esta firma guardada",
+        "deleteSaved": "Eliminar esta firma guardada",
+        "tabs": {
+          "draw": "Dibujar",
+          "type": "Escribir",
+          "upload": "Subir"
+        },
+        "drawArea": "Área para dibujar la firma",
+        "clear": "Borrar",
+        "use": "Colocar en la página",
+        "typeInitials": "Tus iniciales",
+        "typeName": "Tu nombre",
+        "uploadHint": "Sube una foto o un escaneo de tu firma. Se quita el fondo blanco.",
+        "remember": "Guardar en este dispositivo",
+        "cancel": "Cancelar"
+      }
+    }
   }
 }

@@ -1,5 +1,17 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`corpus: flyer-designed-webfonts.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: flyer-designed-webfonts.pdf > applies the standard edit list 1`] = `
 {
   "firstPage": {
@@ -7,6 +19,18 @@ exports[`corpus: flyer-designed-webfonts.pdf > applies the standard edit list 1`
     "lines": 9,
     "width": 843,
   },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: invoice-generated.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
   "pageCount": 2,
   "warnings": [],
 }
@@ -24,6 +48,18 @@ exports[`corpus: invoice-generated.pdf > applies the standard edit list 1`] = `
 }
 `;
 
+exports[`corpus: irs-w9-form.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 7,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: irs-w9-form.pdf > applies the standard edit list 1`] = `
 {
   "firstPage": {
@@ -32,6 +68,18 @@ exports[`corpus: irs-w9-form.pdf > applies the standard edit list 1`] = `
     "width": 612,
   },
   "pageCount": 7,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: nist-sp800-53r5-large.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 493,
   "warnings": [],
 }
 `;
@@ -48,6 +96,18 @@ exports[`corpus: nist-sp800-53r5-large.pdf > applies the standard edit list 1`] 
 }
 `;
 
+exports[`corpus: nist-sp800-63b-large.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 81,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: nist-sp800-63b-large.pdf > applies the standard edit list 1`] = `
 {
   "firstPage": {
@@ -56,6 +116,18 @@ exports[`corpus: nist-sp800-63b-large.pdf > applies the standard edit list 1`] =
     "width": 612,
   },
   "pageCount": 81,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: scanned-page-generated.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
   "warnings": [],
 }
 `;
@@ -72,6 +144,18 @@ exports[`corpus: scanned-page-generated.pdf > applies the standard edit list 1`]
 }
 `;
 
+exports[`corpus: wikipedia-ar-en-mixed-pdf-article.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 4,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: wikipedia-ar-en-mixed-pdf-article.pdf > applies the standard edit list 1`] = `
 {
   "firstPage": {
@@ -80,6 +164,18 @@ exports[`corpus: wikipedia-ar-en-mixed-pdf-article.pdf > applies the standard ed
     "width": 596,
   },
   "pageCount": 4,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: wikipedia-ar-rabat.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 5,
   "warnings": [],
 }
 `;

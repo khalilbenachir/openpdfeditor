@@ -18,3 +18,4 @@ test-results/
 playwright-report/
 spikes/edit-text/out/
 spikes/edit-text/fonts/*.ttf
+apps/web/public/fonts/

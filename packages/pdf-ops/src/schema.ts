@@ -46,8 +46,13 @@ const textStyle = {
 export const AddText = z.object({
   type: z.literal('addText'),
   page: pageIndex,
-  /** Baseline origin of the first line (left end for LTR, right end for RTL). */
+  /**
+   * Baseline of the first line. Without `width`: the left end for LTR text, the right end for RTL.
+   * With `width`: the left edge of a text box `width` points wide, and lines align inside it.
+   */
   at: Point,
+  width: z.number().positive().optional(),
+  align: z.enum(['start', 'center', 'end']).default('start'),
   ...textStyle,
   opacity: opacity.default(1),
 });

@@ -41,6 +41,135 @@
       "goToPage": "Go to page {number}",
       "openAnother": "Open another file"
     },
-    "or": "or"
+    "or": "or",
+    "continue": "Continue with {name}",
+    "restore": {
+      "title": "Restore your changes?",
+      "body": "You were editing {name} on this device on {date, date, medium} at {date, time, short}. Pick up where you left off, or start over from the original file.",
+      "restore": "Restore changes",
+      "startOver": "Start over"
+    },
+    "editor": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "tools": "Tools",
+      "textInput": "Text",
+      "resize": "Resize",
+      "toolNames": {
+        "select": "Select",
+        "text": "Add text",
+        "image": "Add image",
+        "sign": "Sign",
+        "initials": "Initials",
+        "draw": "Draw",
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "line": "Line",
+        "arrow": "Arrow",
+        "whiteout": "Whiteout",
+        "highlight": "Highlight text",
+        "underline": "Underline text",
+        "strikeout": "Strike out text",
+        "check": "Check mark",
+        "cross": "Cross",
+        "dot": "Dot",
+        "date": "Date"
+      },
+      "items": {
+        "text": "Text box",
+        "image": "Image",
+        "ink": "Drawing",
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "line": "Line",
+        "arrow": "Arrow",
+        "whiteout": "Whiteout",
+        "highlight": "Highlight",
+        "underline": "Underline",
+        "strikeout": "Strike-out",
+        "check": "Check mark",
+        "cross": "Cross",
+        "dot": "Dot"
+      },
+      "download": {
+        "button": "Download",
+        "busy": "Preparing your PDF…",
+        "done": "Your edited PDF is downloaded.",
+        "failed": "The PDF could not be saved. Try again, or undo your last change."
+      },
+      "errors": {
+        "image": "This image could not be read. Try a JPG or PNG file."
+      },
+      "pages": {
+        "addBlank": "Add blank page",
+        "moveUp": "Move page {number} up",
+        "moveDown": "Move page {number} down",
+        "rotate": "Rotate page {number}",
+        "delete": "Delete page {number}"
+      },
+      "props": {
+        "title": "Properties",
+        "selected": "{count, plural, one {# item selected} other {# items selected}}",
+        "newItems": "Style for new items",
+        "color": "Colour",
+        "strokeWidth": "Line width",
+        "fill": "Fill",
+        "fillColor": "Fill colour",
+        "font": "Font",
+        "fonts": {
+          "sans": "Sans",
+          "serif": "Serif",
+          "mono": "Mono",
+          "handwriting": "Handwriting"
+        },
+        "size": "Size",
+        "bold": "Bold",
+        "italic": "Italic",
+        "align": "Text alignment",
+        "alignText": {
+          "start": "Start",
+          "center": "Centre",
+          "end": "End"
+        },
+        "lineHeight": "Line spacing",
+        "opacity": "Opacity",
+        "rotate": "Rotation",
+        "alignItems": "Align",
+        "alignTo": {
+          "left": "Left",
+          "center": "Centre",
+          "right": "Right",
+          "top": "Top",
+          "middle": "Middle",
+          "bottom": "Bottom"
+        },
+        "order": "Order",
+        "toFront": "To front",
+        "toBack": "To back",
+        "forward": "Forward",
+        "backward": "Backward",
+        "delete": "Delete"
+      },
+      "sign": {
+        "title": "Add your signature",
+        "initialsTitle": "Add your initials",
+        "saved": "Saved on this device",
+        "useSaved": "Use this saved signature",
+        "deleteSaved": "Delete this saved signature",
+        "tabs": {
+          "draw": "Draw",
+          "type": "Type",
+          "upload": "Upload"
+        },
+        "drawArea": "Signature drawing area",
+        "clear": "Clear",
+        "use": "Place on page",
+        "typeInitials": "Your initials",
+        "typeName": "Your name",
+        "uploadHint": "Upload a photo or scan of your signature. The white background is removed.",
+        "remember": "Save on this device",
+        "cancel": "Cancel"
+      }
+    }
   }
 }

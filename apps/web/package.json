@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "fonts": "node scripts/copy-fonts.mjs",
+    "predev": "node scripts/copy-fonts.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-fonts.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

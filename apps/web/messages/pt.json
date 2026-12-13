@@ -41,6 +41,135 @@
       "goToPage": "Ir para a página {number}",
       "openAnother": "Abrir outro arquivo"
     },
-    "or": "ou"
+    "or": "ou",
+    "continue": "Continuar com {name}",
+    "restore": {
+      "title": "Restaurar suas alterações?",
+      "body": "Você estava editando {name} neste dispositivo em {date, date, medium} às {date, time, short}. Continue de onde parou ou recomece a partir do arquivo original.",
+      "restore": "Restaurar alterações",
+      "startOver": "Recomeçar"
+    },
+    "editor": {
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "tools": "Ferramentas",
+      "textInput": "Texto",
+      "resize": "Redimensionar",
+      "toolNames": {
+        "select": "Selecionar",
+        "text": "Adicionar texto",
+        "image": "Adicionar imagem",
+        "sign": "Assinar",
+        "initials": "Iniciais",
+        "draw": "Desenhar",
+        "rect": "Retângulo",
+        "ellipse": "Elipse",
+        "line": "Linha",
+        "arrow": "Seta",
+        "whiteout": "Cobrir de branco",
+        "highlight": "Destacar texto",
+        "underline": "Sublinhar texto",
+        "strikeout": "Riscar texto",
+        "check": "Marca de seleção",
+        "cross": "Cruz",
+        "dot": "Ponto",
+        "date": "Data"
+      },
+      "items": {
+        "text": "Caixa de texto",
+        "image": "Imagem",
+        "ink": "Desenho",
+        "rect": "Retângulo",
+        "ellipse": "Elipse",
+        "line": "Linha",
+        "arrow": "Seta",
+        "whiteout": "Cobertura branca",
+        "highlight": "Destaque",
+        "underline": "Sublinhado",
+        "strikeout": "Riscado",
+        "check": "Marca de seleção",
+        "cross": "Cruz",
+        "dot": "Ponto"
+      },
+      "download": {
+        "button": "Baixar",
+        "busy": "Preparando seu PDF…",
+        "done": "Seu PDF editado foi baixado.",
+        "failed": "Não foi possível salvar o PDF. Tente de novo ou desfaça sua última alteração."
+      },
+      "errors": {
+        "image": "Não foi possível ler esta imagem. Tente um arquivo JPG ou PNG."
+      },
+      "pages": {
+        "addBlank": "Adicionar página em branco",
+        "moveUp": "Mover a página {number} para cima",
+        "moveDown": "Mover a página {number} para baixo",
+        "rotate": "Girar a página {number}",
+        "delete": "Excluir a página {number}"
+      },
+      "props": {
+        "title": "Propriedades",
+        "selected": "{count, plural, one {# item selecionado} other {# itens selecionados}}",
+        "newItems": "Estilo dos novos itens",
+        "color": "Cor",
+        "strokeWidth": "Espessura da linha",
+        "fill": "Preenchimento",
+        "fillColor": "Cor de preenchimento",
+        "font": "Fonte",
+        "fonts": {
+          "sans": "Sans",
+          "serif": "Serif",
+          "mono": "Monoespaçada",
+          "handwriting": "Manuscrita"
+        },
+        "size": "Tamanho",
+        "bold": "Negrito",
+        "italic": "Itálico",
+        "align": "Alinhamento do texto",
+        "alignText": {
+          "start": "Início",
+          "center": "Centro",
+          "end": "Fim"
+        },
+        "lineHeight": "Espaçamento entre linhas",
+        "opacity": "Opacidade",
+        "rotate": "Rotação",
+        "alignItems": "Alinhar",
+        "alignTo": {
+          "left": "Esquerda",
+          "center": "Centro",
+          "right": "Direita",
+          "top": "Topo",
+          "middle": "Meio",
+          "bottom": "Base"
+        },
+        "order": "Ordem",
+        "toFront": "Para a frente",
+        "toBack": "Para trás",
+        "forward": "Avançar",
+        "backward": "Recuar",
+        "delete": "Excluir"
+      },
+      "sign": {
+        "title": "Adicione sua assinatura",
+        "initialsTitle": "Adicione suas iniciais",
+        "saved": "Salvas neste dispositivo",
+        "useSaved": "Usar esta assinatura salva",
+        "deleteSaved": "Excluir esta assinatura salva",
+        "tabs": {
+          "draw": "Desenhar",
+          "type": "Digitar",
+          "upload": "Enviar"
+        },
+        "drawArea": "Área para desenhar a assinatura",
+        "clear": "Limpar",
+        "use": "Colocar na página",
+        "typeInitials": "Suas iniciais",
+        "typeName": "Seu nome",
+        "uploadHint": "Envie uma foto ou digitalização da sua assinatura. O fundo branco é removido.",
+        "remember": "Salvar neste dispositivo",
+        "cancel": "Cancelar"
+      }
+    }
   }
 }

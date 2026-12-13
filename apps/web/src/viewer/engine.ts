@@ -3,6 +3,7 @@
  * One engine per editor page; the worker (and its WASM) loads only when a
  * tool page mounts, never on the landing pages.
  */
+import type { OpInput, OpReport } from '@ope/pdf-ops';
 import type { OpenResult, ViewLine, WorkerRequest, WorkerResponse } from './protocol';
 
 export class Cancelled extends Error {
@@ -73,6 +74,24 @@ export class PdfEngine {
     const res = await this.call({ type: 'text', page }).promise;
     if (res.type !== 'text') throw new Error('unexpected reply');
     return res.lines;
+  }
+
+  /** Quads of the existing text between two points on a page (for highlight, underline, strike-out). */
+  async highlight(page: number, from: [number, number], to: [number, number]): Promise<number[][]> {
+    const res = await this.call({ type: 'highlight', page, from, to }).promise;
+    if (res.type !== 'highlight') throw new Error('unexpected reply');
+    return res.quads;
+  }
+
+  /** Apply edits to the open file and return the new PDF. */
+  async apply(
+    ops: OpInput[],
+    assets: Record<string, Uint8Array>,
+    password?: string,
+  ): Promise<{ pdf: Uint8Array; reports: OpReport[] }> {
+    const res = await this.call({ type: 'apply', ops, assets, password }).promise;
+    if (res.type !== 'apply') throw new Error('unexpected reply');
+    return { pdf: res.pdf, reports: res.reports };
   }
 
   destroy() {

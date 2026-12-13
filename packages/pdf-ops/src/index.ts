@@ -11,8 +11,9 @@ export {
   FONT_FILES,
   pickFallbackFont,
   classifyFamily,
+  fetchFontLoader,
   type FontFile,
   type FontLoader,
 } from './fonts';
 export { inspectPdf, type PdfInspection, type PageInspection, type TextLine } from './inspect';
-export { renderPage } from './render';
+export { pixelsAt, renderPage } from './render';

@@ -1,0 +1,459 @@
+/**
+ * The editor's document model. While the user works, nothing touches the
+ * PDF: the editor keeps a list of pages and a list of items drawn on them.
+ * On download, `toOps()` turns this into a pdf-ops edit list that runs once.
+ *
+ * All coordinates are PDF points in the page's own space (origin top-left,
+ * as MuPDF shows the page before any rotation added in the editor).
+ */
+import type { OpInput } from '@ope/pdf-ops/schema';
+
+export type Rotation = 0 | 90 | 180 | 270;
+export type RGB = [number, number, number];
+export type FontFamily = 'sans' | 'serif' | 'mono' | 'handwriting';
+
+export type PageEntry = {
+  key: string;
+  /** Index in the original file, or null for a blank page added in the editor. */
+  source: number | null;
+  size: [number, number];
+  /** Rotation added in the editor, clockwise. */
+  rotation: Rotation;
+};
+
+type Box = { id: string; page: string; x: number; y: number; w: number; h: number };
+
+export type TextItem = Box & {
+  kind: 'text';
+  text: string;
+  family: FontFamily;
+  size: number;
+  color: RGB;
+  bold: boolean;
+  italic: boolean;
+  align: 'start' | 'center' | 'end';
+  lineHeight: number;
+};
+export type ImageItem = Box & { kind: 'image'; asset: string; rotate: number; opacity: number };
+/** Freehand drawing and drawn signatures. Points are 0..1 inside the box, so resizing scales them. */
+export type InkItem = Box & {
+  kind: 'ink';
+  strokes: [number, number][][];
+  color: RGB;
+  width: number;
+};
+export type ShapeItem = Box & {
+  kind: 'shape';
+  shape: 'rect' | 'ellipse' | 'line' | 'arrow';
+  stroke: RGB;
+  width: number;
+  fill: RGB | null;
+  /** For lines and arrows: which corners they join. false = top-left to bottom-right. */
+  flipX: boolean;
+  flipY: boolean;
+};
+export type SymbolItem = Box & { kind: 'symbol'; symbol: 'check' | 'cross' | 'dot'; color: RGB };
+export type WhiteoutItem = Box & { kind: 'whiteout' };
+export type BoxItem = TextItem | ImageItem | InkItem | ShapeItem | SymbolItem | WhiteoutItem;
+/** Highlight, underline or strike-out on existing text. Fixed to the text, so not movable. */
+export type MarkItem = {
+  id: string;
+  page: string;
+  kind: 'mark';
+  mark: 'highlight' | 'underline' | 'strikeout';
+  quads: number[][];
+  color: RGB;
+};
+export type Item = BoxItem | MarkItem;
+
+export type Asset = { bytes: Uint8Array; mime: string };
+
+export type EditorDoc = {
+  pages: PageEntry[];
+  /** Drawing order: later items are on top. */
+  items: Item[];
+  assets: Record<string, Asset>;
+};
+
+export const isBox = (item: Item): item is BoxItem => item.kind !== 'mark';
+
+export function newId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+export function initialDoc(sizes: [number, number][]): EditorDoc {
+  return {
+    pages: sizes.map((size, i) => ({ key: `p${i}`, source: i, size, rotation: 0 })),
+    items: [],
+    assets: {},
+  };
+}
+
+// ---------- fonts on screen and in the PDF ----------
+
+/** Ascent and descent (em) of the fonts the browser and the PDF both use. */
+const METRICS: Record<FontFamily, [number, number]> = {
+  sans: [0.905, 0.212],
+  serif: [0.891, 0.216],
+  mono: [0.833, 0.3],
+  handwriting: [0.96, 0.3],
+};
+
+export const CSS_FAMILY: Record<FontFamily, string> = {
+  sans: "'OPE Sans', 'OPE Arabic', sans-serif",
+  serif: "'OPE Serif', 'OPE Arabic', serif",
+  mono: "'OPE Mono', 'OPE Arabic', monospace",
+  handwriting: "'OPE Hand', 'OPE Arabic', cursive",
+};
+
+/** Distance from the top of a text box to the first baseline, matching CSS line boxes. */
+export function firstBaseline(item: Pick<TextItem, 'family' | 'size' | 'lineHeight'>): number {
+  const [asc, desc] = METRICS[item.family];
+  return (item.lineHeight * item.size - (asc + desc) * item.size) / 2 + asc * item.size;
+}
+
+// ---------- items to operations ----------
+
+type Pt = [number, number];
+type Segment = { op: 'M' | 'L'; to: Pt } | { op: 'C'; c1: Pt; c2: Pt; to: Pt } | { op: 'Z' };
+
+function ellipse(x: number, y: number, w: number, h: number): Segment[] {
+  const k = 0.5523;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const rx = w / 2;
+  const ry = h / 2;
+  return [
+    { op: 'M', to: [cx + rx, cy] },
+    { op: 'C', c1: [cx + rx, cy + k * ry], c2: [cx + k * rx, cy + ry], to: [cx, cy + ry] },
+    { op: 'C', c1: [cx - k * rx, cy + ry], c2: [cx - rx, cy + k * ry], to: [cx - rx, cy] },
+    { op: 'C', c1: [cx - rx, cy - k * ry], c2: [cx - k * rx, cy - ry], to: [cx, cy - ry] },
+    { op: 'C', c1: [cx + k * rx, cy - ry], c2: [cx + rx, cy - k * ry], to: [cx + rx, cy] },
+    { op: 'Z' },
+  ];
+}
+
+/** Line end points of a line or arrow shape. */
+export function lineEnds(s: Pick<ShapeItem, 'x' | 'y' | 'w' | 'h' | 'flipX' | 'flipY'>): [Pt, Pt] {
+  const x1 = s.flipX ? s.x + s.w : s.x;
+  const x2 = s.flipX ? s.x : s.x + s.w;
+  const y1 = s.flipY ? s.y + s.h : s.y;
+  const y2 = s.flipY ? s.y : s.y + s.h;
+  return [
+    [x1, y1],
+    [x2, y2],
+  ];
+}
+
+/** Arrow head lines at the end point. */
+export function arrowHead([x1, y1]: Pt, [x2, y2]: Pt, width: number): [Pt, Pt] {
+  const len = Math.max(8, width * 4);
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const a = (d: number): Pt => [x2 - len * Math.cos(angle + d), y2 - len * Math.sin(angle + d)];
+  return [a(Math.PI / 7), a(-Math.PI / 7)];
+}
+
+/** Symbol drawings in a unit box: strokes, or a filled dot. */
+export const SYMBOLS: Record<SymbolItem['symbol'], Pt[][]> = {
+  check: [
+    [
+      [0.12, 0.55],
+      [0.4, 0.85],
+      [0.9, 0.15],
+    ],
+  ],
+  cross: [
+    [
+      [0.15, 0.15],
+      [0.85, 0.85],
+    ],
+    [
+      [0.85, 0.15],
+      [0.15, 0.85],
+    ],
+  ],
+  dot: [],
+};
+
+const inBox = (b: Box, [u, v]: Pt): Pt => [b.x + u * b.w, b.y + v * b.h];
+
+function itemOps(item: Item, page: number): OpInput[] {
+  switch (item.kind) {
+    case 'text':
+      return [
+        {
+          type: 'addText',
+          page,
+          at: [item.x, item.y + firstBaseline(item)],
+          width: item.w,
+          align: item.align,
+          text: item.text,
+          size: item.size,
+          color: item.color,
+          lineHeight: item.lineHeight,
+          font: {
+            source: 'fallback',
+            family: item.family,
+            weight: item.bold ? 700 : 400,
+            italic: item.italic,
+          },
+        },
+      ];
+    case 'image':
+      return [
+        {
+          type: 'addImage',
+          page,
+          asset: item.asset,
+          rect: [item.x, item.y, item.x + item.w, item.y + item.h],
+          rotate: item.rotate,
+          opacity: item.opacity,
+        },
+      ];
+    case 'ink':
+      return [
+        {
+          type: 'addPath',
+          page,
+          segments: item.strokes.flatMap((stroke) =>
+            stroke.map((p, i) => ({ op: i === 0 ? 'M' : 'L', to: inBox(item, p) }) as Segment),
+          ),
+          stroke: { color: item.color, width: item.width, cap: 'round', join: 'round' },
+        },
+      ];
+    case 'shape': {
+      const stroke = {
+        color: item.stroke,
+        width: item.width,
+        cap: 'round' as const,
+        join: 'round' as const,
+      };
+      if (item.shape === 'rect' || item.shape === 'ellipse') {
+        const segments: Segment[] =
+          item.shape === 'ellipse'
+            ? ellipse(item.x, item.y, item.w, item.h)
+            : [
+                { op: 'M', to: [item.x, item.y] },
+                { op: 'L', to: [item.x + item.w, item.y] },
+                { op: 'L', to: [item.x + item.w, item.y + item.h] },
+                { op: 'L', to: [item.x, item.y + item.h] },
+                { op: 'Z' },
+              ];
+        return [
+          {
+            type: 'addPath',
+            page,
+            segments,
+            stroke: item.width > 0 ? stroke : undefined,
+            fill: item.fill ? { color: item.fill } : undefined,
+          },
+        ];
+      }
+      const [a, b] = lineEnds(item);
+      const segments: Segment[] = [
+        { op: 'M', to: a },
+        { op: 'L', to: b },
+      ];
+      if (item.shape === 'arrow') {
+        const [h1, h2] = arrowHead(a, b, item.width);
+        segments.push({ op: 'M', to: h1 }, { op: 'L', to: b }, { op: 'L', to: h2 });
+      }
+      return [{ type: 'addPath', page, segments, stroke }];
+    }
+    case 'symbol': {
+      if (item.symbol === 'dot') {
+        const r = Math.min(item.w, item.h) * 0.3;
+        return [
+          {
+            type: 'addPath',
+            page,
+            segments: ellipse(item.x + item.w / 2 - r, item.y + item.h / 2 - r, 2 * r, 2 * r),
+            fill: { color: item.color },
+          },
+        ];
+      }
+      return [
+        {
+          type: 'addPath',
+          page,
+          segments: SYMBOLS[item.symbol].flatMap((stroke) =>
+            stroke.map((p, i) => ({ op: i === 0 ? 'M' : 'L', to: inBox(item, p) }) as Segment),
+          ),
+          stroke: {
+            color: item.color,
+            width: Math.max(1, Math.min(item.w, item.h) * 0.12),
+            cap: 'round',
+            join: 'round',
+          },
+        },
+      ];
+    }
+    case 'whiteout':
+      return [{ type: 'whiteout', page, rect: [item.x, item.y, item.x + item.w, item.y + item.h] }];
+    case 'mark':
+      return [
+        {
+          type: 'markText',
+          page,
+          kind: item.mark,
+          quads: item.quads as [number, number, number, number, number, number, number, number][],
+          color: item.color,
+        },
+      ];
+  }
+}
+
+/**
+ * Turn the editor document into one pdf-ops edit list. Order: add blank pages
+ * at the end, draw every item on its page, rotate, then delete and reorder
+ * pages to match the page panel.
+ */
+export function toOps(
+  doc: EditorDoc,
+  originalPageCount: number,
+): { ops: OpInput[]; assets: Record<string, Uint8Array> } {
+  const ops: OpInput[] = [];
+  const work = new Map<string, number>();
+  let next = originalPageCount;
+  for (const p of doc.pages) {
+    if (p.source === null) {
+      ops.push({ type: 'insertBlankPage', at: next, width: p.size[0], height: p.size[1] });
+      work.set(p.key, next++);
+    } else {
+      work.set(p.key, p.source);
+    }
+  }
+  for (const item of doc.items) {
+    const page = work.get(item.page);
+    if (page !== undefined) ops.push(...itemOps(item, page));
+  }
+  for (const p of doc.pages) {
+    if (p.rotation)
+      ops.push({ type: 'rotatePage', page: work.get(p.key)!, angle: p.rotation as 90 | 180 | 270 });
+  }
+  const target = doc.pages.map((p) => work.get(p.key)!);
+  const current = [...Array(next).keys()];
+  for (let i = current.length - 1; i >= 0; i--) {
+    if (!target.includes(current[i]!)) {
+      ops.push({ type: 'deletePage', page: i });
+      current.splice(i, 1);
+    }
+  }
+  target.forEach((t, i) => {
+    const pos = current.indexOf(t);
+    if (pos !== i) {
+      ops.push({ type: 'movePage', from: pos, to: i });
+      current.splice(pos, 1);
+      current.splice(i, 0, t);
+    }
+  });
+  const assets: Record<string, Uint8Array> = {};
+  for (const item of doc.items) {
+    if (item.kind === 'image') assets[item.asset] = doc.assets[item.asset]!.bytes;
+  }
+  return { ops, assets };
+}
+
+// ---------- history ----------
+
+export type History = { doc: EditorDoc; past: EditorDoc[]; future: EditorDoc[] };
+
+export type HistoryAction =
+  /** Replace the document. `record: false` for live updates while dragging (after a checkpoint). */
+  | { type: 'set'; doc: EditorDoc; record?: boolean }
+  /** Save the current document as an undo step before a drag starts. */
+  | { type: 'checkpoint' }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'load'; doc: EditorDoc };
+
+const LIMIT = 200;
+
+export function historyReducer(h: History, a: HistoryAction): History {
+  switch (a.type) {
+    case 'set':
+      if (a.record === false) return { ...h, doc: a.doc };
+      return { doc: a.doc, past: [...h.past, h.doc].slice(-LIMIT), future: [] };
+    case 'checkpoint':
+      return { ...h, past: [...h.past, h.doc].slice(-LIMIT), future: [] };
+    case 'undo': {
+      const prev = h.past[h.past.length - 1];
+      return prev ? { doc: prev, past: h.past.slice(0, -1), future: [h.doc, ...h.future] } : h;
+    }
+    case 'redo': {
+      const [next, ...rest] = h.future;
+      return next ? { doc: next, past: [...h.past, h.doc], future: rest } : h;
+    }
+    case 'load':
+      return { doc: a.doc, past: [], future: [] };
+  }
+}
+
+// ---------- item helpers ----------
+
+export function updateItem(doc: EditorDoc, id: string, patch: Partial<Item>): EditorDoc {
+  return {
+    ...doc,
+    items: doc.items.map((it) => (it.id === id ? ({ ...it, ...patch } as Item) : it)),
+  };
+}
+
+export function removeItems(doc: EditorDoc, ids: Set<string>): EditorDoc {
+  return { ...doc, items: doc.items.filter((it) => !ids.has(it.id)) };
+}
+
+/** Move items one step up or down in drawing order, or to the top or bottom. */
+export function reorder(
+  doc: EditorDoc,
+  ids: Set<string>,
+  where: 'forward' | 'backward' | 'front' | 'back',
+): EditorDoc {
+  const items = [...doc.items];
+  if (where === 'front' || where === 'back') {
+    const moving = items.filter((i) => ids.has(i.id));
+    const rest = items.filter((i) => !ids.has(i.id));
+    return { ...doc, items: where === 'front' ? [...rest, ...moving] : [...moving, ...rest] };
+  }
+  const order = where === 'forward' ? [...items.keys()].reverse() : [...items.keys()];
+  for (const i of order) {
+    const j = where === 'forward' ? i + 1 : i - 1;
+    if (ids.has(items[i]!.id) && j >= 0 && j < items.length && !ids.has(items[j]!.id)) {
+      [items[i], items[j]] = [items[j]!, items[i]!];
+    }
+  }
+  return { ...doc, items };
+}
+
+/** Align the selected boxes to each other. */
+export function align(
+  doc: EditorDoc,
+  ids: Set<string>,
+  how: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom',
+): EditorDoc {
+  const boxes = doc.items.filter((i): i is BoxItem => ids.has(i.id) && isBox(i));
+  if (boxes.length < 2) return doc;
+  const left = Math.min(...boxes.map((b) => b.x));
+  const right = Math.max(...boxes.map((b) => b.x + b.w));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.h));
+  return {
+    ...doc,
+    items: doc.items.map((it) => {
+      if (!ids.has(it.id) || !isBox(it)) return it;
+      switch (how) {
+        case 'left':
+          return { ...it, x: left };
+        case 'right':
+          return { ...it, x: right - it.w };
+        case 'center':
+          return { ...it, x: (left + right - it.w) / 2 };
+        case 'top':
+          return { ...it, y: top };
+        case 'bottom':
+          return { ...it, y: bottom - it.h };
+        case 'middle':
+          return { ...it, y: (top + bottom - it.h) / 2 };
+      }
+    }),
+  };
+}

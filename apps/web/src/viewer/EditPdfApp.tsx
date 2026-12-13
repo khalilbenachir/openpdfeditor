@@ -3,15 +3,25 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@ope/ui';
+import { Editor } from '@/editor/Editor';
+import { fileId, getDraft, latestDraft, type Draft } from '@/editor/drafts';
+import { initialDoc, type EditorDoc } from '@/editor/model';
 import { PdfEngine } from './engine';
-import { Viewer } from './Viewer';
 
-type Loaded = { name: string; bytes: ArrayBuffer; sizes: [number, number][] };
+type Loaded = {
+  name: string;
+  bytes: ArrayBuffer;
+  id: string;
+  pageCount: number;
+  doc: EditorDoc;
+  password?: string;
+};
 type State =
   | { step: 'pick'; error?: 'not-pdf' | 'failed' }
   | { step: 'opening'; name: string }
   | { step: 'password'; name: string; bytes: ArrayBuffer; wrong: boolean }
-  | { step: 'view'; file: Loaded };
+  | { step: 'restore'; file: Loaded; draft: Draft }
+  | { step: 'edit'; file: Loaded; session: number };
 
 /** The /edit-pdf tool: pick a file, unlock it if needed, then view it. Files never leave the device. */
 export function EditPdfApp() {
@@ -21,6 +31,15 @@ export function EditPdfApp() {
   const [state, setState] = useState<State>({ step: 'pick' });
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [resume, setResume] = useState<Draft | null>(null);
+
+  // Offer to continue the last draft on this device (after a reload, for example).
+  useEffect(() => {
+    if (state.step !== 'pick') return;
+    latestDraft()
+      .then((d) => setResume(d ?? null))
+      .catch(() => setResume(null));
+  }, [state.step]);
 
   // Start the worker (and download the WASM) as soon as the tool page opens.
   useEffect(() => {
@@ -31,15 +50,40 @@ export function EditPdfApp() {
   }, []);
 
   const open = useCallback(
-    async (name: string, bytes: ArrayBuffer, password?: string) => {
+    async (name: string, bytes: ArrayBuffer, password?: string, restore?: Draft) => {
       if (!engine) return;
       setState({ step: 'opening', name });
       try {
         await engine.ready;
         const result = await engine.open(bytes, password);
-        if (result.status === 'ok')
-          setState({ step: 'view', file: { name, bytes, sizes: result.sizes } });
-        else if (result.status === 'needs-password' || result.status === 'wrong-password')
+        if (result.status === 'ok') {
+          const id = restore?.id ?? (await fileId(bytes));
+          const file: Loaded = {
+            name,
+            bytes,
+            id,
+            pageCount: result.pageCount,
+            doc: initialDoc(result.sizes),
+            password,
+          };
+          if (restore)
+            return setState({
+              step: 'edit',
+              file: { ...file, doc: restore.doc },
+              session: Date.now(),
+            });
+          const draft = await getDraft(id).catch(() => undefined);
+          const changed =
+            draft &&
+            (draft.doc.items.length > 0 ||
+              draft.doc.pages.length !== result.pageCount ||
+              draft.doc.pages.some((p, i) => p.source !== i || p.rotation));
+          setState(
+            changed
+              ? { step: 'restore', file, draft }
+              : { step: 'edit', file, session: Date.now() },
+          );
+        } else if (result.status === 'needs-password' || result.status === 'wrong-password')
           setState({ step: 'password', name, bytes, wrong: result.status === 'wrong-password' });
         else setState({ step: 'pick', error: 'not-pdf' });
       } catch (e) {
@@ -64,14 +108,50 @@ export function EditPdfApp() {
     void openFile(e.dataTransfer.files[0]);
   };
 
-  if (state.step === 'view' && engine) {
+  if (state.step === 'edit' && engine) {
+    const f = state.file;
     return (
-      <Viewer
+      <Editor
+        key={state.session}
         engine={engine}
-        fileName={state.file.name}
-        sizes={state.file.sizes}
+        fileName={f.name}
+        draftId={f.id}
+        bytes={f.bytes}
+        pageCount={f.pageCount}
+        initial={f.doc}
+        password={f.password}
         onClose={() => setState({ step: 'pick' })}
       />
+    );
+  }
+
+  if (state.step === 'restore') {
+    const { file, draft } = state;
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
+        <div className="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/10">
+          <h1 className="font-display text-2xl font-extrabold">{t('restore.title')}</h1>
+          <p className="text-sm text-black/70">
+            {t('restore.body', { name: file.name, date: new Date(draft.savedAt) })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() =>
+                setState({ step: 'edit', file: { ...file, doc: draft.doc }, session: Date.now() })
+              }
+            >
+              {t('restore.restore')}
+            </Button>
+            <button
+              type="button"
+              className="min-h-11 rounded-md px-4 font-semibold hover:bg-black/5"
+              onClick={() => setState({ step: 'edit', file, session: Date.now() })}
+            >
+              {t('restore.startOver')}
+            </button>
+          </div>
+        </div>
+      </main>
     );
   }
 
@@ -152,6 +232,16 @@ export function EditPdfApp() {
             <Button onClick={() => inputRef.current?.click()} disabled={!ready}>
               {t('choose')}
             </Button>
+            {resume && (
+              <button
+                type="button"
+                className="text-sm font-semibold text-brand-blue underline-offset-2 hover:underline disabled:opacity-50"
+                disabled={!ready}
+                onClick={() => void open(resume.name, resume.bytes, undefined, resume)}
+              >
+                {t('continue', { name: resume.name })}
+              </button>
+            )}
           </>
         )}
         <input

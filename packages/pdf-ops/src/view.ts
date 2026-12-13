@@ -103,6 +103,14 @@ export class ViewDocument {
     return lines;
   }
 
+  /** Quads of the text between two points (a text selection), in page space. */
+  highlight(index: number, from: [number, number], to: [number, number]): number[][] {
+    const stext = this.page(index).toStructuredText('preserve-whitespace');
+    const quads = stext.highlight(from, to, 500);
+    stext.destroy();
+    return quads.map((q) => [...q]);
+  }
+
   close() {
     for (const p of this.pages.values()) p.destroy();
     this.pages.clear();

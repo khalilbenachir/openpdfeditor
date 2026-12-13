@@ -374,3 +374,56 @@ describe('apply()', () => {
     expect([...tested].sort()).toEqual([...OP_TYPES].sort());
   });
 });
+
+describe('addText boxes and handwriting', () => {
+  it('aligns lines inside a text box', async () => {
+    const { info } = await run(makePdf(), [
+      {
+        type: 'addText',
+        page: 0,
+        at: [100, 300],
+        width: 300,
+        align: 'center',
+        text: 'Mid',
+        size: 12,
+      },
+      {
+        type: 'addText',
+        page: 0,
+        at: [100, 400],
+        width: 300,
+        align: 'end',
+        text: 'Right',
+        size: 12,
+      },
+    ]);
+    const mid = info.pages[0]!.lines.find((l) => l.text === 'Mid')!;
+    const right = info.pages[0]!.lines.find((l) => l.text === 'Right')!;
+    expect((mid.bbox[0] + mid.bbox[2]) / 2).toBeCloseTo(250, 0);
+    expect(right.bbox[2]).toBeCloseTo(400, 0);
+  });
+
+  it('right-aligns RTL text in a box by default', async () => {
+    const { info } = await run(makePdf(), [
+      { type: 'addText', page: 0, at: [100, 300], width: 300, text: 'مرحبا', size: 14 },
+    ]);
+    const line = info.pages[0]!.lines.find((l) => l.text.includes('مرحبا'))!;
+    expect(line.bbox[2]).toBeCloseTo(400, 0);
+  });
+
+  it('writes typed signatures in the handwriting font', async () => {
+    const { reports, info } = await run(makePdf(), [
+      {
+        type: 'addText',
+        page: 0,
+        at: [100, 500],
+        text: 'Khalil B.',
+        size: 24,
+        font: { family: 'handwriting' },
+      },
+    ]);
+    expect(reports[0]!.fontsUsed).toEqual(['Caveat.ttf']);
+    // MuPDF's extractor sometimes inserts a space inside handwriting (joined glyphs); the letters are all there.
+    expect(info.pages[0]!.text.replace(/\s/g, '')).toContain('KhalilB.');
+  });
+});

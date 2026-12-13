@@ -41,6 +41,135 @@
       "goToPage": "انتقل إلى الصفحة {number}",
       "openAnother": "فتح ملف آخر"
     },
-    "or": "أو"
+    "or": "أو",
+    "continue": "المتابعة مع {name}",
+    "restore": {
+      "title": "هل تريد استعادة تعديلاتك؟",
+      "body": "كنت تعدّل {name} على هذا الجهاز في {date, date, medium} الساعة {date, time, short}. تابع من حيث توقفت، أو ابدأ من جديد من الملف الأصلي.",
+      "restore": "استعادة التعديلات",
+      "startOver": "البدء من جديد"
+    },
+    "editor": {
+      "undo": "تراجع",
+      "redo": "إعادة",
+      "tools": "الأدوات",
+      "textInput": "النص",
+      "resize": "تغيير الحجم",
+      "toolNames": {
+        "select": "تحديد",
+        "text": "إضافة نص",
+        "image": "إضافة صورة",
+        "sign": "توقيع",
+        "initials": "الأحرف الأولى",
+        "draw": "رسم",
+        "rect": "مستطيل",
+        "ellipse": "شكل بيضاوي",
+        "line": "خط",
+        "arrow": "سهم",
+        "whiteout": "تغطية بالأبيض",
+        "highlight": "تمييز النص",
+        "underline": "تسطير النص",
+        "strikeout": "شطب النص",
+        "check": "علامة صح",
+        "cross": "علامة خطأ",
+        "dot": "نقطة",
+        "date": "التاريخ"
+      },
+      "items": {
+        "text": "مربع نص",
+        "image": "صورة",
+        "ink": "رسم",
+        "rect": "مستطيل",
+        "ellipse": "شكل بيضاوي",
+        "line": "خط",
+        "arrow": "سهم",
+        "whiteout": "تغطية بيضاء",
+        "highlight": "تمييز",
+        "underline": "تسطير",
+        "strikeout": "شطب",
+        "check": "علامة صح",
+        "cross": "علامة خطأ",
+        "dot": "نقطة"
+      },
+      "download": {
+        "button": "تنزيل",
+        "busy": "جارٍ تجهيز ملف PDF…",
+        "done": "تم تنزيل ملف PDF المعدّل.",
+        "failed": "تعذّر حفظ ملف PDF. حاول مرة أخرى، أو تراجع عن آخر تعديل."
+      },
+      "errors": {
+        "image": "تعذّرت قراءة هذه الصورة. جرّب ملف JPG أو PNG."
+      },
+      "pages": {
+        "addBlank": "إضافة صفحة فارغة",
+        "moveUp": "نقل الصفحة {number} لأعلى",
+        "moveDown": "نقل الصفحة {number} لأسفل",
+        "rotate": "تدوير الصفحة {number}",
+        "delete": "حذف الصفحة {number}"
+      },
+      "props": {
+        "title": "الخصائص",
+        "selected": "{count, plural, one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}",
+        "newItems": "نمط العناصر الجديدة",
+        "color": "اللون",
+        "strokeWidth": "سُمك الخط",
+        "fill": "التعبئة",
+        "fillColor": "لون التعبئة",
+        "font": "الخط",
+        "fonts": {
+          "sans": "بدون زوائد",
+          "serif": "بزوائد",
+          "mono": "ثابت العرض",
+          "handwriting": "خط اليد"
+        },
+        "size": "الحجم",
+        "bold": "عريض",
+        "italic": "مائل",
+        "align": "محاذاة النص",
+        "alignText": {
+          "start": "البداية",
+          "center": "الوسط",
+          "end": "النهاية"
+        },
+        "lineHeight": "تباعد الأسطر",
+        "opacity": "الشفافية",
+        "rotate": "الدوران",
+        "alignItems": "محاذاة",
+        "alignTo": {
+          "left": "يسار",
+          "center": "وسط",
+          "right": "يمين",
+          "top": "أعلى",
+          "middle": "منتصف",
+          "bottom": "أسفل"
+        },
+        "order": "الترتيب",
+        "toFront": "إلى الأمام",
+        "toBack": "إلى الخلف",
+        "forward": "تقديم",
+        "backward": "تأخير",
+        "delete": "حذف"
+      },
+      "sign": {
+        "title": "أضف توقيعك",
+        "initialsTitle": "أضف الأحرف الأولى من اسمك",
+        "saved": "محفوظة على هذا الجهاز",
+        "useSaved": "استخدام هذا التوقيع المحفوظ",
+        "deleteSaved": "حذف هذا التوقيع المحفوظ",
+        "tabs": {
+          "draw": "رسم",
+          "type": "كتابة",
+          "upload": "رفع"
+        },
+        "drawArea": "مساحة رسم التوقيع",
+        "clear": "مسح",
+        "use": "وضعه على الصفحة",
+        "typeInitials": "الأحرف الأولى من اسمك",
+        "typeName": "اسمك",
+        "uploadHint": "ارفع صورة أو مسحًا ضوئيًا لتوقيعك. ستتم إزالة الخلفية البيضاء.",
+        "remember": "الحفظ على هذا الجهاز",
+        "cancel": "إلغاء"
+      }
+    }
   }
 }

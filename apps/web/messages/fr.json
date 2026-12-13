@@ -41,6 +41,135 @@
       "goToPage": "Aller à la page {number}",
       "openAnother": "Ouvrir un autre fichier"
     },
-    "or": "ou"
+    "or": "ou",
+    "continue": "Continuer avec {name}",
+    "restore": {
+      "title": "Restaurer vos modifications ?",
+      "body": "Vous modifiiez {name} sur cet appareil le {date, date, medium} à {date, time, short}. Reprenez là où vous en étiez, ou recommencez depuis le fichier d’origine.",
+      "restore": "Restaurer",
+      "startOver": "Recommencer"
+    },
+    "editor": {
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "tools": "Outils",
+      "textInput": "Texte",
+      "resize": "Redimensionner",
+      "toolNames": {
+        "select": "Sélectionner",
+        "text": "Ajouter du texte",
+        "image": "Ajouter une image",
+        "sign": "Signer",
+        "initials": "Initiales",
+        "draw": "Dessiner",
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "line": "Ligne",
+        "arrow": "Flèche",
+        "whiteout": "Masquer en blanc",
+        "highlight": "Surligner le texte",
+        "underline": "Souligner le texte",
+        "strikeout": "Barrer le texte",
+        "check": "Coche",
+        "cross": "Croix",
+        "dot": "Point",
+        "date": "Date"
+      },
+      "items": {
+        "text": "Zone de texte",
+        "image": "Image",
+        "ink": "Dessin",
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "line": "Ligne",
+        "arrow": "Flèche",
+        "whiteout": "Masque blanc",
+        "highlight": "Surlignage",
+        "underline": "Soulignement",
+        "strikeout": "Texte barré",
+        "check": "Coche",
+        "cross": "Croix",
+        "dot": "Point"
+      },
+      "download": {
+        "button": "Télécharger",
+        "busy": "Préparation de votre PDF…",
+        "done": "Votre PDF modifié est téléchargé.",
+        "failed": "Le PDF n’a pas pu être enregistré. Réessayez, ou annulez votre dernière modification."
+      },
+      "errors": {
+        "image": "Impossible de lire cette image. Essayez un fichier JPG ou PNG."
+      },
+      "pages": {
+        "addBlank": "Ajouter une page vierge",
+        "moveUp": "Monter la page {number}",
+        "moveDown": "Descendre la page {number}",
+        "rotate": "Faire pivoter la page {number}",
+        "delete": "Supprimer la page {number}"
+      },
+      "props": {
+        "title": "Propriétés",
+        "selected": "{count, plural, one {# élément sélectionné} other {# éléments sélectionnés}}",
+        "newItems": "Style des nouveaux éléments",
+        "color": "Couleur",
+        "strokeWidth": "Épaisseur du trait",
+        "fill": "Remplissage",
+        "fillColor": "Couleur de remplissage",
+        "font": "Police",
+        "fonts": {
+          "sans": "Sans empattement",
+          "serif": "Avec empattement",
+          "mono": "Chasse fixe",
+          "handwriting": "Manuscrite"
+        },
+        "size": "Taille",
+        "bold": "Gras",
+        "italic": "Italique",
+        "align": "Alignement du texte",
+        "alignText": {
+          "start": "Début",
+          "center": "Centre",
+          "end": "Fin"
+        },
+        "lineHeight": "Interligne",
+        "opacity": "Opacité",
+        "rotate": "Rotation",
+        "alignItems": "Aligner",
+        "alignTo": {
+          "left": "Gauche",
+          "center": "Centre",
+          "right": "Droite",
+          "top": "Haut",
+          "middle": "Milieu",
+          "bottom": "Bas"
+        },
+        "order": "Ordre",
+        "toFront": "Premier plan",
+        "toBack": "Arrière-plan",
+        "forward": "Avancer",
+        "backward": "Reculer",
+        "delete": "Supprimer"
+      },
+      "sign": {
+        "title": "Ajouter votre signature",
+        "initialsTitle": "Ajouter vos initiales",
+        "saved": "Enregistrées sur cet appareil",
+        "useSaved": "Utiliser cette signature enregistrée",
+        "deleteSaved": "Supprimer cette signature enregistrée",
+        "tabs": {
+          "draw": "Dessiner",
+          "type": "Saisir",
+          "upload": "Importer"
+        },
+        "drawArea": "Zone de dessin de la signature",
+        "clear": "Effacer",
+        "use": "Placer sur la page",
+        "typeInitials": "Vos initiales",
+        "typeName": "Votre nom",
+        "uploadHint": "Importez une photo ou un scan de votre signature. Le fond blanc est retiré.",
+        "remember": "Enregistrer sur cet appareil",
+        "cancel": "Annuler"
+      }
+    }
   }
 }

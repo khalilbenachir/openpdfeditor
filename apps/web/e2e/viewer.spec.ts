@@ -105,13 +105,11 @@ test.describe('viewer', () => {
   test('says so when the file is not a PDF', async ({ page }) => {
     await page.goto('/en/edit-pdf');
     await expect(page.getByRole('button', { name: 'Choose a PDF' })).toBeEnabled();
-    await page
-      .getByTestId('file-input')
-      .setInputFiles({
-        name: 'notes.pdf',
-        mimeType: 'application/pdf',
-        buffer: Buffer.from('hello'),
-      });
+    await page.getByTestId('file-input').setInputFiles({
+      name: 'notes.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('hello'),
+    });
     await expect(page.getByText(/not a PDF we can open/)).toBeVisible();
   });
 

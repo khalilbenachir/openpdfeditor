@@ -24,10 +24,11 @@ export const FONT_FILES = [
   'LiberationMono-BoldItalic.ttf',
   'NotoNaskhArabic-Regular.ttf',
   'NotoNaskhArabic-Bold.ttf',
+  'Caveat.ttf',
 ] as const;
 export type FontFile = (typeof FONT_FILES)[number];
 
-export type Classification = 'sans' | 'serif' | 'mono';
+export type Classification = 'sans' | 'serif' | 'mono' | 'handwriting';
 
 const SERIF =
   /times|serif|roman|georgia|cambria|garamond|minion|palatino|book ?antiqua|baskerville|cmr|nimbusrom|tinos|caslon|didot|bodoni/;
@@ -36,6 +37,7 @@ const MONO = /courier|mono|consol|menlo|cmtt|cousine|inconsolata|code/;
 /** Map a family name ("Calibri", "Times-Bold", "serif") to sans, serif or mono. */
 export function classifyFamily(family: string): Classification {
   const f = family.toLowerCase().replace(/^[a-z]{6}\+/, '');
+  if (/handwriting|caveat|script|hand/.test(f)) return 'handwriting';
   if (MONO.test(f)) return 'mono';
   if (SERIF.test(f) && !/sans/.test(f)) return 'serif';
   return 'sans';
@@ -54,12 +56,25 @@ export function pickFallbackFont(
   let kind = classifyFamily(spec.family);
   if (hints.mono) kind = 'mono';
   else if (hints.serif && kind === 'sans' && !/sans/i.test(spec.family)) kind = 'serif';
+  if (kind === 'handwriting') return 'Caveat.ttf';
   const italic = spec.italic || hints.italic === true;
-  const base = { sans: 'LiberationSans', serif: 'LiberationSerif', mono: 'LiberationMono' }[kind];
+  const base = { sans: 'LiberationSans', serif: 'LiberationSerif', mono: 'LiberationMono' }[
+    kind as 'sans' | 'serif' | 'mono'
+  ];
   const style = bold && italic ? 'BoldItalic' : bold ? 'Bold' : italic ? 'Italic' : 'Regular';
   return `${base}-${style}.ttf` as FontFile;
 }
 
 export function isFontFile(name: string): name is FontFile {
   return (FONT_FILES as readonly string[]).includes(name);
+}
+
+/** Loads fonts over HTTP from `baseUrl` (the web app serves them at /fonts/). */
+export function fetchFontLoader(baseUrl: string): FontLoader {
+  return async (file) => {
+    if (!isFontFile(file)) throw new Error(`Unknown font file ${file}`);
+    const res = await fetch(new URL(file, baseUrl));
+    if (!res.ok) throw new Error(`Could not load font ${file} (${res.status})`);
+    return new Uint8Array(await res.arrayBuffer());
+  };
 }

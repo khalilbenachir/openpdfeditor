@@ -41,6 +41,135 @@
       "goToPage": "Ga naar pagina {number}",
       "openAnother": "Ander bestand openen"
     },
-    "or": "of"
+    "or": "of",
+    "continue": "Doorgaan met {name}",
+    "restore": {
+      "title": "Je wijzigingen herstellen?",
+      "body": "Je was {name} op dit apparaat aan het bewerken op {date, date, medium} om {date, time, short}. Ga verder waar je gebleven was, of begin opnieuw met het originele bestand.",
+      "restore": "Wijzigingen herstellen",
+      "startOver": "Opnieuw beginnen"
+    },
+    "editor": {
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "tools": "Gereedschap",
+      "textInput": "Tekst",
+      "resize": "Formaat wijzigen",
+      "toolNames": {
+        "select": "Selecteren",
+        "text": "Tekst toevoegen",
+        "image": "Afbeelding toevoegen",
+        "sign": "Ondertekenen",
+        "initials": "Initialen",
+        "draw": "Tekenen",
+        "rect": "Rechthoek",
+        "ellipse": "Ellips",
+        "line": "Lijn",
+        "arrow": "Pijl",
+        "whiteout": "Wit afdekken",
+        "highlight": "Tekst markeren",
+        "underline": "Tekst onderstrepen",
+        "strikeout": "Tekst doorhalen",
+        "check": "Vinkje",
+        "cross": "Kruis",
+        "dot": "Stip",
+        "date": "Datum"
+      },
+      "items": {
+        "text": "Tekstvak",
+        "image": "Afbeelding",
+        "ink": "Tekening",
+        "rect": "Rechthoek",
+        "ellipse": "Ellips",
+        "line": "Lijn",
+        "arrow": "Pijl",
+        "whiteout": "Witte afdekking",
+        "highlight": "Markering",
+        "underline": "Onderstreping",
+        "strikeout": "Doorhaling",
+        "check": "Vinkje",
+        "cross": "Kruis",
+        "dot": "Stip"
+      },
+      "download": {
+        "button": "Downloaden",
+        "busy": "Je pdf wordt voorbereid…",
+        "done": "Je bewerkte pdf is gedownload.",
+        "failed": "De pdf kon niet worden opgeslagen. Probeer het opnieuw, of maak je laatste wijziging ongedaan."
+      },
+      "errors": {
+        "image": "Deze afbeelding kan niet worden gelezen. Probeer een JPG- of PNG-bestand."
+      },
+      "pages": {
+        "addBlank": "Lege pagina toevoegen",
+        "moveUp": "Pagina {number} omhoog",
+        "moveDown": "Pagina {number} omlaag",
+        "rotate": "Pagina {number} draaien",
+        "delete": "Pagina {number} verwijderen"
+      },
+      "props": {
+        "title": "Eigenschappen",
+        "selected": "{count, plural, one {# item geselecteerd} other {# items geselecteerd}}",
+        "newItems": "Stijl voor nieuwe items",
+        "color": "Kleur",
+        "strokeWidth": "Lijndikte",
+        "fill": "Opvulling",
+        "fillColor": "Opvulkleur",
+        "font": "Lettertype",
+        "fonts": {
+          "sans": "Schreefloos",
+          "serif": "Schreef",
+          "mono": "Monospace",
+          "handwriting": "Handschrift"
+        },
+        "size": "Grootte",
+        "bold": "Vet",
+        "italic": "Cursief",
+        "align": "Tekstuitlijning",
+        "alignText": {
+          "start": "Begin",
+          "center": "Midden",
+          "end": "Einde"
+        },
+        "lineHeight": "Regelafstand",
+        "opacity": "Dekking",
+        "rotate": "Draaiing",
+        "alignItems": "Uitlijnen",
+        "alignTo": {
+          "left": "Links",
+          "center": "Midden",
+          "right": "Rechts",
+          "top": "Boven",
+          "middle": "Midden",
+          "bottom": "Onder"
+        },
+        "order": "Volgorde",
+        "toFront": "Naar voren",
+        "toBack": "Naar achteren",
+        "forward": "Naar voren halen",
+        "backward": "Naar achteren sturen",
+        "delete": "Verwijderen"
+      },
+      "sign": {
+        "title": "Je handtekening toevoegen",
+        "initialsTitle": "Je initialen toevoegen",
+        "saved": "Opgeslagen op dit apparaat",
+        "useSaved": "Deze opgeslagen handtekening gebruiken",
+        "deleteSaved": "Deze opgeslagen handtekening verwijderen",
+        "tabs": {
+          "draw": "Tekenen",
+          "type": "Typen",
+          "upload": "Uploaden"
+        },
+        "drawArea": "Tekenvlak voor de handtekening",
+        "clear": "Wissen",
+        "use": "Op de pagina plaatsen",
+        "typeInitials": "Je initialen",
+        "typeName": "Je naam",
+        "uploadHint": "Upload een foto of scan van je handtekening. De witte achtergrond wordt verwijderd.",
+        "remember": "Opslaan op dit apparaat",
+        "cancel": "Annuleren"
+      }
+    }
   }
 }
