@@ -1,0 +1,24 @@
+# Implementation Plans
+
+Written with the improve skill on 2026-12-13, against commit `2ab3826`. The repo was empty apart from the README and brand files, so there was no audit: these are build plans for the first phases of [docs/PLAN.md](../docs/PLAN.md). New plans get the next number when a phase starts.
+
+Each executor: read the plan fully before starting, honour its STOP conditions, and update your row when done.
+
+## Execution order & status
+
+| Plan | Title | Phase | Priority | Effort | Depends on | Status |
+|------|-------|-------|----------|--------|------------|--------|
+| 001  | Scaffold the pnpm + Turborepo monorepo | 0 | P1 | M | — | TODO |
+| 002  | Spike: edit existing text in 10 real PDFs | 1 | P1 | M | 001 | TODO |
+
+Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
+
+## Dependency notes
+
+- 002 needs 001 only for the workspace (`spikes/` is a workspace package so it can use the same TypeScript and Node setup). If 001 is stuck, 002 can run as a standalone folder with its own `package.json`.
+- Phase 2 (pdf-ops core) should not be planned until 002's `RESULTS.md` verdict exists, because the verdict decides how `replaceText` works.
+
+## Findings considered and rejected
+
+- Separate repos per app: rejected; the shared `pdf-ops` engine is the reason for a monorepo.
+- PDF.js + pdf-lib instead of MuPDF: rejected in the architecture doc; pdf-lib cannot redact, and two engines disagree on rendering.

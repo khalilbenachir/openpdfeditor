@@ -1,0 +1,260 @@
+# OpenPDFEditor: phased implementation plan
+
+Written 2026-12-13. This is a hobby project built over many sessions, so the plan is cut into phases that each end in something you can open and use. Finish a phase before starting the next unless the dependency notes say otherwise.
+
+Detailed, step-by-step task plans for the current phase live in [`/plans`](../plans/README.md). This file is the map; `/plans` holds the turn-by-turn directions.
+
+## Decisions already made
+
+These are settled. Change them only on purpose, and write down why in "Decision log" at the bottom.
+
+| Topic | Decision |
+|---|---|
+| Price and accounts | Free. No login needed. Accounts are optional and only for keeping files and drafts. |
+| Licence | Open source, AGPL-3.0 (required by MuPDF). The site links to the repo. |
+| Language | TypeScript everywhere. No PHP, FastAPI, Rust or Spring. |
+| Repo | One pnpm + Turborepo monorepo. |
+| Web | Next.js (App Router). Landing, blog and tool pages server-rendered or static; each tool's UI is a client component. |
+| API | NestJS on Fastify. |
+| Jobs | Node workers on BullMQ + Redis, separate queues by weight (fast, convert, ocr). |
+| Data | Postgres (Drizzle ORM), Cloudflare R2 for files, deleted after 1 hour. |
+| PDF engine | `mupdf` npm package (MuPDF.js, WebAssembly), in `packages/pdf-ops`, shared by browser and workers. |
+| Edit model | Edits are a JSON list of operations applied once on download. Same list runs in browser or worker. |
+| UI | Tailwind + Radix primitives, Electric palette (blue `#1D5BFF`, orange `#FF6B3D`, white text on orange). |
+| Design | Landing page = option F, editor = Editor board, logo = Pure Fold ([brand/](../brand/README.md)). |
+| Launch bar | Edit PDF (all iLovePDF edit operations) + 9 more tools. |
+
+References: [architecture doc](https://claude.ai/artifact/CAuhTSRUJqQ1vSZngQgHMM), [design canvas](https://claude.ai/artifact/4yUzKLat5RPznGd5bG2Uhy).
+
+## Target repo layout
+
+```
+apps/
+  web/        Next.js site + client-side tools
+  api/        NestJS API (jobs, presigned URLs, rate limits, optional accounts)
+  worker/     BullMQ workers running LibreOffice, Ghostscript, OCRmyPDF
+packages/
+  pdf-ops/    edit-operation schema + apply() on top of mupdf, used by web and worker
+  ui/         shared React components on the Electric palette
+  config/     shared tsconfig, eslint, tailwind preset
+corpus/       real-world test PDFs (public ones in git, private ones ignored)
+spikes/       throwaway experiments, never imported by apps
+brand/        logo files
+docs/         this plan, decisions, notes
+plans/        executable step-by-step task plans
+```
+
+## Phase overview
+
+| # | Phase | Ends with | Rough size | Needs a server? |
+|---|---|---|---|---|
+| 0 | Foundations | Empty monorepo that builds, lints, tests in CI | 2 to 3 sessions | No |
+| 1 | Spike: edit existing text | Go / no-go on MuPDF text editing, incl. Arabic | 2 days | No |
+| 2 | pdf-ops core + corpus tests | Edit-op schema v1 and `apply()` with snapshot tests | 4 to 6 sessions | No |
+| 3 | Viewer | Open any PDF, smooth scroll through 500 pages | 3 to 5 sessions | No |
+| 4 | Edit PDF E1: Add mode | Add text, images, signatures, shapes, pages panel, undo, autosave | 8 to 12 sessions | No |
+| 5 | Edit PDF E2: existing text | Change, move, delete existing text with font matching | 8 to 12 sessions | No |
+| 6 | Edit PDF E3 + E4: images, forms, notes | Move/delete/replace images, fill forms, comments | 6 to 8 sessions | No |
+| 7 | Page tools | Merge, split, organize, compress (light), protect/unlock, PDF to JPG, JPG to PDF, sign | 6 to 8 sessions | No |
+| 8 | Server pipeline | API + queue + worker; Word to PDF works end to end | 6 to 8 sessions | Yes |
+| 9 | Site, SEO, i18n, accessibility | Landing F, one page per tool, Arabic RTL, WCAG 2.2 AA pass, PWA | 6 to 10 sessions | No |
+| 10 | Launch | Deployed, monitored, rate-limited, load-tested | 3 to 5 sessions | Yes |
+| 11 | After launch | Optional accounts, OCR, PDF to Word, strong compress, more tools | ongoing | Yes |
+
+A "session" is an evening or weekend afternoon. Phases 0 to 7 and 9 need no backend at all, so the product can be live on static hosting before Phase 8 if you want early feedback.
+
+Dependencies: 1 needs 0 (a place for the spike). 2 needs 1 (the spike decides the text-edit approach). 3 and 2 can run side by side. 4 needs 2 and 3. 5 needs 4. 6 needs 5. 7 needs 2 and 3 only, so it can be done before or between editor phases when you want a break from the hard parts. 8 needs 2. 9 can start any time after 3. 10 needs 4 to 9.
+
+---
+
+## Phase 0: Foundations
+
+**Goal:** a monorepo where every later piece has a home, and where `pnpm check` tells you if anything is broken.
+
+Work:
+- pnpm workspace + Turborepo with `apps/web`, `apps/api`, `apps/worker`, `packages/pdf-ops`, `packages/ui`, `packages/config` as empty but building packages.
+- Strict TypeScript shared config, ESLint + Prettier, Vitest for unit tests.
+- Root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm check` that runs all four.
+- GitHub Actions running `pnpm check` on every push (when a remote exists).
+- `LICENSE` (AGPL-3.0), `CONTRIBUTING.md` with the commands above.
+- `corpus/` folder with a `README.md` listing what each PDF is and where it came from; `corpus/private/` git-ignored.
+- `.nvmrc` pinning the Node LTS.
+
+Done when:
+- `pnpm install && pnpm check` exits 0 on a fresh clone.
+- `apps/web` dev server shows a blank page with the Pure Fold favicon.
+
+Task plan: [`plans/001-monorepo-scaffold.md`](../plans/001-monorepo-scaffold.md).
+
+## Phase 1: Spike, edit existing text
+
+**Goal:** find out, on real files, whether MuPDF.js can change existing text well enough. This is the riskiest part of the product, so it goes first.
+
+Work:
+- Collect 10 real PDFs: a Word export, a Google Docs export, a Canva flyer, an invoice, a form, a scanned page, a two-column paper, an Arabic document, a mixed Arabic/English document, a large (100+ page) file.
+- A Node script in `spikes/edit-text/` that for each file: extracts structured text, picks one line, redacts its box, redraws replacement text with (a) the embedded font if it has the glyphs, (b) a Liberation/Noto fallback otherwise, and renders before/after PNGs.
+- A results table in `spikes/edit-text/RESULTS.md`: for each file, did the text change, does it look right, what failed.
+
+Done when:
+- `RESULTS.md` has a row per file and a one-paragraph verdict: go, go with limits (which), or no-go (what to try instead).
+- The Arabic files have been tested and the result is written down, good or bad.
+
+Task plan: [`plans/002-spike-edit-existing-text.md`](../plans/002-spike-edit-existing-text.md).
+
+## Phase 2: pdf-ops core and the corpus test harness
+
+**Goal:** the shared engine. Everything later calls `pdf-ops`; nothing else talks to MuPDF directly.
+
+Work:
+- Edit-operation schema v1 in `packages/pdf-ops/src/ops.ts` (Zod), with a version field: `addText`, `addImage`, `addPath` (shapes, freehand, signatures), `whiteout`, `highlight`, `replaceText`, `deleteText`, `moveText`, page ops (`insertBlank`, `delete`, `rotate`, `move`). Image and form ops can be added later without breaking v1.
+- `apply(pdfBytes, ops) -> pdfBytes` running in Node and in a Web Worker.
+- Font loader: Noto Sans, Noto Serif, Noto Naskh Arabic, Liberation family, loaded on demand.
+- Snapshot harness: for each corpus PDF and each op fixture, render pages before/after and compare against stored PNGs with a pixel-diff threshold. Runs in CI.
+- Grow the corpus toward 100 files over time; start with 20.
+
+Done when:
+- `pnpm --filter pdf-ops test` passes, including snapshot tests on at least 20 corpus files.
+- The same op list produces identical output in Node and in a browser Web Worker (one test proves it).
+
+## Phase 3: Viewer
+
+**Goal:** open a PDF in the browser fast and scroll it smoothly.
+
+Work:
+- Drop zone and file picker on `/edit-pdf`; password prompt for encrypted files (never uploaded).
+- MuPDF loaded in a Web Worker only on tool pages; WASM cached.
+- Virtualized page list: render only visible pages, at device pixel ratio; thumbnails in a side panel.
+- Zoom (fit width, fit page, percentages), keyboard page navigation.
+- Hidden text layer over each page for selection and screen readers.
+
+Done when:
+- A 10 MB file shows its first page in under 1 s on a mid-range laptop.
+- A 500-page file scrolls without jank (no long tasks over 50 ms while scrolling, checked in DevTools).
+
+## Phase 4: Edit PDF E1, Add mode
+
+**Goal:** everything that adds to the page, plus the editor basics. After this phase the tool is already useful.
+
+Work:
+- Editor shell from the Editor design board: top bar, tool rail, page panel, properties panel.
+- Editor state is the op list. Undo/redo = moving through it. Autosave original + op list to IndexedDB; reopening the file offers to restore.
+- Add text (font, size, colour, bold, italic, alignment, line spacing), add image (JPG, PNG, WebP, HEIC), freehand drawing, shapes (line, arrow, rectangle, ellipse), whiteout, highlight/underline/strikethrough on existing text, symbols (check, cross, dot).
+- Sign: draw, type (handwriting fonts), upload (background removal), initials, date; saved signatures kept on the device.
+- Overlay basics: select, multi-select, move, resize, rotate, z-order, align, copy/paste, arrow-key nudge, shortcuts, touch support.
+- Page panel: reorder, rotate, delete, add blank page.
+- Download applies the op list once through `pdf-ops`.
+
+Done when:
+- Every op above has a corpus snapshot test.
+- A full keyboard-only pass of adding text, moving it and downloading works.
+- Reload mid-edit restores the draft.
+
+## Phase 5: Edit PDF E2, existing text
+
+**Goal:** click any existing text and change it. Built on what the Phase 1 spike learned.
+
+Work:
+- Group structured text into lines and blocks; click selects the sentence the user expects, including multi-column and tables.
+- Edit in place with the original style; on save, `replaceText` redacts the area and redraws.
+- Font matching: reuse embedded font when it has every glyph; otherwise match by name and width to Liberation/Noto and show a small "font replaced" notice.
+- Shrink or wrap to fit the original box.
+- Move and delete existing text.
+- Arabic and mixed RTL/LTR text tested from the start; rotated pages and text inside form XObjects handled.
+- Scanned pages detected; show "This page is an image. OCR is coming" until Phase 11.
+
+Done when:
+- All 10 spike files plus 20 more corpus files pass replace/move/delete snapshot tests.
+- Arabic replacement renders correctly shaped text in at least 3 corpus files.
+
+## Phase 6: Edit PDF E3 and E4, images, forms, notes
+
+Work:
+- List existing images with their transform; select, move, resize, rotate, delete, replace (content-stream filtering).
+- Detect and fill form fields; optional flatten.
+- Comments and sticky notes as standard PDF annotations.
+
+Done when:
+- Snapshot tests for each image op on 10 corpus files with images.
+- A filled form opens with values in Acrobat, Chrome and macOS Preview (manual check, noted in the PR).
+
+## Phase 7: Page tools
+
+**Goal:** the other launch tools, all in the browser, all through `pdf-ops`.
+
+Tools: Merge, Split, Organize pages (reorder, delete, rotate), Compress (light: downsample images), Protect and Unlock, PDF to JPG, JPG to PDF, Sign (reuses the editor's signature flow on a simpler page). Watermark and page numbers if time allows.
+
+Work:
+- One shared "tool page" layout: drop zone, options, progress, download.
+- Each tool is a thin UI over `pdf-ops` functions with their own tests.
+- A size limit per tool above which the file would go to the server later (Phase 8); for now, show a clear message.
+
+Done when:
+- Each tool has unit tests in `pdf-ops` and one end-to-end Playwright test (upload, run, download, check output page count or size).
+
+## Phase 8: Server pipeline
+
+**Goal:** the first server tool, Word to PDF, with the full job pipeline that later tools reuse.
+
+Work:
+- `apps/api` (NestJS/Fastify): `POST /jobs` (tool, options, Turnstile token) returns job id + presigned R2 upload URLs; `POST /jobs/:id/start`; `GET /jobs/:id/events` (SSE) with polling fallback; presigned download.
+- Rate limits in Redis (for example 30 server jobs/hour/IP), file size and page caps, daily global budget switch.
+- Postgres (Drizzle): `jobs` table with state machine queued → running → done/failed/expired.
+- `apps/worker`: BullMQ queues `fast`, `convert`, `ocr`; Word to PDF via LibreOffice headless in a sandboxed container (no network, read-only root, non-root user, CPU/memory/time limits).
+- Sweeper deleting inputs and outputs after 1 hour, plus an R2 lifecycle rule as backup.
+- Large-file fallback: browser tools can send their op list to the `fast` queue, which runs the same `pdf-ops`.
+- Docker Compose for local dev (Postgres, Redis, MinIO standing in for R2).
+
+Done when:
+- `docker compose up` then a Playwright test converts a `.docx` from the corpus to PDF end to end.
+- A worker crash mid-job returns the job to the queue (test with a killed process).
+- Files are gone from storage after the sweeper runs (test with a shortened TTL).
+
+## Phase 9: Site, SEO, i18n, accessibility
+
+Work:
+- Landing page from design option F; one static, SEO-ready page per tool (`/edit-pdf`, `/merge-pdf`, ...); blog scaffold.
+- Metadata, Open Graph images, sitemap, structured data.
+- i18n with English, French and Arabic first; full RTL layout for Arabic.
+- WCAG 2.2 AA: axe checks in CI, keyboard pass and a screen-reader pass per tool, reduced motion.
+- PWA: installable, browser tools work offline.
+- "Your file never leaves your device" stated on every browser tool page; privacy page; link to source code (AGPL).
+
+Done when:
+- Lighthouse on the landing page: LCP under 1.5 s on throttled 4G, accessibility 100.
+- axe reports zero violations on every tool page in CI.
+
+## Phase 10: Launch
+
+Work:
+- Hosting: web on Cloudflare; API, Postgres, Redis and workers on Hetzner (or OVH) with Docker; backups.
+- Cloudflare WAF and Turnstile, Sentry for browser and server errors, basic Grafana dashboard (queue length, job times, failures).
+- Load test the API and the convert queue.
+- Decide the open questions: browser size limit before server fallback, worker hosting region, launch languages.
+
+Done when:
+- Edit PDF + 9 tools live on the domain, with error tracking and alerts.
+- A 1-page runbook in `docs/` for "the queue is stuck" and "costs are spiking".
+
+## Phase 11: After launch (pick by what users ask for)
+
+- Optional accounts (magic link + Google via Auth.js) to keep files and drafts; drafts are the same op list.
+- OCR (OCRmyPDF + Tesseract), PDF to Word (pdf2docx), strong compression and PDF/A (Ghostscript), HTML to PDF (Chromium), repair (qpdf).
+- Excel and PowerPoint to PDF.
+- Certificate-based digital signatures (PAdES).
+- Kubernetes + KEDA only if one machine of workers is no longer enough.
+
+---
+
+## How to work on this between sessions
+
+- Start each session by reading the current phase above and `plans/README.md`.
+- One branch per task plan, merged into `main` when its done criteria pass.
+- Keep `pnpm check` green on `main`.
+- When a decision changes, add a line to the decision log below.
+
+## Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-13 | Pure Fold chosen as the logo, name OpenPDFEditor | Simplest mark, reads at 16 px, matches landing option F |
+| 2026-12-13 | Spike on existing-text editing before building the editor | Highest technical risk; the result shapes the op schema |
