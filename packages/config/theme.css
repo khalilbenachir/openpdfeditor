@@ -1,0 +1,10 @@
+/* OpenPDFEditor brand tokens (Electric palette) for Tailwind v4.
+   Import after "tailwindcss": @import "@ope/config/theme.css"; */
+@theme {
+  --color-brand-blue: #1d5bff;
+  --color-brand-orange: #ff6b3d;
+  --color-brand-ink: #0e0f12;
+  --color-brand-paper: #f7f6f3;
+  --font-display: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+}

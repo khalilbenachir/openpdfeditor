@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next
+dist
+coverage
+corpus
+brand
+*.md
+LICENSE

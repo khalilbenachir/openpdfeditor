@@ -8,7 +8,7 @@ Each executor: read the plan fully before starting, honour its STOP conditions, 
 
 | Plan | Title | Phase | Priority | Effort | Depends on | Status |
 |------|-------|-------|----------|--------|------------|--------|
-| 001  | Scaffold the pnpm + Turborepo monorepo | 0 | P1 | M | — | TODO |
+| 001  | Scaffold the pnpm + Turborepo monorepo | 0 | P1 | M | — | DONE (branch plan/001-monorepo-scaffold) |
 | 002  | Spike: edit existing text in 10 real PDFs | 1 | P1 | M | 001 | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
@@ -22,3 +22,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 
 - Separate repos per app: rejected; the shared `pdf-ops` engine is the reason for a monorepo.
 - PDF.js + pdf-lib instead of MuPDF: rejected in the architecture doc; pdf-lib cannot redact, and two engines disagree on rendering.
+
+## Notes from execution
+
+- 001: library packages (`@ope/pdf-ops`, `@ope/ui`) are just-in-time packages (TypeScript source, compiled by Next/Vitest), so they have no `build` step. Node 24 is pinned (Vitest 5 needs 22+). TypeScript is held at 6.0.x because typescript-eslint and eslint-config-next support `<6.1`. TypeScript 6 no longer loads `@types/*` automatically, so Node packages set `"types": ["node"]`. `web#typecheck` runs after `web#build` to avoid a race on `.next/types`.

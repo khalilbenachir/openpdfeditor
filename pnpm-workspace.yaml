@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+  - spikes/*
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - jsdom@31.3.0
+  - tsx@4.23.16
+  - whatwg-url@17.3.2

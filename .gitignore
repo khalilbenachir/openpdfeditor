@@ -12,3 +12,7 @@ coverage/
 .DS_Store
 # test corpus PDFs may hold private data; keep them out of git unless cleared
 corpus/private/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

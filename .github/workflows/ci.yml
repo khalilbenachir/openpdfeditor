@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 3 * * *' # nightly: all browsers
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+        if: github.event_name != 'schedule'
+      - run: pnpm --filter web exec playwright install --with-deps
+        if: github.event_name == 'schedule'
+      - name: E2E (Chromium)
+        if: github.event_name != 'schedule'
+        run: pnpm --filter web exec playwright test --trace off --project=chromium
+      - name: E2E (all browsers)
+        if: github.event_name == 'schedule'
+        run: pnpm --filter web exec playwright test --trace off
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
