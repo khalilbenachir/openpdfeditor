@@ -151,7 +151,7 @@
         "forward": "Adelante",
         "backward": "Atrás",
         "delete": "Eliminar",
-        "fontReplaced": "La fuente original no puede mostrar este texto, así que se usa una fuente parecida."
+        "fontReplaced": "Algunas letras no están en la fuente original, así que se usa una fuente parecida para ellas."
       },
       "sign": {
         "title": "Añade tu firma",

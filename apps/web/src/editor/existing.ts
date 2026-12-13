@@ -125,7 +125,12 @@ let version = 0;
 
 /** Load the embedded font called `name` from a page into the browser, once per file. */
 let fontsEngine: PdfEngine | null = null;
-export function loadFont(engine: PdfEngine, page: number, name: string): Promise<void> {
+export function loadFont(
+  engine: PdfEngine,
+  page: number,
+  font: Pick<OriginalText['font'], 'name' | 'bold' | 'italic'>,
+): Promise<void> {
+  const { name } = font;
   if (engine !== fontsEngine) {
     fontsEngine = engine;
     resetFonts();
@@ -138,7 +143,14 @@ export function loadFont(engine: PdfEngine, page: number, name: string): Promise
       .then(async (file) => {
         if (!file) return;
         const family = `ope-pdf-${loading.size}-${name.replace(/[^\w-]/g, '')}`;
-        const face = new FontFace(family, new Uint8Array(file.data));
+        // Declared with its real weight and style, so letters the subset lacks come from the
+        // bold or italic similar font, as in the saved PDF.
+        const face = new FontFace(family, new Uint8Array(file.data), {
+          weight: font.bold ? '700' : '400',
+          style: font.italic ? 'italic' : 'normal',
+          // Only the letters with an outline: the others come from the similar font.
+          ...(file.unicodeRange ? { unicodeRange: file.unicodeRange } : {}),
+        });
         await face.load();
         document.fonts.add(face);
         families.set(name, family);
@@ -167,24 +179,17 @@ export function subscribeFonts(l: () => void) {
 export const fontsVersion = () => version;
 
 /** CSS for drawing text in the original font: the file's own font when loaded, else a close one. */
-export function originalFontCss(font: OriginalText['font'], canUseOwn = true): React.CSSProperties {
-  // When the file's font lacks a letter, the PDF uses our similar font for the whole text, so
-  // the screen does too (mixing fonts letter by letter looks broken).
-  const own = canUseOwn ? families.get(font.name) : undefined;
+export function originalFontCss(font: OriginalText['font']): React.CSSProperties {
+  // The file's own font first; letters it lacks (subset fonts hold only the letters the
+  // document used) come from the similar font, letter by letter, as in the saved PDF.
+  const own = families.get(font.name);
   const fallback = CSS_FAMILY[font.family];
-  if (own) {
-    // The embedded font is already bold or italic; asking again would fake it a second time.
-    return {
-      fontFamily: `'${own}', ${fallback}`,
-      fontWeight: 'normal',
-      fontStyle: 'normal',
-      fontSynthesis: 'none',
-    };
-  }
   return {
-    fontFamily: fallback,
+    fontFamily: own ? `'${own}', ${fallback}` : fallback,
     fontWeight: font.bold ? 700 : 400,
     fontStyle: font.italic ? 'italic' : 'normal',
+    // The own font is declared bold or italic already: never fake it a second time.
+    fontSynthesis: own ? 'none' : undefined,
   };
 }
 

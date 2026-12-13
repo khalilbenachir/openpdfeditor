@@ -151,7 +151,7 @@
         "forward": "Avancer",
         "backward": "Reculer",
         "delete": "Supprimer",
-        "fontReplaced": "La police d’origine ne peut pas afficher ce texte, une police proche est donc utilisée."
+        "fontReplaced": "Certaines lettres ne sont pas dans la police d’origine : une police proche est utilisée pour elles."
       },
       "sign": {
         "title": "Ajouter votre signature",

@@ -151,7 +151,7 @@
         "forward": "Forward",
         "backward": "Backward",
         "delete": "Delete",
-        "fontReplaced": "The original font can't show this text, so a similar font is used."
+        "fontReplaced": "Some letters aren't in the original font, so a similar font is used for them."
       },
       "sign": {
         "title": "Add your signature",

@@ -128,12 +128,22 @@ test.describe('edit existing text', () => {
     expect(compact(pdf.pages[0]!.text)).not.toContain(compact('إعلان عن ورشة عمل'));
   });
 
-  test('says when a similar font is used', async ({ page }) => {
+  test('keeps the original font when new letters need a similar one', async ({ page }) => {
     await openEditor(page, 'public/invoice-generated.pdf');
     const input = await editBlock(page, 'INVOICE');
-    await input.fill('RECEIPT');
+    // "INVOICE" uses a subset font: R, P and T are not in it.
+    await input.fill('INVOICE RECEIPT');
     await input.press('Escape');
-    await expect(page.getByTestId('editor-status')).toContainText('a similar font is used');
+    await expect(page.getByTestId('editor-status')).toContainText(
+      'a similar font is used for them',
+    );
+    const pdf = await downloadAndInspect(page);
+    const fonts = pdf.pages[0]!.lines.filter((l) =>
+      /INVOICE|RECEIPT/.test(compact(l.text)),
+    ).flatMap((l) => l.fonts);
+    // The letters the font has stay in it; only the missing ones use the similar font.
+    expect(fonts.join(' ')).toMatch(/Helvetica-Bold/);
+    expect(fonts.join(' ')).toMatch(/LiberationSans-Bold/);
   });
 
   test('says a scanned page is an image', async ({ page }) => {

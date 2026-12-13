@@ -151,7 +151,7 @@
         "forward": "Naar voren halen",
         "backward": "Naar achteren sturen",
         "delete": "Verwijderen",
-        "fontReplaced": "Het oorspronkelijke lettertype kan deze tekst niet weergeven, dus er wordt een vergelijkbaar lettertype gebruikt."
+        "fontReplaced": "Sommige letters staan niet in het oorspronkelijke lettertype, dus daarvoor wordt een vergelijkbaar lettertype gebruikt."
       },
       "sign": {
         "title": "Je handtekening toevoegen",

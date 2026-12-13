@@ -151,7 +151,7 @@
         "forward": "Avançar",
         "backward": "Recuar",
         "delete": "Excluir",
-        "fontReplaced": "A fonte original não consegue mostrar este texto, por isso é usada uma fonte parecida."
+        "fontReplaced": "Algumas letras não estão na fonte original, por isso é usada uma fonte parecida para elas."
       },
       "sign": {
         "title": "Adicione sua assinatura",

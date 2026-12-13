@@ -32,8 +32,8 @@ export function BlockLayer({ entry, items }: { entry: PageEntry; items: Item[] }
         if (!live) return;
         setText(r);
         // Load the page's own fonts now, so a click shows the text in its real font.
-        for (const name of new Set(r.blocks.map((b) => b.font.name)))
-          void loadFont(api.engine, entry.source!, name);
+        const fonts = new Map(r.blocks.map((b) => [b.font.name, b.font]));
+        for (const font of fonts.values()) void loadFont(api.engine, entry.source!, font);
       })
       .catch(() => undefined);
     return () => {
@@ -102,7 +102,7 @@ export function ExistingEditor({ item, source }: { item: ExistingItem; source: n
   const o = item.original;
   useSyncExternalStore(subscribeFonts, fontsVersion, fontsVersion);
   const single = o.lines === 1;
-  const fontCss = originalFontCss(o.font, !item.fontReplaced);
+  const fontCss = originalFontCss(o.font);
 
   const checks = useRef(0);
   const check = (text: string, notify: boolean) => {

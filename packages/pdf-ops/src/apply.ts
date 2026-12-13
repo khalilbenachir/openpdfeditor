@@ -3,6 +3,7 @@
  * Runs unchanged in Node (workers) and in a browser Web Worker.
  */
 import * as mupdf from 'mupdf';
+import { embeddedFontFile, fontInfo } from './blocks';
 import {
   PageWriter,
   insetQuadVertically,
@@ -26,7 +27,7 @@ import {
 } from './schema';
 import {
   hasArabic,
-  layoutEmbedded,
+  layoutMixed,
   layoutFallback,
   resolveDirection,
   wrap,
@@ -214,6 +215,7 @@ async function layoutText(
   op: TextOp,
   original: CharInfo | undefined,
   maxWidthEm: number | null,
+  own?: { font: mupdf.Font; covered?: Set<number> } | null,
 ): Promise<Layout> {
   const dir = resolveDirection(op.text, op.dir);
   const wantEmbedded = op.font.source === 'embedded' && original !== undefined;
@@ -221,28 +223,14 @@ async function layoutText(
   const split = (measure: (t: string) => number) =>
     maxWidthEm === null ? op.text.split('\n') : wrap(op.text, maxWidthEm, measure);
 
-  if (wantEmbedded && !hasArabic(op.text)) {
-    const font = original!.font;
-    const measure = (t: string) => layoutEmbedded(font, t)?.width ?? Infinity;
-    const lines = split(measure).map((t) => layoutEmbedded(font, t));
-    if (lines.every((l) => l !== null)) {
-      return {
-        lines: lines as LaidOutLine[],
-        dir,
-        embedded: font,
-        fontsUsed: [font.getName()],
-        fontReplaced: false,
-      };
-    }
-  }
-
-  const hints: FallbackHints = original
+  // Name-based detection first (Poppins says "serif" in its flags, Helvetica Neue says nothing).
+  const info = original ? fontInfo(original.font) : null;
+  const hints: FallbackHints = info
     ? {
-        serif: original.font.isSerif(),
-        mono: original.font.isMono(),
-        bold:
-          original.font.isBold() || /bold|black|heavy|semibold|medi/i.test(original.font.getName()),
-        italic: original.font.isItalic() || /italic|oblique/i.test(original.font.getName()),
+        serif: info.family === 'serif',
+        mono: info.family === 'mono',
+        bold: info.bold,
+        italic: info.italic,
       }
     : {};
   const family =
@@ -255,6 +243,19 @@ async function layoutText(
     file: arabicFile,
     bytes: hasArabic(op.text) ? await s.font(arabicFile) : latin.bytes,
   };
+  if (wantEmbedded && !hasArabic(op.text)) {
+    // The font file found by name (with a Unicode map and known outlines), else the glyphs' font.
+    const font = own?.font ?? original!.font;
+    const covered = own?.covered;
+    const measure = (t: string) => layoutMixed(font, t, latin, covered).width;
+    const lines = split(measure).map((t) => layoutMixed(font, t, latin, covered));
+    const fallbackUsed = lines.some((l) => l.pieces.some((p) => p.font !== 'embedded'));
+    const used = new Set(
+      lines.flatMap((l) => l.pieces.map((p) => (p.font === 'embedded' ? font.getName() : p.font))),
+    );
+    return { lines, dir, embedded: font, fontsUsed: [...used], fontReplaced: fallbackUsed };
+  }
+
   const measure = (t: string) => layoutFallback(t, dir, latin, arabic).width;
   const lines = split(measure).map((t) => layoutFallback(t, dir, latin, arabic));
   const used = new Set(lines.flatMap((l) => l.pieces.map((p) => p.font)));
@@ -380,7 +381,18 @@ async function runOp(s: Session, op: Op, index: number): Promise<OpReport> {
       const box = unionRects(op.quads.map(quadBounds));
       const boxWidth = box[2] - box[0];
       const wrapWidth = op.type === 'replaceText' && op.fit === 'wrap' ? boxWidth / op.size : null;
-      const layout = await layoutText(s, op, first, wrapWidth);
+      let own: { font: mupdf.Font; covered?: Set<number> } | null = null;
+      if (op.font.source === 'embedded') {
+        const file = embeddedFontFile(page, op.font.family);
+        if (file) {
+          try {
+            own = { font: new mupdf.Font(op.font.family, file.data), covered: file.covered };
+          } catch {
+            own = null;
+          }
+        }
+      }
+      const layout = await layoutText(s, op, first, wrapWidth, own);
       let size = op.size;
       if (op.type === 'replaceText' && op.fit === 'shrink') {
         const widest = Math.max(...layout.lines.map((l) => l.width));

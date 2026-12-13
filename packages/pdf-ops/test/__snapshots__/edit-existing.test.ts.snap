@@ -9,6 +9,7 @@ exports[`edit existing text: private/arxiv-bert-two-column.pdf > replaces, moves
   ],
   "fonts": [
     [
+      "WQTLNC+NimbusRomNo9L-Medi",
       "LiberationSerif-Bold.ttf",
     ],
     [
@@ -61,10 +62,11 @@ exports[`edit existing text: public/flyer-designed-webfonts.pdf > replaces, move
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Poppins-SemiBold",
     ],
     [
-      "BAAAAA+PlayfairDisplay-ExtraBol",
+      "PlayfairDisplay-ExtraBol",
     ],
     [],
   ],
@@ -139,10 +141,11 @@ exports[`edit existing text: public/gen-colour-blocks.pdf > replaces, moves and 
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Helvetica-Bold",
     ],
     [
-      "BAAAAA+Helvetica",
+      "Helvetica",
     ],
     [],
   ],
@@ -166,9 +169,10 @@ exports[`edit existing text: public/gen-european-accents.pdf > replaces, moves a
   "fonts": [
     [
       "LiberationSerif-Bold.ttf",
+      "TimesNewRomanPS-BoldMT",
     ],
     [
-      "BAAAAA+TimesNewRomanPSMT",
+      "TimesNewRomanPSMT",
     ],
     [],
   ],
@@ -193,10 +197,11 @@ exports[`edit existing text: public/gen-form-labels.pdf > replaces, moves and de
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Helvetica-Bold",
     ],
     [
-      "BAAAAA+Helvetica",
+      "Helvetica",
     ],
     [],
   ],
@@ -288,10 +293,11 @@ exports[`edit existing text: public/gen-justified-book.pdf > replaces, moves and
   ],
   "fonts": [
     [
+      "Georgia",
       "LiberationSerif-Regular.ttf",
     ],
     [
-      "BAAAAA+Georgia",
+      "Georgia",
     ],
     [],
   ],
@@ -314,9 +320,10 @@ exports[`edit existing text: public/gen-landscape-slides.pdf > replaces, moves a
   "fonts": [
     [
       "LiberationSans-Bold.ttf",
+      "Verdana-Bold",
     ],
     [
-      "BAAAAA+Verdana",
+      "Verdana",
     ],
   ],
   "kinds": [
@@ -337,10 +344,10 @@ exports[`edit existing text: public/gen-letter-aligned.pdf > replaces, moves and
   ],
   "fonts": [
     [
-      "AAAAAA+Helvetica",
+      "Helvetica",
     ],
     [
-      "BAAAAA+Helvetica-Bold",
+      "Helvetica-Bold",
     ],
     [],
   ],
@@ -390,10 +397,11 @@ exports[`edit existing text: public/gen-monospace-code.pdf > replaces, moves and
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Helvetica-Bold",
     ],
     [
-      "BAAAAA+Helvetica",
+      "Helvetica",
     ],
     [],
   ],
@@ -439,10 +447,11 @@ exports[`edit existing text: public/gen-receipt-narrow.pdf > replaces, moves and
   ],
   "fonts": [
     [
+      "Menlo-Regular",
       "LiberationMono-Regular.ttf",
     ],
     [
-      "AAAAAA+Menlo-Regular",
+      "Menlo-Regular",
     ],
     [],
   ],
@@ -467,10 +476,12 @@ exports[`edit existing text: public/gen-resume-sidebar.pdf > replaces, moves and
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Helvetica-Bold",
     ],
     [
-      "LiberationSerif-Regular.ttf",
+      "Helvetica",
+      "LiberationSans-Regular.ttf",
     ],
     [],
   ],
@@ -516,10 +527,11 @@ exports[`edit existing text: public/gen-small-print.pdf > replaces, moves and de
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Helvetica-Bold",
     ],
     [
-      "BAAAAA+Helvetica",
+      "Helvetica",
     ],
     [],
   ],
@@ -542,10 +554,11 @@ exports[`edit existing text: public/gen-table-report.pdf > replaces, moves and d
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
+      "Helvetica-Bold",
     ],
     [
-      "BAAAAA+Helvetica-Bold",
+      "Helvetica-Bold",
     ],
     [],
   ],
@@ -568,10 +581,11 @@ exports[`edit existing text: public/gen-two-column-article.pdf > replaces, moves
   ],
   "fonts": [
     [
+      "Georgia-Bold",
       "LiberationSerif-Bold.ttf",
     ],
     [
-      "BAAAAA+Georgia-Italic",
+      "Georgia-Italic",
     ],
     [],
   ],
@@ -594,10 +608,11 @@ exports[`edit existing text: public/invoice-generated.pdf > replaces, moves and 
   ],
   "fonts": [
     [
-      "LiberationSerif-Bold.ttf",
+      "Helvetica-Bold",
+      "LiberationSans-Bold.ttf",
     ],
     [
-      "BAAAAA+Helvetica",
+      "Helvetica",
     ],
     [],
   ],
@@ -648,10 +663,10 @@ exports[`edit existing text: public/nist-sp800-53r5-large.pdf > replaces, moves 
   ],
   "fonts": [
     [
-      "URSCQA+Calibri-Bold",
+      "Calibri-Bold",
     ],
     [
-      "URSCQA+Calibri-Bold",
+      "Calibri-Bold",
     ],
     [],
   ],
@@ -674,10 +689,10 @@ exports[`edit existing text: public/nist-sp800-63b-large.pdf > replaces, moves a
   ],
   "fonts": [
     [
-      "FMYEZY+Calibri",
+      "Calibri",
     ],
     [
-      "JFZCDQ+Calibri-Bold",
+      "Calibri-Bold",
     ],
     [],
   ],
@@ -703,7 +718,7 @@ exports[`edit existing text: public/wikipedia-ar-en-mixed-pdf-article.pdf > repl
       "NotoNaskhArabic-Regular.ttf",
     ],
     [
-      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Bold.ttf",
       "NotoNaskhArabic-Bold.ttf",
     ],
     [],

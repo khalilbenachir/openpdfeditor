@@ -241,15 +241,15 @@ function ExistingView({ item, scale }: { item: ExistingItem; scale: number }) {
   const o = item.original;
   const source = api.doc.pages.find((p) => p.key === item.page)?.source ?? null;
   useEffect(() => {
-    if (source !== null) void loadFont(api.engine, source, o.font.name);
-  }, [api.engine, source, o.font.name]);
+    if (source !== null) void loadFont(api.engine, source, o.font);
+  }, [api.engine, source, o.font]);
 
   // A single line stays on one line and shrinks to fit its box, as it will in the PDF.
   const single = o.lines === 1 && !item.text.includes('\n');
   const grows = single && o.align === 'start';
   const ref = useRef<HTMLSpanElement>(null);
   const [fit, setFit] = useState(1);
-  const fontCss = originalFontCss(o.font, !item.fontReplaced);
+  const fontCss = originalFontCss(o.font);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!single || grows || !el) return setFit(1);

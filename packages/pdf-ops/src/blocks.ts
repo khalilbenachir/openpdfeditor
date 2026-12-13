@@ -6,6 +6,7 @@
  * with the style needed to redraw it.
  */
 import * as mupdf from 'mupdf';
+import { coverage, unicodeRange } from './sfnt';
 import type { Color, Quad, Rect } from './schema';
 
 export type BlockFont = {
@@ -364,6 +365,14 @@ export function needsFallback(
     },
   });
   stext.destroy();
+  const file = named ? embeddedFontFile(page, named) : null;
+  if (file?.covered) {
+    for (const ch of text) {
+      if (ch === '\n' || ch === ' ') continue;
+      if (!file.covered.has(ch.codePointAt(0)!)) return true;
+    }
+    return false;
+  }
   if (!font) return true;
   for (const ch of text) {
     if (ch === '\n' || ch === ' ') continue;
@@ -379,7 +388,13 @@ export function needsFallback(
   return false;
 }
 
-export type FontFile = { data: Uint8Array; format: 'truetype' | 'opentype' };
+export type FontFile = {
+  data: Uint8Array;
+  format: 'truetype' | 'opentype';
+  /** The letters the font really draws, as a CSS unicode-range (absent when unknown). */
+  unicodeRange?: string;
+  covered?: Set<number>;
+};
 
 const stripSubset = (n: string) => n.replace(/^[A-Z]{6}\+/, '');
 
@@ -394,7 +409,11 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
   const seen = new Set<string>();
   const fromFont = (font: mupdf.PDFObject): FontFile | null => {
     let desc = font.get('FontDescriptor');
-    if (desc.isNull()) desc = font.get('DescendantFonts').get(0).get('FontDescriptor');
+    if (desc.isNull()) {
+      const descendants = font.get('DescendantFonts');
+      if (!descendants.isArray() || descendants.length < 1) return null;
+      desc = descendants.get(0).get('FontDescriptor');
+    }
     if (!desc.isDictionary()) return null;
     const ff2 = desc.get('FontFile2');
     if (ff2.isStream())
@@ -436,7 +455,15 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     }
     return found;
   };
-  return search(page.getObject().getInheritable('Resources'), 0);
+  const file = search(page.getObject().getInheritable('Resources'), 0) as FontFile | null;
+  if (file) {
+    const covered = coverage(file.data);
+    if (covered) {
+      file.covered = covered;
+      file.unicodeRange = unicodeRange(covered);
+    }
+  }
+  return file;
 }
 
 /**

@@ -123,7 +123,10 @@ export class ViewDocument {
   /** The embedded font file a browser can load, for showing existing text in its own font. */
   fontFile(index: number, name: string): FontFile | null {
     try {
-      return embeddedFontFile(this.page(index), name);
+      const file = embeddedFontFile(this.page(index), name);
+      if (!file) return null;
+      // The browser needs the bytes and the unicode-range only.
+      return { data: file.data, format: file.format, unicodeRange: file.unicodeRange };
     } catch {
       return null;
     }

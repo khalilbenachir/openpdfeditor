@@ -111,6 +111,62 @@ export function layoutEmbedded(font: mupdf.Font, text: string): LaidOutLine | nu
   return { pieces: [{ font: 'embedded', glyphs, text }], width: pen, text };
 }
 
+/**
+ * Lay out with an embedded font, drawing only the letters it lacks (a subset font)
+ * with the fallback font, so the rest of the text keeps its original look.
+ */
+export function layoutMixed(
+  font: mupdf.Font,
+  text: string,
+  fallback: { file: FontFile; bytes: Uint8Array },
+  covered?: Set<number>,
+): LaidOutLine {
+  const pieces: Piece[] = [];
+  let pen = 0;
+  let run: { embedded: boolean; text: string; glyphs: Glyph[]; start: number } | null = null;
+  const flush = () => {
+    if (!run) return;
+    if (run.embedded) {
+      pieces.push({ font: 'embedded', glyphs: run.glyphs, text: run.text });
+    } else {
+      const shaped = shape(fallback.bytes, run.text, false);
+      pieces.push({
+        font: fallback.file,
+        text: run.text,
+        glyphs: shaped.glyphs.map((g) => ({ ...g, x: g.x + run!.start })),
+      });
+      pen = run.start + shaped.width;
+    }
+    run = null;
+  };
+  for (const ch of text) {
+    let gid: number;
+    try {
+      gid = font.encodeCharacter(ch);
+    } catch {
+      gid = 0;
+    }
+    const advance = gid > 0 ? font.advanceGlyph(gid) : 0;
+    const has =
+      ch === ' ' ||
+      (gid > 0 &&
+        (advance > 0 || /\p{M}/u.test(ch)) &&
+        (!covered || covered.has(ch.codePointAt(0)!)));
+    if (!run || run.embedded !== has) {
+      flush();
+      run = { embedded: has, text: '', glyphs: [], start: pen };
+    }
+    run.text += ch;
+    if (has) {
+      if (gid > 0) run.glyphs.push({ gid, x: pen, y: 0 });
+      // Subset fonts from browsers often have no space glyph: leave a normal word gap.
+      pen += gid > 0 ? advance : 0.278;
+    }
+  }
+  flush();
+  return { pieces, width: pen, text };
+}
+
 /** Lay out one line with fallback fonts: Latin font for Latin runs, Arabic font for Arabic runs. */
 export function layoutFallback(
   text: string,
