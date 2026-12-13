@@ -73,7 +73,8 @@
         "check": "Marca de verificación",
         "cross": "Cruz",
         "dot": "Punto",
-        "date": "Fecha"
+        "date": "Fecha",
+        "editText": "Editar texto"
       },
       "items": {
         "text": "Cuadro de texto",
@@ -89,7 +90,8 @@
         "strikeout": "Tachado",
         "check": "Marca de verificación",
         "cross": "Cruz",
-        "dot": "Punto"
+        "dot": "Punto",
+        "existing": "Texto existente"
       },
       "download": {
         "button": "Descargar",
@@ -148,7 +150,8 @@
         "toBack": "Al fondo",
         "forward": "Adelante",
         "backward": "Atrás",
-        "delete": "Eliminar"
+        "delete": "Eliminar",
+        "fontReplaced": "La fuente original no puede mostrar este texto, así que se usa una fuente parecida."
       },
       "sign": {
         "title": "Añade tu firma",
@@ -169,6 +172,11 @@
         "uploadHint": "Sube una foto o un escaneo de tu firma. Se quita el fondo blanco.",
         "remember": "Guardar en este dispositivo",
         "cancel": "Cancelar"
+      },
+      "existing": {
+        "edit": "Editar texto: {text}",
+        "unreadable": "Este texto no se puede leer bien del archivo, así que no se puede editar aquí.",
+        "scanned": "Esta página es una imagen (un escaneo), así que su texto aún no se puede editar."
       }
     }
   }

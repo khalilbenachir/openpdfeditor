@@ -24,6 +24,486 @@ exports[`corpus: flyer-designed-webfonts.pdf > applies the standard edit list 1`
 }
 `;
 
+exports[`corpus: gen-arabic-letter.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-arabic-letter.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 7,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-base14-unembedded.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-base14-unembedded.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 9,
+    "width": 792,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-colour-blocks.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-colour-blocks.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 10,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-european-accents.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-european-accents.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 10,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-form-labels.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-form-labels.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 13,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-form-xobject-text.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-form-xobject-text.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 6,
+    "width": 792,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-ghostscript-memo.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-ghostscript-memo.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 10,
+    "width": 842,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-ghostscript-rotated-text.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-ghostscript-rotated-text.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 6,
+    "width": 842,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-justified-book.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-justified-book.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 33,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-landscape-slides.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 3,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-landscape-slides.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 6,
+    "width": 843,
+  },
+  "pageCount": 3,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-letter-aligned.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-letter-aligned.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 16,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-mixed-ar-en.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-mixed-ar-en.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 6,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-monospace-code.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-monospace-code.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 8,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-offset-pagebox.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-offset-pagebox.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 7,
+    "width": 772,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-receipt-narrow.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-receipt-narrow.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 13,
+    "width": 454,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-resume-sidebar.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-resume-sidebar.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 24,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-rotated-page.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-rotated-page.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 7,
+    "width": 612,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-small-print.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 3,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-small-print.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 71,
+    "width": 596,
+  },
+  "pageCount": 3,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-table-report.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-table-report.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 38,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-two-column-article.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-two-column-article.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 42,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: invoice-generated.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
 {
   "fonts": [

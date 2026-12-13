@@ -10,9 +10,10 @@ Each executor: read the plan fully before starting, honour its STOP conditions, 
 |------|-------|-------|----------|--------|------------|--------|
 | 001  | Scaffold the pnpm + Turborepo monorepo | 0 | P1 | M | — | DONE (branch plan/001-monorepo-scaffold) |
 | 002  | Spike: edit existing text in 10 real PDFs | 1 | P1 | M | 001 | DONE (verdict: go with limits, see spikes/edit-text/RESULTS.md) |
-| 003  | pdf-ops core: schema v1, apply(), inspectPdf, fallback fonts | 2 | P1 | L | 002 | DONE (corpus growth to 20+ files still open) |
+| 003  | pdf-ops core: schema v1, apply(), inspectPdf, fallback fonts | 2 | P1 | L | 002 | DONE (corpus grown to 31 files in 006) |
 | 004  | PDF viewer on /edit-pdf (worker, virtualized pages, thumbnails, zoom, text layer) | 3 | P1 | L | 003 | DONE |
 | 005  | Edit PDF, Add mode (editor shell, add tools, sign, pages, undo, autosave, download) | 4 | P1 | L | 004 | DONE |
+| 006  | Edit PDF, existing text (blocks, change, move, delete, Arabic, font notice, scans) | 5 | P1 | L | 005 | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
@@ -32,3 +33,4 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 - 003: `@ope/pdf-ops` has three entries. `@ope/pdf-ops/schema` has no MuPDF and is safe in server components; `@ope/pdf-ops` (apply, inspect, render) loads MuPDF WASM and must run in a Web Worker or Node; `@ope/pdf-ops/node` adds the disk font loader. Importing the main entry from a Next server component breaks `next build` (the WASM file is not found), so the viewer (Phase 3) must load it only in a worker. Right-to-left glyphs are written in logical order (rightmost first) so extraction and search read Arabic correctly; ActualText alone was ignored by MuPDF's extractor.
 - 004: tests that look for a page must scope to `getByTestId('page-list')`, because thumbnails also carry `data-page`. Next's route announcer is also `role=alert`, so check error text with `getByText`. When writing regexes with non-ASCII ranges, keep them as `\u` escapes; literal characters trip ESLint's no-irregular-whitespace.
 - 005: in E2E tests, scroll a point into view before clicking it (`at()` in `e2e/editor/helpers.ts`), because the lower half of a page is off screen at fit width. WebKit moves focus to buttons with Option+Tab, not Tab. The phone properties sheet must not cover the tool rail.
+- 006: MuPDF's own blocks split justified paragraphs line by line, so `pageText` (packages/pdf-ops/src/blocks.ts) flattens all lines and re-groups them by size, bold, overlap, line gap and first-line indent. Use the `inhibit-spaces` option, or Chrome's Arabic text gets spaces inside words. Right-to-left lines are ordered by glyph clusters (same origin), not by MuPDF's word order. When one change deletes text and another moves or replaces text on the same page, run the deletions first, or the moved text can extract with a space inside a word. Known limits: brackets and numbers in Arabic lines can read in the wrong order, and first-line indents are lost when a paragraph re-wraps.

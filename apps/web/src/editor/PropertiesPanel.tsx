@@ -226,6 +226,34 @@ export function PropertiesPanel({ open }: { open: boolean }) {
         </>
       )}
 
+      {first?.kind === 'existing' && !first.deleted && (
+        <>
+          <label className={field}>
+            {t('size')}
+            <input
+              type="number"
+              min={4}
+              max={200}
+              step={0.5}
+              className={`${input} w-20`}
+              value={first.size}
+              onChange={(e) => {
+                const size = Number(e.target.value);
+                if (size > 0) patch({ size });
+              }}
+            />
+          </label>
+          {first.fontReplaced && (
+            <p
+              className="rounded-md bg-amber-50 px-2 py-1.5 text-xs font-normal text-amber-900"
+              data-testid="font-replaced"
+            >
+              {t('fontReplaced')}
+            </p>
+          )}
+        </>
+      )}
+
       {first?.kind === 'image' && (
         <>
           <label className={field}>

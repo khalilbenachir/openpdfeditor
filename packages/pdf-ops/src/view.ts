@@ -4,7 +4,10 @@
  * Runs in the browser's Web Worker; nothing here changes the PDF.
  */
 import * as mupdf from 'mupdf';
-import type { Rect } from './schema';
+import { needsFallback, pageText, type PageText } from './blocks';
+
+export type { PageText, TextBlock } from './blocks';
+import type { Quad, Rect } from './schema';
 
 export type OpenResult =
   | { status: 'ok'; pageCount: number; sizes: [number, number][]; title?: string }
@@ -109,6 +112,16 @@ export class ViewDocument {
     const quads = stext.highlight(from, to, 500);
     stext.destroy();
     return quads.map((q) => [...q]);
+  }
+
+  /** Editable text blocks of a page, and whether it looks like a scan. */
+  blocks(index: number): PageText {
+    return pageText(this.page(index), index);
+  }
+
+  /** True when `text` cannot be drawn with the font of the text under `quads`. */
+  needsFallback(index: number, quads: Quad[], text: string): boolean {
+    return needsFallback(this.page(index), quads, text);
   }
 
   close() {

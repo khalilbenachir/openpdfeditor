@@ -6,6 +6,7 @@ import type { BoxItem, EditorDoc, FontFamily, Item, RGB } from './model';
 
 export type Tool =
   | 'select'
+  | 'editText'
   | 'text'
   | 'image'
   | 'draw'
@@ -53,6 +54,8 @@ export type EditorApi = {
   update: (id: string, patch: Partial<Item>, record?: boolean) => void;
   add: (item: Item, opts?: { edit?: boolean }) => void;
   scale: number;
+  /** Show a short message in the status line. */
+  notify: (text: string, kind?: 'info' | 'error') => void;
   /** The date as the user's language writes it, for the Date tool. */
   today: string;
 };

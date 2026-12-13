@@ -1,7 +1,15 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import { CSS_FAMILY, SYMBOLS, arrowHead, lineEnds, type Asset, type Item } from './model';
+import {
+  CSS_FAMILY,
+  SYMBOLS,
+  arrowHead,
+  isChanged,
+  lineEnds,
+  type Asset,
+  type Item,
+} from './model';
 import { toHex } from './geometry';
 
 const urls = new WeakMap<Uint8Array, string>();
@@ -59,6 +67,55 @@ function ItemViewImpl({ item, scale, asset }: { item: Item; scale: number; asset
             />
           );
         })}
+      </>
+    );
+  }
+
+  if (item.kind === 'existing') {
+    if (!isChanged(item)) return null;
+    const o = item.original;
+    return (
+      <>
+        {o.quads.map((q, i) => {
+          const xs = [q[0]!, q[2]!, q[4]!, q[6]!];
+          const ys = [q[1]!, q[3]!, q[5]!, q[7]!];
+          const x0 = Math.min(...xs) - 1;
+          const y0 = Math.min(...ys) - 0.5;
+          return (
+            <div
+              key={i}
+              className="pointer-events-none absolute"
+              style={{
+                left: x0 * scale,
+                top: y0 * scale,
+                width: (Math.max(...xs) + 1 - x0) * scale,
+                height: (Math.max(...ys) + 0.5 - y0) * scale,
+                background: toHex(item.background),
+              }}
+            />
+          );
+        })}
+        {!item.deleted && (
+          <div
+            className="pointer-events-none absolute whitespace-pre-wrap break-words"
+            dir={o.rtl ? 'rtl' : 'auto'}
+            data-existing-text={item.id}
+            style={{
+              left: item.x * scale,
+              top: item.y * scale,
+              width: item.w * scale,
+              fontFamily: CSS_FAMILY[o.font.family],
+              fontSize: item.size * scale,
+              lineHeight: o.lineHeight,
+              color: toHex(item.color),
+              fontWeight: o.font.bold ? 700 : 400,
+              fontStyle: o.font.italic ? 'italic' : 'normal',
+              textAlign: o.align,
+            }}
+          >
+            {item.text}
+          </div>
+        )}
       </>
     );
   }

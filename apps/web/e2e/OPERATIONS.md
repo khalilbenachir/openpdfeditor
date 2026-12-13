@@ -17,4 +17,4 @@ Every operation needs an E2E test that opens a real corpus PDF, performs the act
 | Undo / redo (buttons, keyboard, page deletion) | `editor/history.spec.ts` | PASS |
 | Autosave: restore after reload, restore or start over on reopen | `editor/autosave.spec.ts` | PASS |
 | Keyboard only: add text → move → download | `editor/keyboard.spec.ts` | PASS (skipped on the phone) |
-| Edit existing text | — | TODO (Phase 5) |
+| Edit existing text: change, move, delete (incl. Arabic, two-column, similar-font notice, scanned page notice) | `editor/existing.spec.ts` | PASS |

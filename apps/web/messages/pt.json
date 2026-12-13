@@ -73,7 +73,8 @@
         "check": "Marca de seleção",
         "cross": "Cruz",
         "dot": "Ponto",
-        "date": "Data"
+        "date": "Data",
+        "editText": "Editar texto"
       },
       "items": {
         "text": "Caixa de texto",
@@ -89,7 +90,8 @@
         "strikeout": "Riscado",
         "check": "Marca de seleção",
         "cross": "Cruz",
-        "dot": "Ponto"
+        "dot": "Ponto",
+        "existing": "Texto existente"
       },
       "download": {
         "button": "Baixar",
@@ -148,7 +150,8 @@
         "toBack": "Para trás",
         "forward": "Avançar",
         "backward": "Recuar",
-        "delete": "Excluir"
+        "delete": "Excluir",
+        "fontReplaced": "A fonte original não consegue mostrar este texto, por isso é usada uma fonte parecida."
       },
       "sign": {
         "title": "Adicione sua assinatura",
@@ -169,6 +172,11 @@
         "uploadHint": "Envie uma foto ou digitalização da sua assinatura. O fundo branco é removido.",
         "remember": "Salvar neste dispositivo",
         "cancel": "Cancelar"
+      },
+      "existing": {
+        "edit": "Editar texto: {text}",
+        "unreadable": "Este texto não pode ser lido com segurança no arquivo, por isso não pode ser editado aqui.",
+        "scanned": "Esta página é uma imagem (uma digitalização), por isso o texto ainda não pode ser editado."
       }
     }
   }

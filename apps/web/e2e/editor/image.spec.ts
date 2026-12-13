@@ -38,13 +38,11 @@ test.describe('add image', () => {
       return url.startsWith('data:image/webp') ? url.split(',')[1]! : null;
     });
     test.skip(!webp, `${browserName} cannot make a WebP to test with`);
-    await page
-      .getByTestId('image-input')
-      .setInputFiles({
-        name: 'red.webp',
-        mimeType: 'image/webp',
-        buffer: Buffer.from(webp!, 'base64'),
-      });
+    await page.getByTestId('image-input').setInputFiles({
+      name: 'red.webp',
+      mimeType: 'image/webp',
+      buffer: Buffer.from(webp!, 'base64'),
+    });
     await expect(page.locator('[data-item="image"]')).toHaveCount(1);
     const bytes = await download(page);
     expect(inspectPdf(bytes).pages[0]!.images).toBe(original().pages[0]!.images + 1);

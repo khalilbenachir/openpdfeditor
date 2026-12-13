@@ -1,0 +1,108 @@
+import { expect, test, type Page } from '@playwright/test';
+import { download, downloadAndInspect, inspectPdf, lineWith, openEditor, tool } from './helpers';
+
+const compact = (s: string) => s.replace(/\s+/g, '');
+
+/** With the Edit text tool, click the block that starts with `start` and wait for the text box. */
+async function editBlock(page: Page, start: string) {
+  await tool(page, 'Edit text').click();
+  const block = page.locator(`[data-block][aria-label^="Edit text: ${start}"]`).first();
+  await block.scrollIntoViewIfNeeded();
+  await block.click();
+  const input = page.getByRole('textbox', { name: 'Text', exact: true });
+  await expect(input).toBeFocused();
+  return input;
+}
+
+async function dragItem(page: Page, id: string, dx: number, dy: number) {
+  const scale = Number(await page.getByTestId('page-list').getAttribute('data-scale'));
+  const box = (await page.locator(`[data-item-id="${id}"]`).boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx * scale, y + dy * scale, { steps: 6 });
+  await page.mouse.up();
+}
+
+test.describe('edit existing text', () => {
+  test('changes a line in place', async ({ page }) => {
+    await openEditor(page, 'public/gen-letter-aligned.pdf');
+    const input = await editBlock(page, 'To whom it may concern');
+    await expect(input).toHaveValue('To whom it may concern');
+    await input.fill('To the hiring team');
+    await input.press('Escape');
+    const pdf = await downloadAndInspect(page);
+    expect(pdf.pages[0]!.text).toContain('To the hiring team');
+    expect(pdf.pages[0]!.text).not.toContain('To whom it may concern');
+    // It stays centred, like the original line.
+    const line = lineWith(pdf, 0, 'To the hiring team');
+    expect((line.bbox[0] + line.bbox[2]) / 2).toBeCloseTo(pdf.pages[0]!.width / 2, -1);
+  });
+
+  test('moves a block', async ({ page }) => {
+    await openEditor(page, 'public/gen-ghostscript-memo.pdf');
+    const input = await editBlock(page, 'MEMO');
+    await input.press('Escape');
+    const item = page.locator('[data-item="existing"]');
+    await expect(item).toBeFocused();
+    const id = (await item.getAttribute('data-item-id'))!;
+    await dragItem(page, id, 200, 30);
+    const pdf = await downloadAndInspect(page);
+    const memo = lineWith(pdf, 0, 'MEMO');
+    expect(memo.bbox[0]).toBeGreaterThan(260);
+    expect(pdf.pages[0]!.lines.filter((l) => l.text.includes('MEMO'))).toHaveLength(1);
+  });
+
+  test('deletes a block, and undo brings it back', async ({ page }) => {
+    await openEditor(page, 'public/gen-ghostscript-memo.pdf');
+    const input = await editBlock(page, 'Thank you for your patience');
+    await input.press('Escape');
+    await page.keyboard.press('Delete');
+    let pdf = inspectPdf(await download(page));
+    expect(pdf.pages[0]!.text).not.toContain('Thank you for your patience');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    pdf = inspectPdf(await download(page));
+    expect(pdf.pages[0]!.text).toContain('Thank you for your patience');
+  });
+
+  test('edits a paragraph in a two-column page', async ({ page }) => {
+    await openEditor(page, 'public/gen-two-column-article.pdf');
+    const input = await editBlock(page, 'Questions about the new process');
+    await input.fill('This paragraph was rewritten in the editor.');
+    await input.press('Escape');
+    const pdf = await downloadAndInspect(page);
+    const text = compact(pdf.pages[0]!.text);
+    expect(text).toContain(compact('This paragraph was rewritten in the editor.'));
+    // The paragraph in the other column is untouched.
+    expect(text).toContain(compact('The committee met on Tuesday'));
+  });
+
+  test('edits Arabic text', async ({ page }) => {
+    await openEditor(page, 'public/gen-arabic-letter.pdf');
+    const input = await editBlock(page, 'إعلان عن ورشة عمل');
+    await input.fill('دعوة إلى ورشة عمل');
+    await input.press('Escape');
+    const pdf = await downloadAndInspect(page);
+    const line = pdf.pages[0]!.lines.find((l) =>
+      compact(l.text).includes(compact('دعوة إلى ورشة عمل')),
+    );
+    expect(line).toBeDefined();
+    expect(line!.fonts.join(' ')).toMatch(/NotoNaskhArabic/);
+    expect(compact(pdf.pages[0]!.text)).not.toContain(compact('إعلان عن ورشة عمل'));
+  });
+
+  test('says when a similar font is used', async ({ page }) => {
+    await openEditor(page, 'public/invoice-generated.pdf');
+    const input = await editBlock(page, 'INVOICE');
+    await input.fill('RECEIPT');
+    await input.press('Escape');
+    await expect(page.getByTestId('editor-status')).toContainText('a similar font is used');
+  });
+
+  test('says a scanned page is an image', async ({ page }) => {
+    await openEditor(page, 'public/scanned-page-generated.pdf');
+    await tool(page, 'Edit text').click();
+    await expect(page.getByTestId('scanned-notice')).toContainText('This page is an image');
+  });
+});

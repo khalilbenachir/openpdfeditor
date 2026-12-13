@@ -1,0 +1,33 @@
+# Plan 006: Edit PDF, existing text (Phase 5)
+
+Written and executed on 2026-12-13 on `main`, from commit `55e33ca`.
+
+## Goal
+
+Let people change, move and delete text that is already in the PDF, in its original style, on the device.
+
+## What was built
+
+- `packages/pdf-ops/src/blocks.ts`: `pageText(page, index)` returns the page's text blocks (paragraphs, headings, table cells) with their style: font family (sans, serif, mono), bold, italic, size, colour, line height, alignment (start, centre, end), right to left, and an `unreadable` flag for text with a broken font map. It also says whether the page is a scan (images and no text). `needsFallback(page, quads, text)` says whether the original font can draw a new text.
+  - Lines are re-grouped into paragraphs by size, bold, horizontal overlap, line gap and first-line indent, because MuPDF's own blocks split justified text line by line.
+  - Arabic lines are put in reading order by glyph clusters, with the lam-alef fix and Latin runs left to right.
+- `ViewDocument.blocks()` and `.needsFallback()`, with worker and engine requests of the same name.
+- `apps/web/src/editor/`:
+  - `model.ts`: a new `existing` item (original block, new text, size, colour, position, deleted). `toOps()` turns it into `deleteText`, `moveText` or `replaceText` (embedded font, wrap for paragraphs, shrink for single lines), deletions first. Untouched blocks make no operation. Deleting an existing item marks it deleted, so undo works.
+  - `ExistingText.tsx`: the Edit text tool outlines every block; a click opens a text box over the block in the matching CSS font. Scanned pages show "This page is an image (a scan)…"; unreadable blocks say so. After an edit, the editor checks the font and shows "a similar font is used" when needed (also in the properties panel).
+  - `ItemView.tsx` covers the old text on screen with the background colour sampled around the block and draws the new text.
+- Corpus: 20 generated files (two-column, table, aligned letter, sidebar, Arabic, mixed, accents, monospace, colour blocks, small print, landscape, justified, receipt, form labels, unembedded base 14, rotated page, form XObject, offset page box, Ghostscript memo and rotated text). See `corpus/README.md`.
+
+## Verification
+
+- `packages/pdf-ops/test/edit-existing.test.ts`: replace, move and delete on every corpus file (snapshots), and Arabic replacement read back from 4 files.
+- `packages/pdf-ops/test/blocks.test.ts`: paragraphs, columns, table cells, alignment, styles, Arabic order, form XObjects, rotated pages, scans.
+- `apps/web/src/editor/existing.test.ts`: editable text, and the op list for change, move and delete.
+- `apps/web/e2e/editor/existing.spec.ts` on four browsers: change, move, delete with undo, two-column, Arabic, similar-font notice, scanned page notice.
+
+## Known limits
+
+- In Arabic lines, brackets and numbers can read in the wrong order ("]2[").
+- A first-line indent is lost when a changed paragraph re-wraps.
+- Moving keeps the block's width; resizing existing text is not offered.
+- OCR for scanned pages is a later phase.

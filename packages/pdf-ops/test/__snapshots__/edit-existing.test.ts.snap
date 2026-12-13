@@ -1,0 +1,748 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`edit existing text: private/arxiv-bert-two-column.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "WQTLNC+NimbusRomNo9L-Medi",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif-bold",
+    "serif-bold",
+    "serif-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: private/un-resolution-ar-word.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "NotoNaskhArabic-Regular.ttf",
+    ],
+    [
+      "Times New Roman",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif-rtl",
+    "serif",
+    "serif-rtl",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/flyer-designed-webfonts.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+PlayfairDisplay-ExtraBol",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "serif-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-arabic-letter.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    true,
+    false,
+  ],
+  "fonts": [
+    [
+      "NotoNaskhArabic-Bold.ttf",
+    ],
+    [
+      "NotoNaskhArabic-Regular.ttf",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif-bold-rtl",
+    "serif-rtl",
+    "serif-rtl",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-base14-unembedded.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica-Bold",
+    ],
+    [
+      "Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "serif",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-colour-blocks.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-european-accents.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+TimesNewRomanPSMT",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif-bold",
+    "serif",
+    "serif-bold",
+  ],
+  "page": 0,
+  "warnings": [
+    "Text is too long for its box even at half size",
+  ],
+}
+`;
+
+exports[`edit existing text: public/gen-form-labels.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-form-xobject-text.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica-Bold",
+    ],
+    [
+      "Helvetica",
+    ],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-ghostscript-memo.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica-Bold",
+    ],
+    [
+      "Times-Roman",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "serif",
+    "serif",
+  ],
+  "page": 0,
+  "warnings": [
+    "Text is too long for its box even at half size",
+  ],
+}
+`;
+
+exports[`edit existing text: public/gen-ghostscript-rotated-text.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica",
+    ],
+  ],
+  "kinds": [
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-justified-book.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Regular.ttf",
+    ],
+    [
+      "BAAAAA+Georgia",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif",
+    "serif",
+    "serif",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-landscape-slides.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSans-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Verdana",
+    ],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-letter-aligned.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "AAAAAA+Helvetica",
+    ],
+    [
+      "BAAAAA+Helvetica-Bold",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans",
+    "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-mixed-ar-en.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    true,
+    false,
+  ],
+  "fonts": [
+    [
+      "NotoNaskhArabic-Bold.ttf",
+    ],
+    [
+      "NotoNaskhArabic-Regular.ttf",
+      "LiberationSerif-Regular.ttf",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif-bold-rtl",
+    "serif-rtl",
+    "serif-rtl",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-monospace-code.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "mono",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-offset-pagebox.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica-Bold",
+    ],
+    [
+      "Helvetica",
+    ],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-receipt-narrow.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationMono-Regular.ttf",
+    ],
+    [
+      "AAAAAA+Menlo-Regular",
+    ],
+    [],
+  ],
+  "kinds": [
+    "mono",
+    "mono",
+    "mono",
+  ],
+  "page": 0,
+  "warnings": [
+    "Text is too long for its box even at half size",
+  ],
+}
+`;
+
+exports[`edit existing text: public/gen-resume-sidebar.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    true,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "LiberationSerif-Regular.ttf",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-rotated-page.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica-Bold",
+    ],
+    [
+      "Helvetica",
+    ],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-small-print.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-table-report.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Helvetica-Bold",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans-bold",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-two-column-article.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Georgia-Italic",
+    ],
+    [],
+  ],
+  "kinds": [
+    "serif-bold",
+    "serif",
+    "serif",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/invoice-generated.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSerif-Bold.ttf",
+    ],
+    [
+      "BAAAAA+Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [
+    "Text is too long for its box even at half size",
+  ],
+}
+`;
+
+exports[`edit existing text: public/irs-w9-form.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "OKAJSW+HelveticaNeueLTStd-Roman",
+    ],
+    [
+      "MCXSQA+ITCFranklinGothicStd-Dem",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans",
+    "sans",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/nist-sp800-53r5-large.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "URSCQA+Calibri-Bold",
+    ],
+    [
+      "URSCQA+Calibri-Bold",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans-bold",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/nist-sp800-63b-large.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "FMYEZY+Calibri",
+    ],
+    [
+      "JFZCDQ+Calibri-Bold",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans",
+    "sans-bold",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/wikipedia-ar-en-mixed-pdf-article.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    true,
+    false,
+  ],
+  "fonts": [
+    [
+      "NotoNaskhArabic-Regular.ttf",
+    ],
+    [
+      "LiberationSerif-Bold.ttf",
+      "NotoNaskhArabic-Bold.ttf",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-rtl",
+    "sans-bold-rtl",
+    "sans-rtl",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/wikipedia-ar-rabat.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    true,
+    false,
+  ],
+  "fonts": [
+    [
+      "NotoNaskhArabic-Bold.ttf",
+    ],
+    [
+      "LiberationSans-Regular.ttf",
+      "NotoNaskhArabic-Regular.ttf",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold-rtl",
+    "sans-rtl",
+    "sans-rtl",
+  ],
+  "page": 0,
+  "warnings": [
+    "Text is too long for its box even at half size",
+  ],
+}
+`;

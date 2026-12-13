@@ -17,3 +17,4 @@ export {
 } from './fonts';
 export { inspectPdf, type PdfInspection, type PageInspection, type TextLine } from './inspect';
 export { pixelsAt, renderPage } from './render';
+export { pageText, type PageText, type TextBlock, type BlockFont } from './blocks';

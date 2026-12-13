@@ -67,6 +67,7 @@ const DEFAULT_STYLE: Style = {
 
 const TOOLS: { id: Tool; icon: ReactNode }[] = [
   { id: 'select', icon: <path d="M5 3l10 6-4.5 1.5L8.5 15z" /> },
+  { id: 'editText', icon: <path d="M3 5h9M7.5 5v10M12 11l4-4 2 2-4 4h-2z" /> },
   { id: 'text', icon: <path d="M4 5V3h12v2M10 3v14M7 17h6" /> },
   { id: 'image', icon: <path d="M3 4h14v12H3zM3 13l4-4 4 4 2-2 4 4M13 7.5h.01" /> },
   { id: 'sign', icon: <path d="M3 15c3-8 5-9 6-6s-1 5 1 4 3-4 4-3 1 2 3 2M3 18h14" /> },
@@ -142,9 +143,10 @@ export function Editor({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editing, setEditingState] = useState<string | null>(null);
   const [signing, setSigning] = useState<'signature' | 'initials' | null>(null);
-  const [status, setStatus] = useState<{ kind: 'busy' | 'error' | 'done'; text: string } | null>(
-    null,
-  );
+  const [status, setStatus] = useState<{
+    kind: 'busy' | 'error' | 'done' | 'info';
+    text: string;
+  } | null>(null);
   const [showPages, setShowPages] = useState(true);
   const [showProps, setShowProps] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -254,6 +256,7 @@ export function Editor({
       },
       scale,
       today,
+      notify: (text, kind = 'info') => setStatus({ kind, text }),
     }),
     [engine, doc, tool, style, selected, select, editing, set, scale, today],
   );

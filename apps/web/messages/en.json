@@ -73,7 +73,8 @@
         "check": "Check mark",
         "cross": "Cross",
         "dot": "Dot",
-        "date": "Date"
+        "date": "Date",
+        "editText": "Edit text"
       },
       "items": {
         "text": "Text box",
@@ -89,7 +90,8 @@
         "strikeout": "Strike-out",
         "check": "Check mark",
         "cross": "Cross",
-        "dot": "Dot"
+        "dot": "Dot",
+        "existing": "Existing text"
       },
       "download": {
         "button": "Download",
@@ -148,7 +150,8 @@
         "toBack": "To back",
         "forward": "Forward",
         "backward": "Backward",
-        "delete": "Delete"
+        "delete": "Delete",
+        "fontReplaced": "The original font can't show this text, so a similar font is used."
       },
       "sign": {
         "title": "Add your signature",
@@ -169,6 +172,11 @@
         "uploadHint": "Upload a photo or scan of your signature. The white background is removed.",
         "remember": "Save on this device",
         "cancel": "Cancel"
+      },
+      "existing": {
+        "edit": "Edit text: {text}",
+        "unreadable": "This text can't be read reliably from the file, so it can't be edited here.",
+        "scanned": "This page is an image (a scan), so its text cannot be edited yet."
       }
     }
   }

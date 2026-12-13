@@ -49,6 +49,20 @@ async function handle(req: WorkerRequest) {
       reply({ id: req.id, type: 'highlight', quads: doc.highlight(req.page, req.from, req.to) });
       break;
     }
+    case 'blocks': {
+      if (!doc) throw new Error('No document open');
+      reply({ id: req.id, type: 'blocks', text: doc.blocks(req.page) });
+      break;
+    }
+    case 'needsFallback': {
+      if (!doc) throw new Error('No document open');
+      reply({
+        id: req.id,
+        type: 'needsFallback',
+        value: doc.needsFallback(req.page, req.quads as never, req.text),
+      });
+      break;
+    }
     case 'apply': {
       if (!original) throw new Error('No document open');
       const { pdf, reports } = await apply(original, req.ops, {

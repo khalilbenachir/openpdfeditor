@@ -73,7 +73,8 @@
         "check": "Vinkje",
         "cross": "Kruis",
         "dot": "Stip",
-        "date": "Datum"
+        "date": "Datum",
+        "editText": "Tekst bewerken"
       },
       "items": {
         "text": "Tekstvak",
@@ -89,7 +90,8 @@
         "strikeout": "Doorhaling",
         "check": "Vinkje",
         "cross": "Kruis",
-        "dot": "Stip"
+        "dot": "Stip",
+        "existing": "Bestaande tekst"
       },
       "download": {
         "button": "Downloaden",
@@ -148,7 +150,8 @@
         "toBack": "Naar achteren",
         "forward": "Naar voren halen",
         "backward": "Naar achteren sturen",
-        "delete": "Verwijderen"
+        "delete": "Verwijderen",
+        "fontReplaced": "Het oorspronkelijke lettertype kan deze tekst niet weergeven, dus er wordt een vergelijkbaar lettertype gebruikt."
       },
       "sign": {
         "title": "Je handtekening toevoegen",
@@ -169,6 +172,11 @@
         "uploadHint": "Upload een foto of scan van je handtekening. De witte achtergrond wordt verwijderd.",
         "remember": "Opslaan op dit apparaat",
         "cancel": "Annuleren"
+      },
+      "existing": {
+        "edit": "Tekst bewerken: {text}",
+        "unreadable": "Deze tekst kan niet betrouwbaar uit het bestand worden gelezen en kan hier dus niet worden bewerkt.",
+        "scanned": "Deze pagina is een afbeelding (een scan), dus de tekst kan nog niet worden bewerkt."
       }
     }
   }

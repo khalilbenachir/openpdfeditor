@@ -73,7 +73,8 @@
         "check": "Coche",
         "cross": "Croix",
         "dot": "Point",
-        "date": "Date"
+        "date": "Date",
+        "editText": "Modifier le texte"
       },
       "items": {
         "text": "Zone de texte",
@@ -89,7 +90,8 @@
         "strikeout": "Texte barré",
         "check": "Coche",
         "cross": "Croix",
-        "dot": "Point"
+        "dot": "Point",
+        "existing": "Texte existant"
       },
       "download": {
         "button": "Télécharger",
@@ -148,7 +150,8 @@
         "toBack": "Arrière-plan",
         "forward": "Avancer",
         "backward": "Reculer",
-        "delete": "Supprimer"
+        "delete": "Supprimer",
+        "fontReplaced": "La police d’origine ne peut pas afficher ce texte, une police proche est donc utilisée."
       },
       "sign": {
         "title": "Ajouter votre signature",
@@ -169,6 +172,11 @@
         "uploadHint": "Importez une photo ou un scan de votre signature. Le fond blanc est retiré.",
         "remember": "Enregistrer sur cet appareil",
         "cancel": "Annuler"
+      },
+      "existing": {
+        "edit": "Modifier le texte : {text}",
+        "unreadable": "Ce texte ne peut pas être lu de façon fiable dans le fichier, il ne peut donc pas être modifié ici.",
+        "scanned": "Cette page est une image (un scan) : son texte ne peut pas encore être modifié."
       }
     }
   }

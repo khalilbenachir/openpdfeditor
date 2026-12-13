@@ -5,12 +5,14 @@ import { useTranslations } from 'next-intl';
 import { PageView } from '@/viewer/PageView';
 import { useEditor, type Tool } from './context';
 import { clientToPage, normRect, rotatedSize, screenDeltaToPage } from './geometry';
+import { BlockLayer, ExistingEditor } from './ExistingText';
 import { ItemView } from './ItemView';
 import {
   CSS_FAMILY,
   isBox,
   newId,
   type BoxItem,
+  type ExistingItem,
   type Item,
   type PageEntry,
   type TextItem,
@@ -99,7 +101,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
 
   // ----- creating with a tool -----
   const onSurfaceDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (tool === 'select' || e.button !== 0) {
+    if (tool === 'select' || tool === 'editText' || e.button !== 0) {
       if (tool === 'select' && e.target === e.currentTarget) api.select([]);
       return;
     }
@@ -186,7 +188,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
 
   // ----- moving and resizing -----
   const startMove = (e: PointerEvent<HTMLElement>, item: Item) => {
-    if (tool !== 'select' || e.button !== 0 || editing === item.id) return;
+    if ((tool !== 'select' && tool !== 'editText') || e.button !== 0 || editing === item.id) return;
     e.stopPropagation();
     const additive = e.shiftKey || e.metaKey || e.ctrlKey;
     if (additive) {
@@ -275,7 +277,11 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
 
   // ----- keyboard on an item -----
   const onItemKey = (e: KeyboardEvent<HTMLElement>, item: Item) => {
-    if (e.key === 'Enter' && item.kind === 'text') {
+    if (
+      e.key === 'Enter' &&
+      (item.kind === 'text' || item.kind === 'existing') &&
+      !(item.kind === 'existing' && item.deleted)
+    ) {
       e.preventDefault();
       api.select([item.id]);
       api.setEditing(item.id);
@@ -283,9 +289,12 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
   };
 
   const preview = drag?.kind === 'create' ? drag : null;
-  const surfaceActive = tool !== 'select';
+  const surfaceActive = tool !== 'select' && tool !== 'editText';
   const single =
-    selected.size === 1 ? items.find((i) => selected.has(i.id) && isBox(i)) : undefined;
+    selected.size === 1
+      ? items.find((i) => selected.has(i.id) && isBox(i) && i.kind !== 'existing')
+      : undefined;
+  const editingItem = editing ? items.find((i) => i.id === editing) : undefined;
 
   return (
     <div
@@ -343,7 +352,8 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
                 }
               : markBounds(item);
             const isSel = selected.has(item.id);
-            if (editing === item.id && item.kind === 'text') return null;
+            if (editing === item.id) return null;
+            if (item.kind === 'existing' && item.deleted) return null;
             return (
               <div
                 key={item.id}
@@ -365,7 +375,9 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
                 onPointerDown={(e) => startMove(e, item)}
                 onPointerMove={onItemMove}
                 onPointerUp={onItemUp}
-                onDoubleClick={() => item.kind === 'text' && api.setEditing(item.id)}
+                onDoubleClick={() =>
+                  (item.kind === 'text' || item.kind === 'existing') && api.setEditing(item.id)
+                }
                 onFocus={() => !isSel && api.select([item.id])}
                 onKeyDown={(e) => onItemKey(e, item)}
               />
@@ -383,8 +395,11 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
           )}
         </div>
 
-        {editing && items.some((i) => i.id === editing) && (
-          <TextEditor item={items.find((i) => i.id === editing) as TextItem} />
+        {tool === 'editText' && entry.source !== null && <BlockLayer entry={entry} items={items} />}
+
+        {editingItem?.kind === 'text' && <TextEditor item={editingItem} />}
+        {editingItem?.kind === 'existing' && (
+          <ExistingEditor item={editingItem as ExistingItem} source={entry.source} />
         )}
 
         {/* Drawing surface for creation tools. */}

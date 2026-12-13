@@ -4,7 +4,7 @@
  * tool page mounts, never on the landing pages.
  */
 import type { OpInput, OpReport } from '@ope/pdf-ops';
-import type { OpenResult, ViewLine, WorkerRequest, WorkerResponse } from './protocol';
+import type { OpenResult, PageText, ViewLine, WorkerRequest, WorkerResponse } from './protocol';
 
 export class Cancelled extends Error {
   constructor() {
@@ -81,6 +81,20 @@ export class PdfEngine {
     const res = await this.call({ type: 'highlight', page, from, to }).promise;
     if (res.type !== 'highlight') throw new Error('unexpected reply');
     return res.quads;
+  }
+
+  /** Editable text blocks of a page, and whether the page is a scan. */
+  async blocks(page: number): Promise<PageText> {
+    const res = await this.call({ type: 'blocks', page }).promise;
+    if (res.type !== 'blocks') throw new Error('unexpected reply');
+    return res.text;
+  }
+
+  /** True when the original font of the text under `quads` cannot draw `text`. */
+  async needsFallback(page: number, quads: number[][], text: string): Promise<boolean> {
+    const res = await this.call({ type: 'needsFallback', page, quads, text }).promise;
+    if (res.type !== 'needsFallback') throw new Error('unexpected reply');
+    return res.value;
   }
 
   /** Apply edits to the open file and return the new PDF. */

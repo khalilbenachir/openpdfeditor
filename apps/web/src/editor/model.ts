@@ -54,7 +54,42 @@ export type ShapeItem = Box & {
 };
 export type SymbolItem = Box & { kind: 'symbol'; symbol: 'check' | 'cross' | 'dot'; color: RGB };
 export type WhiteoutItem = Box & { kind: 'whiteout' };
-export type BoxItem = TextItem | ImageItem | InkItem | ShapeItem | SymbolItem | WhiteoutItem;
+/** Text that was already in the PDF, as read by pdf-ops (pageText). */
+export type OriginalText = {
+  blockId: string;
+  quads: number[][];
+  bbox: [number, number, number, number];
+  text: string;
+  /** Baseline of the first line. */
+  baseline: number;
+  lines: number;
+  font: { name: string; family: 'sans' | 'serif' | 'mono'; bold: boolean; italic: boolean };
+  size: number;
+  color: RGB;
+  lineHeight: number;
+  align: 'start' | 'center' | 'end';
+  rtl: boolean;
+};
+
+/**
+ * An existing text block the user changed, moved or deleted. The box (x, y, w, h)
+ * starts at the original position; `text`, `size` and `color` start as the original.
+ */
+export type ExistingItem = Box & {
+  kind: 'existing';
+  original: OriginalText;
+  text: string;
+  size: number;
+  color: RGB;
+  deleted: boolean;
+  /** The original font cannot draw the new text, so a similar one is used. */
+  fontReplaced: boolean;
+  /** Background colour behind the text, sampled from the page, used to hide the old text on screen. */
+  background: RGB;
+};
+
+export type BoxItem =
+  TextItem | ImageItem | InkItem | ShapeItem | SymbolItem | WhiteoutItem | ExistingItem;
 /** Highlight, underline or strike-out on existing text. Fixed to the text, so not movable. */
 export type MarkItem = {
   id: string;
@@ -177,8 +212,61 @@ export const SYMBOLS: Record<SymbolItem['symbol'], Pt[][]> = {
 
 const inBox = (b: Box, [u, v]: Pt): Pt => [b.x + u * b.w, b.y + v * b.h];
 
+/** Has the user changed this existing text in any way? */
+export function isChanged(item: ExistingItem): boolean {
+  const o = item.original;
+  return (
+    item.deleted ||
+    item.text !== o.text ||
+    Math.abs(item.x - o.bbox[0]) > 0.01 ||
+    Math.abs(item.y - o.bbox[1]) > 0.01 ||
+    item.size !== o.size ||
+    item.color.some((c, i) => Math.abs(c - o.color[i]!) > 0.001)
+  );
+}
+
+function existingOps(item: ExistingItem, page: number): OpInput[] {
+  if (!isChanged(item)) return [];
+  const o = item.original;
+  const quads = o.quads as [number, number, number, number, number, number, number, number][];
+  if (item.deleted || !item.text.trim()) return [{ type: 'deleteText', page, quads }];
+  const style = {
+    text: item.text,
+    size: item.size,
+    color: item.color,
+    lineHeight: o.lineHeight,
+    dir: o.rtl ? ('rtl' as const) : ('auto' as const),
+    font: {
+      source: 'embedded' as const,
+      family: o.font.name,
+      weight: o.font.bold ? 700 : 400,
+      italic: o.font.italic,
+    },
+  };
+  const dx = item.x - o.bbox[0];
+  const dy = item.y - o.bbox[1];
+  if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+    // moveText anchors the first baseline at its start edge (the right end for Arabic).
+    const startX = o.rtl ? o.bbox[2] + dx : o.bbox[0] + dx;
+    return [{ type: 'moveText', page, quads, ...style, to: [startX, o.baseline + dy] }];
+  }
+  return [
+    {
+      type: 'replaceText',
+      page,
+      quads,
+      ...style,
+      align: o.align,
+      baseline: o.baseline,
+      fit: o.lines > 1 ? 'wrap' : 'shrink',
+    },
+  ];
+}
+
 function itemOps(item: Item, page: number): OpInput[] {
   switch (item.kind) {
+    case 'existing':
+      return existingOps(item, page);
     case 'text':
       return [
         {
@@ -323,7 +411,15 @@ export function toOps(
       work.set(p.key, p.source);
     }
   }
-  for (const item of doc.items) {
+  // Existing text first: removing old glyphs must not touch anything drawn on top.
+  // Deletions go first: every later redaction rewrites the page, and text drawn before it
+  // can come back with odd spacing when copied.
+  const existing = doc.items
+    .filter((i): i is ExistingItem => i.kind === 'existing')
+    .sort(
+      (a, b) => Number(!(a.deleted || !a.text.trim())) - Number(!(b.deleted || !b.text.trim())),
+    );
+  for (const item of [...existing, ...doc.items.filter((i) => i.kind !== 'existing')]) {
     const page = work.get(item.page);
     if (page !== undefined) ops.push(...itemOps(item, page));
   }
@@ -398,8 +494,14 @@ export function updateItem(doc: EditorDoc, id: string, patch: Partial<Item>): Ed
   };
 }
 
+/** Remove items. Existing text is marked deleted instead, so the old glyphs get removed too. */
 export function removeItems(doc: EditorDoc, ids: Set<string>): EditorDoc {
-  return { ...doc, items: doc.items.filter((it) => !ids.has(it.id)) };
+  return {
+    ...doc,
+    items: doc.items
+      .filter((it) => !ids.has(it.id) || it.kind === 'existing')
+      .map((it) => (ids.has(it.id) && it.kind === 'existing' ? { ...it, deleted: true } : it)),
+  };
 }
 
 /** Move items one step up or down in drawing order, or to the top or bottom. */
