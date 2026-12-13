@@ -88,7 +88,8 @@ Create `package.json` (`"private": true`, `"packageManager": "pnpm@<current>"`, 
 
 ### Step 4: Apps
 
-- `apps/web`: Next.js App Router, TypeScript, Tailwind using the config preset, one page `app/page.tsx` that renders "OpenPDFEditor" and imports `OPS_SCHEMA_VERSION` from `@ope/pdf-ops` (proves the workspace link). Copy `brand/favicon.svg` to `apps/web/app/icon.svg`.
+- `apps/web`: Next.js App Router, TypeScript, Tailwind using the config preset. Add `next-intl` with locales `en` (default and fallback), `fr`, `es`, `pt`, `nl`, `ar`, routed as `app/[locale]/page.tsx`. Messages in `apps/web/messages/<locale>.json`; for now each file has one key, `home.title`, set to "OpenPDFEditor" (brand name is not translated). The page renders `home.title` and imports `OPS_SCHEMA_VERSION` from `@ope/pdf-ops` (proves the workspace link). Root layout sets `<html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>`. `/` redirects to the browser's language or `/en`. Copy `brand/favicon.svg` to `apps/web/app/icon.svg`.
+- `apps/web/scripts/check-messages.ts` plus a Vitest test: fails if any key in `en.json` is missing from another locale file.
 - `apps/api`: NestJS with its default adapter (no `@nestjs/platform-fastify`), one `GET /health` returning `{ "ok": true }`, with an e2e test.
 - `apps/worker`: Node TypeScript entry that logs "worker ready" and exits; one Vitest test. No BullMQ yet.
 
@@ -111,7 +112,9 @@ Create `package.json` (`"private": true`, `"packageManager": "pnpm@<current>"`, 
 ## Done criteria
 
 - [ ] `pnpm install && pnpm check` exits 0
-- [ ] `pnpm --filter web dev` serves http://localhost:3000 showing "OpenPDFEditor" with the Pure Fold favicon
+- [ ] `pnpm --filter web dev` serves http://localhost:3000/en showing "OpenPDFEditor" with the Pure Fold favicon
+- [ ] `curl -s http://localhost:3000/ar | grep -c 'dir="rtl"'` → 1 or more
+- [ ] The message-keys test passes for all six locales
 - [ ] `git status` shows only in-scope paths added
 - [ ] `plans/README.md` row 001 set to DONE
 

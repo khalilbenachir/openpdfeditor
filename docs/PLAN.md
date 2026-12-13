@@ -22,6 +22,7 @@ These are settled. Change them only on purpose, and write down why in "Decision 
 | Edit model | Edits are a JSON list of operations applied once on download. Same list runs in browser or worker. |
 | UI | Tailwind + Radix primitives, Electric palette (blue `#1D5BFF`, orange `#FF6B3D`, white text on orange). |
 | Design | Landing page = option F, editor = Editor board, logo = Pure Fold ([brand/](../brand/README.md)). |
+| Languages | English is the main language. Also French, Spanish, Portuguese, Dutch and Arabic (right-to-left). All six at launch. |
 | Launch bar | Edit PDF (all iLovePDF edit operations) + 9 more tools, plus accounts and billing ready before the free window ends. |
 
 References: [architecture doc](https://claude.ai/artifact/CAuhTSRUJqQ1vSZngQgHMM), [design canvas](https://claude.ai/artifact/4yUzKLat5RPznGd5bG2Uhy).
@@ -57,7 +58,7 @@ plans/        executable step-by-step task plans
 | 6 | Edit PDF E3 + E4: images, forms, notes | Move/delete/replace images, fill forms, comments | 6 to 8 sessions | No |
 | 7 | Page tools | Merge, split, organize, compress (light), protect/unlock, PDF to JPG, JPG to PDF, sign | 6 to 8 sessions | No |
 | 8 | Server pipeline | API + queue + worker; Word to PDF works end to end | 6 to 8 sessions | Yes |
-| 9 | Site, SEO, i18n, accessibility | Landing F, one page per tool, Arabic RTL, WCAG 2.2 AA pass, PWA | 6 to 10 sessions | No |
+| 9 | Site, SEO, translations, accessibility | Landing F, one page per tool in 6 languages, Arabic RTL, WCAG 2.2 AA pass, PWA | 6 to 10 sessions | No |
 | 10 | Accounts and billing | Sign-in, plans, checkout, usage limits, paywall switch | 6 to 8 sessions | Yes |
 | 11 | Launch | Deployed, monitored, rate-limited, load-tested; free window on | 3 to 5 sessions | Yes |
 | 12 | After launch | Turn on paid plans when the window ends; OCR, PDF to Word, strong compress, more tools | ongoing | Yes |
@@ -80,10 +81,13 @@ Work:
 - `LICENSE` (AGPL-3.0), `CONTRIBUTING.md` with the commands above.
 - `corpus/` folder with a `README.md` listing what each PDF is and where it came from; `corpus/private/` git-ignored.
 - `.nvmrc` pinning the Node LTS.
+- Language setup in `apps/web` from day one (cheap now, painful later): `next-intl` with locale routes `/en`, `/fr`, `/es`, `/pt`, `/nl`, `/ar`; English as the default and the fallback for any missing string; one message file per language in `apps/web/messages/<locale>.json`; `<html lang dir>` set per locale (`dir="rtl"` for Arabic).
+- A lint rule or test that fails on hard-coded user-facing strings in JSX, and a check that every key in `en.json` exists in the other five files.
 
 Done when:
 - `pnpm install && pnpm check` exits 0 on a fresh clone.
 - `apps/web` dev server shows a blank page with the Pure Fold favicon.
+- `/en` and `/ar` both load; `/ar` has `dir="rtl"` on `<html>`.
 
 Task plan: [`plans/001-monorepo-scaffold.md`](../plans/001-monorepo-scaffold.md).
 
@@ -116,6 +120,13 @@ Work:
 Done when:
 - `pnpm --filter pdf-ops test` passes, including snapshot tests on at least 20 corpus files.
 - The same op list produces identical output in Node and in a browser Web Worker (one test proves it).
+
+## Rules for every UI phase (3 to 10)
+
+- Every user-facing string goes through `next-intl` with an English message; no text in JSX.
+- Use logical CSS (Tailwind `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`) instead of left/right, so Arabic mirrors for free. Icons that point a direction (arrows, undo/redo) flip in RTL.
+- Numbers, dates, file sizes and prices are formatted with `Intl` for the current locale.
+- New English strings can ship before their translations; the fallback shows English, and Phase 9 fills the gaps.
 
 ## Phase 3: Viewer
 
@@ -215,7 +226,11 @@ Done when:
 Work:
 - Landing page from design option F; one static, SEO-ready page per tool (`/edit-pdf`, `/merge-pdf`, ...); blog scaffold.
 - Metadata, Open Graph images, sitemap, structured data.
-- i18n with English, French and Arabic first; full RTL layout for Arabic.
+- Translations: complete French, Spanish, Portuguese, Dutch and Arabic message files (machine draft, then a native-speaker review of the landing page, pricing page and the editor's main labels for each language).
+- Full RTL pass for Arabic: landing, tool pages, editor panels and toolbars mirrored; the PDF page itself is never mirrored.
+- Per-language SEO: translated titles and descriptions, `hreflang` links between the six versions, `x-default` pointing to English, one sitemap with all locales.
+- Language switcher in header and footer; the first visit picks the language from the browser, and the choice is remembered.
+- Fonts that cover every language: Inter Tight / Open Sans for Latin scripts, plus an Arabic UI font (for example Noto Sans Arabic or IBM Plex Sans Arabic).
 - WCAG 2.2 AA: axe checks in CI, keyboard pass and a screen-reader pass per tool, reduced motion.
 - PWA: installable, browser tools work offline.
 - "Your file never leaves your device" stated on every browser tool page; privacy page; link to source code (AGPL).
@@ -224,6 +239,8 @@ Work:
 Done when:
 - Lighthouse on the landing page: LCP under 1.5 s on throttled 4G, accessibility 100.
 - axe reports zero violations on every tool page in CI.
+- The missing-keys check passes for all six languages.
+- A Playwright screenshot test of the landing page and editor in `/ar` shows a mirrored layout.
 
 ## Phase 10: Accounts and billing
 
@@ -249,7 +266,7 @@ Work:
 - Hosting: web on Cloudflare; API, Postgres, Redis and workers on Hetzner (or OVH) with Docker; backups.
 - Cloudflare WAF and Turnstile, Sentry for browser and server errors, basic Grafana dashboard (queue length, job times, failures).
 - Load test the API and the convert queue.
-- Decide the open questions: browser size limit before server fallback, worker hosting region, launch languages.
+- Decide the open questions: browser size limit before server fallback, worker hosting region.
 
 Done when:
 - Edit PDF + 9 tools live on the domain, with error tracking and alerts.
@@ -264,6 +281,12 @@ Done when:
 - Kubernetes + KEDA only if one machine of workers is no longer enough.
 
 ---
+
+## Open questions about languages
+
+- Portuguese: Brazilian (`pt-BR`, bigger audience) or European (`pt-PT`). Recommendation: `pt-BR` first.
+- Spanish: one neutral Spanish for Spain and Latin America to start.
+- Prices shown in local currency per language, or one currency (EUR or USD) everywhere.
 
 ## Open questions about pricing
 
@@ -286,4 +309,5 @@ Done when:
 | 2026-12-13 | Pure Fold chosen as the logo, name OpenPDFEditor | Simplest mark, reads at 16 px, matches landing option F |
 | 2026-12-13 | Spike on existing-text editing before building the editor | Highest technical risk; the result shapes the op schema |
 | 2026-12-13 | Paid product, short free window after launch; never advertise "free" | Server, storage and domain costs need to be covered |
+| 2026-12-13 | Six languages at launch: English (main), French, Spanish, Portuguese, Dutch, Arabic | Owner request; i18n is wired in Phase 0 so no UI is built English-only |
 | 2026-12-13 | NestJS API without Fastify (default adapter) | Owner wants NestJS as is, no extra framework underneath |
