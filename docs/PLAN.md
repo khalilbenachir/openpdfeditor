@@ -23,6 +23,7 @@ These are settled. Change them only on purpose, and write down why in "Decision 
 | UI | Tailwind + Radix primitives, Electric palette (blue `#1D5BFF`, orange `#FF6B3D`, white text on orange). |
 | Design | Landing page = option F, editor = Editor board, logo = Pure Fold ([brand/](../brand/README.md)). |
 | Languages | English is the main language. Also French, Spanish, Portuguese, Dutch and Arabic (right-to-left). All six at launch. |
+| Testing | Every operation has an end-to-end test (Playwright, real browser, real PDF in, PDF out, output checked) plus unit/snapshot tests in `pdf-ops`. No operation is "done" without its E2E test. |
 | Launch bar | Edit PDF (all iLovePDF edit operations) + 9 more tools, plus accounts and billing ready before the free window ends. |
 
 References: [architecture doc](https://claude.ai/artifact/CAuhTSRUJqQ1vSZngQgHMM), [design canvas](https://claude.ai/artifact/4yUzKLat5RPznGd5bG2Uhy).
@@ -82,12 +83,14 @@ Work:
 - `corpus/` folder with a `README.md` listing what each PDF is and where it came from; `corpus/private/` git-ignored.
 - `.nvmrc` pinning the Node LTS.
 - Language setup in `apps/web` from day one (cheap now, painful later): `next-intl` with locale routes `/en`, `/fr`, `/es`, `/pt`, `/nl`, `/ar`; English as the default and the fallback for any missing string; one message file per language in `apps/web/messages/<locale>.json`; `<html lang dir>` set per locale (`dir="rtl"` for Arabic).
+- Playwright set up in `apps/web/e2e/` with Chromium, Firefox and WebKit, plus a mobile viewport. Shared helpers: `uploadPdf(page, corpusFile)`, `download(page)` returning the saved PDF, and `inspectPdf(bytes)` (built on `pdf-ops`) that returns page count, text per page, images, annotations and form values, so tests check the real output file, not just the screen. `pnpm e2e` runs them; CI runs them on every push, Chromium on every push and all three browsers nightly.
 - A lint rule or test that fails on hard-coded user-facing strings in JSX, and a check that every key in `en.json` exists in the other five files.
 
 Done when:
 - `pnpm install && pnpm check` exits 0 on a fresh clone.
 - `apps/web` dev server shows a blank page with the Pure Fold favicon.
 - `/en` and `/ar` both load; `/ar` has `dir="rtl"` on `<html>`.
+- `pnpm e2e` runs one smoke test (open `/en`, see the title) and passes in CI.
 
 Task plan: [`plans/001-monorepo-scaffold.md`](../plans/001-monorepo-scaffold.md).
 
@@ -126,6 +129,9 @@ Done when:
 - Every user-facing string goes through `next-intl` with an English message; no text in JSX.
 - Use logical CSS (Tailwind `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`) instead of left/right, so Arabic mirrors for free. Icons that point a direction (arrows, undo/redo) flip in RTL.
 - Numbers, dates, file sizes and prices are formatted with `Intl` for the current locale.
+- **End-to-end test per operation.** Each operation (every Add tool, every existing-text and image action, every page action, every tool page, sign-in, checkout) gets a Playwright test that: opens a real corpus PDF, performs the action the way a user would (mouse and keyboard), downloads the result, and checks the output PDF with `inspectPdf` (for example: the new text is on page 2 at about the right place; the old text is gone; page count is 4; the image moved). Add a visual check (rendered page vs stored PNG) where position or look matters.
+- Each E2E test also runs once in `/ar` for operations with UI text, and once on the mobile viewport for touch flows.
+- A coverage table in `apps/web/e2e/OPERATIONS.md` lists every operation and its test file; a CI check fails if an operation in the `pdf-ops` schema has no row.
 - New English strings can ship before their translations; the fallback shows English, and Phase 9 fills the gaps.
 
 ## Phase 3: Viewer
@@ -157,7 +163,7 @@ Work:
 - Download applies the op list once through `pdf-ops`.
 
 Done when:
-- Every op above has a corpus snapshot test.
+- Every op above has a corpus snapshot test in `pdf-ops` and an E2E test in `apps/web/e2e/editor/` that adds it through the UI, downloads, and checks the output PDF. Undo/redo, autosave restore and keyboard-only flows have their own E2E tests.
 - A full keyboard-only pass of adding text, moving it and downloading works.
 - Reload mid-edit restores the draft.
 
@@ -176,6 +182,7 @@ Work:
 
 Done when:
 - All 10 spike files plus 20 more corpus files pass replace/move/delete snapshot tests.
+- E2E tests for change, move and delete existing text, including one Arabic file and one two-column file.
 - Arabic replacement renders correctly shaped text in at least 3 corpus files.
 
 ## Phase 6: Edit PDF E3 and E4, images, forms, notes
@@ -187,6 +194,7 @@ Work:
 
 Done when:
 - Snapshot tests for each image op on 10 corpus files with images.
+- E2E tests for move, resize, rotate, delete and replace image, fill and flatten a form, and add a comment.
 - A filled form opens with values in Acrobat, Chrome and macOS Preview (manual check, noted in the PR).
 
 ## Phase 7: Page tools
@@ -201,7 +209,7 @@ Work:
 - A size limit per tool above which the file would go to the server later (Phase 8); for now, show a clear message.
 
 Done when:
-- Each tool has unit tests in `pdf-ops` and one end-to-end Playwright test (upload, run, download, check output page count or size).
+- Each tool has unit tests in `pdf-ops` and E2E tests for each of its options (for example Split by range, by every page, by size), each checking the output PDF: page count, page order, rotation, encryption, image count, file size.
 
 ## Phase 8: Server pipeline
 
@@ -218,6 +226,7 @@ Work:
 
 Done when:
 - `docker compose up` then a Playwright test converts a `.docx` from the corpus to PDF end to end.
+- E2E tests for each server tool option and for the large-file fallback of each browser tool.
 - A worker crash mid-job returns the job to the queue (test with a killed process).
 - Files are gone from storage after the sweeper runs (test with a shortened TTL).
 
@@ -259,6 +268,7 @@ Done when:
 - A test user can sign in, subscribe in the provider's test mode, see the plan change, and cancel.
 - With `PAYWALL_MODE=on`, a signed-out user hits the paywall on download; with `off`, they do not (Playwright tests for both).
 - The webhook handler rejects unsigned or replayed events (unit test).
+- E2E tests for sign in, subscribe, upgrade, cancel, and each limit (file size, files per day), against the provider's test mode.
 
 ## Phase 11: Launch
 
@@ -310,4 +320,5 @@ Done when:
 | 2026-12-13 | Spike on existing-text editing before building the editor | Highest technical risk; the result shapes the op schema |
 | 2026-12-13 | Paid product, short free window after launch; never advertise "free" | Server, storage and domain costs need to be covered |
 | 2026-12-13 | Six languages at launch: English (main), French, Spanish, Portuguese, Dutch, Arabic | Owner request; i18n is wired in Phase 0 so no UI is built English-only |
+| 2026-12-13 | E2E test (Playwright) for every operation, checking the downloaded PDF | Owner request; editing bugs only show up in the real output file |
 | 2026-12-13 | NestJS API without Fastify (default adapter) | Owner wants NestJS as is, no extra framework underneath |

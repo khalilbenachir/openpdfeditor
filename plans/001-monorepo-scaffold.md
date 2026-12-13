@@ -39,6 +39,7 @@ OpenPDFEditor is an open-source browser PDF editor written in TypeScript everywh
 | Lint      | `pnpm lint`        | exit 0              |
 | Tests     | `pnpm test`        | exit 0              |
 | All       | `pnpm check`       | exit 0              |
+| E2E       | `pnpm e2e`         | exit 0              |
 
 ## Suggested executor toolkit
 
@@ -95,12 +96,18 @@ Create `package.json` (`"private": true`, `"packageManager": "pnpm@<current>"`, 
 
 **Verify**: `pnpm build` → exit 0 for all five packages.
 
+### Step 4b: End-to-end test setup
+
+Add Playwright to `apps/web` (`apps/web/playwright.config.ts`, tests in `apps/web/e2e/`), projects for Chromium, Firefox, WebKit and a mobile viewport (Pixel 7). Root script `e2e` = `turbo run e2e`; `apps/web` script `e2e` = `playwright test --trace off`. Write `e2e/smoke.spec.ts`: visit `/en`, expect heading "OpenPDFEditor"; visit `/ar`, expect `html[dir=rtl]`. Create `e2e/helpers/` with stubs `uploadPdf`, `download`, `inspectPdf` (each throws "not implemented yet" with a TODO naming Phase 2/3) and `e2e/OPERATIONS.md` with the table header Operation | Test file | Status.
+
+**Verify**: `pnpm e2e` → 1 test file passes on all projects.
+
 ### Step 5: Repo files and CI
 
 - `LICENSE`: full AGPL-3.0 text from https://www.gnu.org/licenses/agpl-3.0.txt.
 - `CONTRIBUTING.md`: the command table above.
 - `corpus/README.md`: a table with columns File, Source, Licence/permission, What it tests. Empty rows for now. Note that `corpus/private/` is git-ignored.
-- `.github/workflows/ci.yml`: on push and pull_request, set up pnpm + Node from `.nvmrc`, `pnpm install --frozen-lockfile`, `pnpm check`.
+- `.github/workflows/ci.yml`: on push and pull_request, set up pnpm + Node from `.nvmrc`, `pnpm install --frozen-lockfile`, `pnpm check`, then `pnpm exec playwright install --with-deps chromium` and `pnpm e2e -- --project=chromium`. A second scheduled job runs all Playwright projects nightly.
 
 **Verify**: `pnpm check` → exit 0.
 
@@ -115,6 +122,7 @@ Create `package.json` (`"private": true`, `"packageManager": "pnpm@<current>"`, 
 - [ ] `pnpm --filter web dev` serves http://localhost:3000/en showing "OpenPDFEditor" with the Pure Fold favicon
 - [ ] `curl -s http://localhost:3000/ar | grep -c 'dir="rtl"'` → 1 or more
 - [ ] The message-keys test passes for all six locales
+- [ ] `pnpm e2e` exits 0
 - [ ] `git status` shows only in-scope paths added
 - [ ] `plans/README.md` row 001 set to DONE
 
