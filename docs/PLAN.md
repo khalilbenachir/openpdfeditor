@@ -10,19 +10,19 @@ These are settled. Change them only on purpose, and write down why in "Decision 
 
 | Topic | Decision |
 |---|---|
-| Price and accounts | Free. No login needed. Accounts are optional and only for keeping files and drafts. |
+| Price and accounts | Paid product. Free for a short window after launch, then paid plans. The site never promises "free". Accounts are needed to subscribe; trying a tool before paying needs no account. |
 | Licence | Open source, AGPL-3.0 (required by MuPDF). The site links to the repo. |
 | Language | TypeScript everywhere. No PHP, FastAPI, Rust or Spring. |
 | Repo | One pnpm + Turborepo monorepo. |
 | Web | Next.js (App Router). Landing, blog and tool pages server-rendered or static; each tool's UI is a client component. |
-| API | NestJS on Fastify. |
+| API | NestJS with its default HTTP adapter (Express). No Fastify. |
 | Jobs | Node workers on BullMQ + Redis, separate queues by weight (fast, convert, ocr). |
 | Data | Postgres (Drizzle ORM), Cloudflare R2 for files, deleted after 1 hour. |
 | PDF engine | `mupdf` npm package (MuPDF.js, WebAssembly), in `packages/pdf-ops`, shared by browser and workers. |
 | Edit model | Edits are a JSON list of operations applied once on download. Same list runs in browser or worker. |
 | UI | Tailwind + Radix primitives, Electric palette (blue `#1D5BFF`, orange `#FF6B3D`, white text on orange). |
 | Design | Landing page = option F, editor = Editor board, logo = Pure Fold ([brand/](../brand/README.md)). |
-| Launch bar | Edit PDF (all iLovePDF edit operations) + 9 more tools. |
+| Launch bar | Edit PDF (all iLovePDF edit operations) + 9 more tools, plus accounts and billing ready before the free window ends. |
 
 References: [architecture doc](https://claude.ai/artifact/CAuhTSRUJqQ1vSZngQgHMM), [design canvas](https://claude.ai/artifact/4yUzKLat5RPznGd5bG2Uhy).
 
@@ -31,7 +31,7 @@ References: [architecture doc](https://claude.ai/artifact/CAuhTSRUJqQ1vSZngQgHMM
 ```
 apps/
   web/        Next.js site + client-side tools
-  api/        NestJS API (jobs, presigned URLs, rate limits, optional accounts)
+  api/        NestJS API (jobs, presigned URLs, rate limits, accounts, billing webhooks)
   worker/     BullMQ workers running LibreOffice, Ghostscript, OCRmyPDF
 packages/
   pdf-ops/    edit-operation schema + apply() on top of mupdf, used by web and worker
@@ -58,12 +58,13 @@ plans/        executable step-by-step task plans
 | 7 | Page tools | Merge, split, organize, compress (light), protect/unlock, PDF to JPG, JPG to PDF, sign | 6 to 8 sessions | No |
 | 8 | Server pipeline | API + queue + worker; Word to PDF works end to end | 6 to 8 sessions | Yes |
 | 9 | Site, SEO, i18n, accessibility | Landing F, one page per tool, Arabic RTL, WCAG 2.2 AA pass, PWA | 6 to 10 sessions | No |
-| 10 | Launch | Deployed, monitored, rate-limited, load-tested | 3 to 5 sessions | Yes |
-| 11 | After launch | Optional accounts, OCR, PDF to Word, strong compress, more tools | ongoing | Yes |
+| 10 | Accounts and billing | Sign-in, plans, checkout, usage limits, paywall switch | 6 to 8 sessions | Yes |
+| 11 | Launch | Deployed, monitored, rate-limited, load-tested; free window on | 3 to 5 sessions | Yes |
+| 12 | After launch | Turn on paid plans when the window ends; OCR, PDF to Word, strong compress, more tools | ongoing | Yes |
 
-A "session" is an evening or weekend afternoon. Phases 0 to 7 and 9 need no backend at all, so the product can be live on static hosting before Phase 8 if you want early feedback.
+A "session" is an evening or weekend afternoon. Phases 0 to 7 and 9 need no backend at all, so a private preview can run on static hosting early. The public launch waits for Phase 10, because charging needs accounts and billing.
 
-Dependencies: 1 needs 0 (a place for the spike). 2 needs 1 (the spike decides the text-edit approach). 3 and 2 can run side by side. 4 needs 2 and 3. 5 needs 4. 6 needs 5. 7 needs 2 and 3 only, so it can be done before or between editor phases when you want a break from the hard parts. 8 needs 2. 9 can start any time after 3. 10 needs 4 to 9.
+Dependencies: 1 needs 0 (a place for the spike). 2 needs 1 (the spike decides the text-edit approach). 3 and 2 can run side by side. 4 needs 2 and 3. 5 needs 4. 6 needs 5. 7 needs 2 and 3 only, so it can be done before or between editor phases when you want a break from the hard parts. 8 needs 2. 9 can start any time after 3. 10 needs 8 (it uses the API and Postgres). 11 needs 4 to 10.
 
 ---
 
@@ -196,7 +197,7 @@ Done when:
 **Goal:** the first server tool, Word to PDF, with the full job pipeline that later tools reuse.
 
 Work:
-- `apps/api` (NestJS/Fastify): `POST /jobs` (tool, options, Turnstile token) returns job id + presigned R2 upload URLs; `POST /jobs/:id/start`; `GET /jobs/:id/events` (SSE) with polling fallback; presigned download.
+- `apps/api` (NestJS): `POST /jobs` (tool, options, Turnstile token) returns job id + presigned R2 upload URLs; `POST /jobs/:id/start`; `GET /jobs/:id/events` (SSE) with polling fallback; presigned download.
 - Rate limits in Redis (for example 30 server jobs/hour/IP), file size and page caps, daily global budget switch.
 - Postgres (Drizzle): `jobs` table with state machine queued → running → done/failed/expired.
 - `apps/worker`: BullMQ queues `fast`, `convert`, `ocr`; Word to PDF via LibreOffice headless in a sandboxed container (no network, read-only root, non-root user, CPU/memory/time limits).
@@ -218,12 +219,31 @@ Work:
 - WCAG 2.2 AA: axe checks in CI, keyboard pass and a screen-reader pass per tool, reduced motion.
 - PWA: installable, browser tools work offline.
 - "Your file never leaves your device" stated on every browser tool page; privacy page; link to source code (AGPL).
+- No "free" wording anywhere in copy, metadata or structured data (no `price: 0` in schema.org offers).
 
 Done when:
 - Lighthouse on the landing page: LCP under 1.5 s on throttled 4G, accessibility 100.
 - axe reports zero violations on every tool page in CI.
 
-## Phase 10: Launch
+## Phase 10: Accounts and billing
+
+**Goal:** people can sign in and pay, and one setting switches the site from the free window to paid plans. This must be finished before launch, because the free window is short.
+
+Work:
+- Accounts: email magic link + Google via Auth.js, `users` and `sessions` tables in Postgres. Drafts and saved files belong to the user (drafts are the same op list).
+- Plans and limits in one config file (`packages/billing/src/plans.ts`): plan names, prices, monthly limits (for example files per day, max file size, server jobs per month). Keep prices out of code paths so they can change without a release.
+- Checkout and subscriptions through a payment provider, with a webhook in `apps/api` that updates the user's plan. Prefer a merchant of record (Paddle or Lemon Squeezy) so sales tax and VAT are handled for you; Stripe is the alternative if you handle tax yourself. Decide before starting this phase.
+- Entitlement check in one place: browser tools ask "can this user download?" before applying the op list; server jobs check the same rule in the API.
+- `PAYWALL_MODE` setting with three values: `off` (free window, everything open), `soft` (banner with the end date), `on` (limits enforced). Switching needs no deploy.
+- Pricing page and account page (plan, invoices, cancel). Use "[YOUR PRICE]" placeholders in designs until prices are decided.
+- Grandfather or discount early users from the free window (optional, decide before launch).
+
+Done when:
+- A test user can sign in, subscribe in the provider's test mode, see the plan change, and cancel.
+- With `PAYWALL_MODE=on`, a signed-out user hits the paywall on download; with `off`, they do not (Playwright tests for both).
+- The webhook handler rejects unsigned or replayed events (unit test).
+
+## Phase 11: Launch
 
 Work:
 - Hosting: web on Cloudflare; API, Postgres, Redis and workers on Hetzner (or OVH) with Docker; backups.
@@ -235,15 +255,22 @@ Done when:
 - Edit PDF + 9 tools live on the domain, with error tracking and alerts.
 - A 1-page runbook in `docs/` for "the queue is stuck" and "costs are spiking".
 
-## Phase 11: After launch (pick by what users ask for)
+## Phase 12: After launch (pick by what users ask for)
 
-- Optional accounts (magic link + Google via Auth.js) to keep files and drafts; drafts are the same op list.
+- End the free window: set `PAYWALL_MODE` to `soft`, announce the date, then `on`.
 - OCR (OCRmyPDF + Tesseract), PDF to Word (pdf2docx), strong compression and PDF/A (Ghostscript), HTML to PDF (Chromium), repair (qpdf).
 - Excel and PowerPoint to PDF.
 - Certificate-based digital signatures (PAdES).
 - Kubernetes + KEDA only if one machine of workers is no longer enough.
 
 ---
+
+## Open questions about pricing
+
+- Payment provider: merchant of record (Paddle, Lemon Squeezy) or Stripe.
+- Plan shape: monthly subscription only, or also a day pass / pay per file.
+- What stays usable without paying, if anything (for example view only, or 1 file a day).
+- AGPL note: the code is public, so anyone may self-host it. People pay for the hosted service, not the code. If you ever want to close the source, MuPDF and Ghostscript need a commercial licence from Artifex.
 
 ## How to work on this between sessions
 
@@ -258,3 +285,5 @@ Done when:
 |---|---|---|
 | 2026-12-13 | Pure Fold chosen as the logo, name OpenPDFEditor | Simplest mark, reads at 16 px, matches landing option F |
 | 2026-12-13 | Spike on existing-text editing before building the editor | Highest technical risk; the result shapes the op schema |
+| 2026-12-13 | Paid product, short free window after launch; never advertise "free" | Server, storage and domain costs need to be covered |
+| 2026-12-13 | NestJS API without Fastify (default adapter) | Owner wants NestJS as is, no extra framework underneath |

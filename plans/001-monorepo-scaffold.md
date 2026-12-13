@@ -20,13 +20,13 @@
 
 ## Why this matters
 
-OpenPDFEditor is a free, open-source browser PDF editor written in TypeScript everywhere. Every later piece (web app, API, workers, the shared PDF engine) needs a home and a single green/red signal. Without one command that checks everything, a hobby project built across many evenings slowly breaks without anyone noticing.
+OpenPDFEditor is an open-source browser PDF editor written in TypeScript everywhere. Every later piece (web app, API, workers, the shared PDF engine) needs a home and a single green/red signal. Without one command that checks everything, a hobby project built across many evenings slowly breaks without anyone noticing.
 
 ## Current state
 
 - The repo root holds only `README.md`, `.gitignore`, `brand/` (SVG logo files), `docs/PLAN.md` and `plans/`.
 - No `package.json` exists yet. No code exists yet.
-- Decided stack (do not change): pnpm workspaces + Turborepo; Next.js App Router for `apps/web`; NestJS on Fastify for `apps/api`; plain Node + BullMQ for `apps/worker`; `packages/pdf-ops` (will wrap the `mupdf` npm package); `packages/ui` (React components); `packages/config` (shared tsconfig/eslint/tailwind preset). Licence AGPL-3.0.
+- Decided stack (do not change): pnpm workspaces + Turborepo; Next.js App Router for `apps/web`; NestJS with its default adapter for `apps/api` (do not add Fastify); plain Node + BullMQ for `apps/worker`; `packages/pdf-ops` (will wrap the `mupdf` npm package); `packages/ui` (React components); `packages/config` (shared tsconfig/eslint/tailwind preset). Licence AGPL-3.0.
 - Brand colours for the Tailwind preset: blue `#1D5BFF`, orange `#FF6B3D`, ink `#0E0F12`, paper `#F7F6F3`.
 
 ## Commands you will need
@@ -89,7 +89,7 @@ Create `package.json` (`"private": true`, `"packageManager": "pnpm@<current>"`, 
 ### Step 4: Apps
 
 - `apps/web`: Next.js App Router, TypeScript, Tailwind using the config preset, one page `app/page.tsx` that renders "OpenPDFEditor" and imports `OPS_SCHEMA_VERSION` from `@ope/pdf-ops` (proves the workspace link). Copy `brand/favicon.svg` to `apps/web/app/icon.svg`.
-- `apps/api`: NestJS with the Fastify adapter, one `GET /health` returning `{ "ok": true }`, with an e2e test.
+- `apps/api`: NestJS with its default adapter (no `@nestjs/platform-fastify`), one `GET /health` returning `{ "ok": true }`, with an e2e test.
 - `apps/worker`: Node TypeScript entry that logs "worker ready" and exits; one Vitest test. No BullMQ yet.
 
 **Verify**: `pnpm build` → exit 0 for all five packages.
