@@ -1,5 +1,18 @@
-/**
- * Version of the edit-operation schema. Bumped whenever the shape of an
- * operation changes, so saved drafts can be migrated. Phase 2 defines v1.
- */
-export const OPS_SCHEMA_VERSION = 0;
+export * from './schema';
+export {
+  apply,
+  parseOp,
+  PdfOpsError,
+  type ApplyOptions,
+  type ApplyResult,
+  type OpReport,
+} from './apply';
+export {
+  FONT_FILES,
+  pickFallbackFont,
+  classifyFamily,
+  type FontFile,
+  type FontLoader,
+} from './fonts';
+export { inspectPdf, type PdfInspection, type PageInspection, type TextLine } from './inspect';
+export { renderPage } from './render';

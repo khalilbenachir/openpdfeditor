@@ -1,4 +1,7 @@
 {
   "extends": "@ope/config/tsconfig.base.json",
-  "include": ["src"]
+  "include": ["src", "test"],
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

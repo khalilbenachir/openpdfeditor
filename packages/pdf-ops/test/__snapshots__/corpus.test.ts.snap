@@ -1,0 +1,97 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`corpus: flyer-designed-webfonts.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 9,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: invoice-generated.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 29,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: irs-w9-form.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 117,
+    "width": 612,
+  },
+  "pageCount": 7,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: nist-sp800-53r5-large.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 0,
+    "lines": 9,
+    "width": 612,
+  },
+  "pageCount": 493,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: nist-sp800-63b-large.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 1,
+    "lines": 42,
+    "width": 612,
+  },
+  "pageCount": 81,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: scanned-page-generated.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 1,
+    "lines": 2,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: wikipedia-ar-en-mixed-pdf-article.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 10,
+    "lines": 61,
+    "width": 596,
+  },
+  "pageCount": 4,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: wikipedia-ar-rabat.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 11,
+    "lines": 50,
+    "width": 596,
+  },
+  "pageCount": 5,
+  "warnings": [],
+}
+`;

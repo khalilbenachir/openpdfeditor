@@ -5,11 +5,10 @@
  */
 import type { Page } from '@playwright/test';
 
-/** What a test can check about a downloaded PDF. Filled in by Phase 2 (pdf-ops). */
-export type PdfReport = {
-  pageCount: number;
-  textByPage: string[];
-};
+import { inspectPdf as inspect, type PdfInspection } from '@ope/pdf-ops';
+
+/** What a test can check about a downloaded PDF: page count, text, fonts, images, annotations. */
+export type PdfReport = PdfInspection;
 
 /** Open a file from /corpus in the current tool page. TODO(Phase 3): implement with the drop zone. */
 export async function uploadPdf(_page: Page, _corpusFile: string): Promise<void> {
@@ -21,7 +20,7 @@ export async function download(_page: Page): Promise<Uint8Array> {
   throw new Error('download: not implemented yet (Phase 4, editor)');
 }
 
-/** Read a PDF with @ope/pdf-ops. TODO(Phase 2): implement once pdf-ops can open files. */
-export async function inspectPdf(_bytes: Uint8Array): Promise<PdfReport> {
-  throw new Error('inspectPdf: not implemented yet (Phase 2, pdf-ops)');
+/** Read a downloaded PDF with @ope/pdf-ops (the same code the editor uses). */
+export function inspectPdf(bytes: Uint8Array, password?: string): PdfReport {
+  return inspect(bytes, { password });
 }

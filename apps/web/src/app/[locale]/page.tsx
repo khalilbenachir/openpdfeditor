@@ -1,7 +1,7 @@
 import { use } from 'react';
 import { useTranslations } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
-import { OPS_SCHEMA_VERSION } from '@ope/pdf-ops';
+import { OPS_SCHEMA_VERSION } from '@ope/pdf-ops/schema';
 
 export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params);

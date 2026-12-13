@@ -5,14 +5,24 @@
   "type": "module",
   "description": "Edit-operation schema and the code that applies it with MuPDF. Shared by the web app and the workers.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./node": "./src/node.ts",
+    "./fonts/*": "./fonts/*"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:update": "vitest run -u"
   },
   "devDependencies": {
-    "@ope/config": "workspace:*"
+    "@ope/config": "workspace:*",
+    "@types/node": "^24.0.0"
+  },
+  "dependencies": {
+    "harfbuzzjs": "^1.6.4",
+    "mupdf": "^1.28.6",
+    "zod": "^4.6.7"
   }
 }
