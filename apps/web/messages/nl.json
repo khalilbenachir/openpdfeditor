@@ -1,5 +1,46 @@
 {
   "home": {
-    "title": "OpenPDFEditor"
+    "title": "OpenPDFEditor",
+    "editPdf": "Een pdf bewerken"
+  },
+  "editPdf": {
+    "metaTitle": "Pdf online bewerken · OpenPDFEditor",
+    "title": "Pdf bewerken",
+    "subtitle": "Open een pdf om hem te bekijken en voeg daarna tekst, afbeeldingen en pagina’s toe of wijzig ze.",
+    "dropHere": "Sleep een pdf hierheen",
+    "choose": "Kies een pdf",
+    "opening": "{name} openen…",
+    "privacy": "Je bestand wordt op je apparaat geopend. Het wordt niet geüpload.",
+    "errors": {
+      "notPdf": "Dit bestand is geen pdf die we kunnen openen. Probeer een ander bestand.",
+      "failed": "Er ging iets mis bij het openen van het bestand. Probeer het opnieuw."
+    },
+    "password": {
+      "title": "Deze pdf is beveiligd",
+      "body": "Voer het wachtwoord voor {name} in. Het blijft op je apparaat.",
+      "label": "Wachtwoord",
+      "submit": "Openen",
+      "cancel": "Annuleren",
+      "wrong": "Dat wachtwoord klopt niet. Probeer het opnieuw."
+    },
+    "viewer": {
+      "document": "Document",
+      "pageLabel": "Pagina {number}",
+      "pageNavigation": "Pagina’s",
+      "previousPage": "Vorige pagina",
+      "nextPage": "Volgende pagina",
+      "pageNumber": "Paginanummer",
+      "ofPages": "van {count, number}",
+      "zoom": "Zoom",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "fitWidth": "Paginabreedte",
+      "fitPage": "Hele pagina",
+      "thumbnails": "Paginaminiaturen",
+      "toggleThumbnails": "Miniaturen tonen of verbergen",
+      "goToPage": "Ga naar pagina {number}",
+      "openAnother": "Ander bestand openen"
+    },
+    "or": "of"
   }
 }

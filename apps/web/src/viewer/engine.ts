@@ -1,0 +1,83 @@
+/**
+ * Main-thread side of the PDF worker: promise-based calls with cancellation.
+ * One engine per editor page; the worker (and its WASM) loads only when a
+ * tool page mounts, never on the landing pages.
+ */
+import type { OpenResult, ViewLine, WorkerRequest, WorkerResponse } from './protocol';
+
+export class Cancelled extends Error {
+  constructor() {
+    super('cancelled');
+    this.name = 'Cancelled';
+  }
+}
+
+type Pending = { resolve: (r: WorkerResponse) => void; reject: (e: Error) => void };
+type Distribute<T> = T extends unknown ? Omit<T, 'id'> : never;
+
+export class PdfEngine {
+  private worker: Worker;
+  private nextId = 1;
+  private pending = new Map<number, Pending>();
+  readonly ready: Promise<void>;
+
+  constructor() {
+    this.worker = new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' });
+    let markReady!: () => void;
+    this.ready = new Promise((r) => (markReady = r));
+    this.worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
+      const msg = e.data;
+      if (msg.type === 'ready') return markReady();
+      const p = this.pending.get(msg.id);
+      if (!p) return;
+      this.pending.delete(msg.id);
+      if (msg.type === 'cancelled') p.reject(new Cancelled());
+      else if (msg.type === 'error') p.reject(new Error(msg.message));
+      else p.resolve(msg);
+    };
+  }
+
+  private call(req: Distribute<WorkerRequest>, transfer: Transferable[] = []) {
+    const id = this.nextId++;
+    const promise = new Promise<WorkerResponse>((resolve, reject) =>
+      this.pending.set(id, { resolve, reject }),
+    );
+    this.worker.postMessage({ ...req, id }, transfer);
+    return { id, promise };
+  }
+
+  async open(bytes: ArrayBuffer, password?: string): Promise<OpenResult> {
+    // The worker keeps its own copy; the caller keeps the original for download later.
+    const copy = bytes.slice(0);
+    const res = await this.call({ type: 'open', bytes: copy, password }, [copy]).promise;
+    if (res.type !== 'open') throw new Error('unexpected reply');
+    return res.result;
+  }
+
+  /** Render a page. `signal` cancels it if it has not started yet. */
+  async render(page: number, scale: number, signal?: AbortSignal): Promise<ImageData> {
+    const { id, promise } = this.call({ type: 'render', page, scale });
+    const onAbort = () =>
+      this.worker.postMessage({ id: 0, type: 'cancel', target: id } satisfies WorkerRequest);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    try {
+      const res = await promise;
+      if (res.type !== 'render') throw new Error('unexpected reply');
+      return new ImageData(res.pixels as Uint8ClampedArray<ArrayBuffer>, res.width, res.height);
+    } finally {
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+
+  async text(page: number): Promise<ViewLine[]> {
+    const res = await this.call({ type: 'text', page }).promise;
+    if (res.type !== 'text') throw new Error('unexpected reply');
+    return res.lines;
+  }
+
+  destroy() {
+    this.worker.terminate();
+    for (const p of this.pending.values()) p.reject(new Cancelled());
+    this.pending.clear();
+  }
+}

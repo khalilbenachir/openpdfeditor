@@ -3,3 +3,8 @@
 
 /* Workspace packages render Tailwind classes too. */
 @source '../../../../packages/ui/src';
+
+/* Selected text in the PDF text layer: show a highlight even though the text is transparent. */
+.pdf-text-layer ::selection {
+  background: color-mix(in srgb, var(--color-brand-blue) 30%, transparent);
+}

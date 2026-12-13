@@ -10,7 +10,8 @@ import { inspectPdf, type OpInput } from '../src';
 import { CORPUS, corpusFile, run } from './helpers';
 
 const files = readdirSync(CORPUS + 'public')
-  .filter((f) => f.endsWith('.pdf'))
+  // Encrypted files need a password; they are covered by view.test.ts.
+  .filter((f) => f.endsWith('.pdf') && !f.startsWith('password-'))
   .sort();
 
 describe.each(files)('corpus: %s', (name) => {

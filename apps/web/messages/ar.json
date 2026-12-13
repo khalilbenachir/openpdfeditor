@@ -1,5 +1,46 @@
 {
   "home": {
-    "title": "OpenPDFEditor"
+    "title": "OpenPDFEditor",
+    "editPdf": "تعديل ملف PDF"
+  },
+  "editPdf": {
+    "metaTitle": "تعديل ملفات PDF عبر الإنترنت · OpenPDFEditor",
+    "title": "تعديل PDF",
+    "subtitle": "افتح ملف PDF لعرضه، ثم أضف أو غيّر النصوص والصور والصفحات.",
+    "dropHere": "أفلت ملف PDF هنا",
+    "choose": "اختر ملف PDF",
+    "opening": "جارٍ فتح {name}…",
+    "privacy": "يُفتح ملفك على جهازك ولا يُرفع إلى أي خادم.",
+    "errors": {
+      "notPdf": "هذا الملف ليس ملف PDF يمكننا فتحه. جرّب ملفًا آخر.",
+      "failed": "حدث خطأ أثناء فتح الملف. حاول مرة أخرى."
+    },
+    "password": {
+      "title": "هذا الملف محمي",
+      "body": "أدخل كلمة المرور للملف {name}. تبقى كلمة المرور على جهازك.",
+      "label": "كلمة المرور",
+      "submit": "فتح",
+      "cancel": "إلغاء",
+      "wrong": "كلمة المرور غير صحيحة. حاول مرة أخرى."
+    },
+    "viewer": {
+      "document": "المستند",
+      "pageLabel": "الصفحة {number}",
+      "pageNavigation": "الصفحات",
+      "previousPage": "الصفحة السابقة",
+      "nextPage": "الصفحة التالية",
+      "pageNumber": "رقم الصفحة",
+      "ofPages": "من {count, number}",
+      "zoom": "التكبير",
+      "zoomIn": "تكبير",
+      "zoomOut": "تصغير",
+      "fitWidth": "ملاءمة العرض",
+      "fitPage": "الصفحة كاملة",
+      "thumbnails": "مصغرات الصفحات",
+      "toggleThumbnails": "إظهار مصغرات الصفحات أو إخفاؤها",
+      "goToPage": "انتقل إلى الصفحة {number}",
+      "openAnother": "فتح ملف آخر"
+    },
+    "or": "أو"
   }
 }

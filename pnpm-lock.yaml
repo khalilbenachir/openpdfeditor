@@ -255,6 +255,9 @@ importers:
       '@ope/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      mupdf:
+        specifier: ^1.28.6
+        version: 1.28.6
       next:
         specifier: ^16.5.1
         version: 16.5.1(@playwright/test@1.66.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

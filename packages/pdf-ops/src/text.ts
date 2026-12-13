@@ -8,7 +8,7 @@ import type * as mupdf from 'mupdf';
 import type { FontFile } from './fonts';
 
 export const ARABIC_CHAR = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-const STRONG_LTR = /[A-Za-zÀ-ɏͰ-ϿЀ-ӿ]/;
+const STRONG_LTR = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/;
 
 export type Glyph = { gid: number; x: number; y: number };
 /** Glyphs drawn with one font. `font` is a fallback file name or "embedded". */

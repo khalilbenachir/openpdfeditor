@@ -1,5 +1,46 @@
 {
   "home": {
-    "title": "OpenPDFEditor"
+    "title": "OpenPDFEditor",
+    "editPdf": "Edit a PDF"
+  },
+  "editPdf": {
+    "metaTitle": "Edit PDF online · OpenPDFEditor",
+    "title": "Edit PDF",
+    "subtitle": "Open a PDF to view it, then add or change text, images and pages.",
+    "dropHere": "Drop a PDF here",
+    "choose": "Choose a PDF",
+    "opening": "Opening {name}…",
+    "privacy": "Your file opens on your device. It is not uploaded.",
+    "errors": {
+      "notPdf": "This file is not a PDF we can open. Try another file.",
+      "failed": "Something went wrong while opening the file. Please try again."
+    },
+    "password": {
+      "title": "This PDF is protected",
+      "body": "Enter the password for {name}. It stays on your device.",
+      "label": "Password",
+      "submit": "Open",
+      "cancel": "Cancel",
+      "wrong": "That password is not right. Try again."
+    },
+    "viewer": {
+      "document": "Document",
+      "pageLabel": "Page {number}",
+      "pageNavigation": "Pages",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "pageNumber": "Page number",
+      "ofPages": "of {count, number}",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fitWidth": "Fit width",
+      "fitPage": "Fit page",
+      "thumbnails": "Page thumbnails",
+      "toggleThumbnails": "Show or hide page thumbnails",
+      "goToPage": "Go to page {number}",
+      "openAnother": "Open another file"
+    },
+    "or": "or"
   }
 }

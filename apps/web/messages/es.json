@@ -1,5 +1,46 @@
 {
   "home": {
-    "title": "OpenPDFEditor"
+    "title": "OpenPDFEditor",
+    "editPdf": "Editar un PDF"
+  },
+  "editPdf": {
+    "metaTitle": "Editar PDF en línea · OpenPDFEditor",
+    "title": "Editar PDF",
+    "subtitle": "Abre un PDF para verlo y luego añade o cambia texto, imágenes y páginas.",
+    "dropHere": "Suelta un PDF aquí",
+    "choose": "Elegir un PDF",
+    "opening": "Abriendo {name}…",
+    "privacy": "Tu archivo se abre en tu dispositivo. No se sube.",
+    "errors": {
+      "notPdf": "Este archivo no es un PDF que podamos abrir. Prueba con otro archivo.",
+      "failed": "Algo salió mal al abrir el archivo. Inténtalo de nuevo."
+    },
+    "password": {
+      "title": "Este PDF está protegido",
+      "body": "Escribe la contraseña de {name}. Se queda en tu dispositivo.",
+      "label": "Contraseña",
+      "submit": "Abrir",
+      "cancel": "Cancelar",
+      "wrong": "La contraseña no es correcta. Inténtalo de nuevo."
+    },
+    "viewer": {
+      "document": "Documento",
+      "pageLabel": "Página {number}",
+      "pageNavigation": "Páginas",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "pageNumber": "Número de página",
+      "ofPages": "de {count, number}",
+      "zoom": "Zoom",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "fitWidth": "Ajustar al ancho",
+      "fitPage": "Página completa",
+      "thumbnails": "Miniaturas de páginas",
+      "toggleThumbnails": "Mostrar u ocultar miniaturas",
+      "goToPage": "Ir a la página {number}",
+      "openAnother": "Abrir otro archivo"
+    },
+    "or": "o"
   }
 }
