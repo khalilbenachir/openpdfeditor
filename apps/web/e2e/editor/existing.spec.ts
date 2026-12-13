@@ -62,6 +62,20 @@ test.describe('edit existing text', () => {
     expect(row.every((l) => l.fonts.join(' ').includes('Helvetica-Bold'))).toBe(true);
   });
 
+  test('uses fonts embedded by Word (Calibri)', async ({ page }) => {
+    await openEditor(page, 'public/nist-sp800-63b-large.pdf');
+    const input = await editBlock(page, 'The attached publication');
+    await expect
+      .poll(() => input.evaluate((el) => getComputedStyle(el).fontFamily))
+      .toContain('Calibri');
+    await input.press('ControlOrMeta+End');
+    await input.pressSequentially(' Added words.');
+    await input.press('Escape');
+    const pdf = await downloadAndInspect(page);
+    const line = pdf.pages[0]!.lines.find((l) => compact(l.text).includes('Addedwords.'))!;
+    expect(line.fonts.join(' ')).toContain('Calibri');
+  });
+
   test('moves a block', async ({ page }) => {
     await openEditor(page, 'public/gen-ghostscript-memo.pdf');
     const input = await editBlock(page, 'MEMO');

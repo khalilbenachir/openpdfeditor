@@ -398,10 +398,10 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     if (!desc.isDictionary()) return null;
     const ff2 = desc.get('FontFile2');
     if (ff2.isStream())
-      return { data: ff2.readStream().asUint8Array().slice(), format: 'truetype' };
+      return { data: repackSfnt(ff2.readStream().asUint8Array().slice()), format: 'truetype' };
     const ff3 = desc.get('FontFile3');
     if (ff3.isStream() && ff3.get('Subtype').isName() && ff3.get('Subtype').asName() === 'OpenType')
-      return { data: ff3.readStream().asUint8Array().slice(), format: 'opentype' };
+      return { data: repackSfnt(ff3.readStream().asUint8Array().slice()), format: 'opentype' };
     return null;
   };
   const search = (res: mupdf.PDFObject, depth: number): FontFile | null => {
@@ -410,11 +410,16 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     const fonts = res.get('Font');
     if (fonts.isDictionary()) {
       fonts.forEach((f) => {
-        if (found || !f.isDictionary()) return;
+        if ((found && hasCmap(found.data)) || !f.isDictionary()) return;
         const base = f.get('BaseFont');
         // MuPDF cuts long font names, so a long name may be only the start of BaseFont.
         const got = base.isName() ? stripSubset(base.asName()) : '';
-        if (got === want || (want.length >= 20 && got.startsWith(want))) found = fromFont(f);
+        // Two fonts can share a name (Word embeds Calibri twice): prefer one with a
+        // Unicode map, which the browser needs to find letters.
+        if (got === want || (want.length >= 20 && got.startsWith(want))) {
+          const file = fromFont(f);
+          if (file && (!found || (!hasCmap(found.data) && hasCmap(file.data)))) found = file;
+        }
       });
     }
     if (found) return found;
@@ -432,4 +437,59 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     return found;
   };
   return search(page.getObject().getInheritable('Resources'), 0);
+}
+
+/**
+ * Rewrite a TrueType/OpenType file with every table on a 4-byte boundary and fresh
+ * checksums. Fonts embedded by Word often have misaligned tables, which browsers refuse.
+ */
+function hasCmap(data: Uint8Array): boolean {
+  const count = (data[4]! << 8) | data[5]!;
+  for (let i = 0; i < count; i++) {
+    const at = 12 + i * 16;
+    if (String.fromCharCode(...data.subarray(at, at + 4)) === 'cmap') return true;
+  }
+  return false;
+}
+
+export function repackSfnt(data: Uint8Array): Uint8Array {
+  const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const count = v.getUint16(4);
+  if (12 + count * 16 > data.length) return data;
+  const tables: { tag: number; bytes: Uint8Array }[] = [];
+  for (let i = 0; i < count; i++) {
+    const at = 12 + i * 16;
+    const offset = v.getUint32(at + 8);
+    const length = v.getUint32(at + 12);
+    if (offset + length > data.length) return data;
+    tables.push({ tag: v.getUint32(at), bytes: data.subarray(offset, offset + length) });
+  }
+  tables.sort((a, b) => a.tag - b.tag);
+  const pad = (n: number) => (n + 3) & ~3;
+  const headerSize = 12 + count * 16;
+  const total = tables.reduce((n, t) => n + pad(t.bytes.length), headerSize);
+  const out = new Uint8Array(total);
+  const w = new DataView(out.buffer);
+  out.set(data.subarray(0, 12));
+  const sum = (bytes: Uint8Array) => {
+    let s = 0;
+    const padded = new Uint8Array(pad(bytes.length));
+    padded.set(bytes);
+    const d = new DataView(padded.buffer);
+    for (let i = 0; i < padded.length; i += 4) s = (s + d.getUint32(i)) >>> 0;
+    return s;
+  };
+  let offset = headerSize;
+  tables.forEach((t, i) => {
+    const at = 12 + i * 16;
+    const bytes = t.tag === 0x68656164 /* head */ ? t.bytes.slice() : t.bytes;
+    if (t.tag === 0x68656164 && bytes.length >= 12) new DataView(bytes.buffer).setUint32(8, 0);
+    w.setUint32(at, t.tag);
+    w.setUint32(at + 4, sum(bytes));
+    w.setUint32(at + 8, offset);
+    w.setUint32(at + 12, bytes.length);
+    out.set(bytes, offset);
+    offset += pad(bytes.length);
+  });
+  return out;
 }

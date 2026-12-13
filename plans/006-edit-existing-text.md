@@ -25,9 +25,17 @@ Let people change, move and delete text that is already in the PDF, in its origi
 - `apps/web/src/editor/existing.test.ts`: editable text, and the op list for change, move and delete.
 - `apps/web/e2e/editor/existing.spec.ts` on four browsers: change, move, delete with undo, two-column, Arabic, similar-font notice, scanned page notice.
 
+## Follow-up fixes (same day)
+
+- The edit box sampled the page colour from a transparent canvas, so it came out black: colours are now blended with the white sheet.
+- The editor loads the PDF's own TrueType/OpenType fonts into the browser (`fontFile` request). Fonts embedded by Word have misaligned tables that browsers refuse, so `repackSfnt` rewrites them; when two fonts share a name, the one with a Unicode map wins. The own font is used only when it has every letter (`needsFallback` with the block's font name), else the same similar font as the PDF.
+- One-line, start-aligned text stays on one line and grows to the right (saved with `moveText` at the original start), and keeps the tracking of spaced-out headings.
+
 ## Known limits
 
 - In Arabic lines, brackets and numbers can read in the wrong order ("]2[").
 - A first-line indent is lost when a changed paragraph re-wraps.
 - Moving keeps the block's width; resizing existing text is not offered.
 - OCR for scanned pages is a later phase.
+- Bare CFF and Type 1 fonts (LaTeX, Adobe) are not loaded in the browser; the similar font is shown.
+- Text copied from edited Word text can contain a stray space inside a word (MuPDF's extractor).

@@ -145,6 +145,7 @@ export function loadFont(engine: PdfEngine, page: number, name: string): Promise
         version++;
         listeners.forEach((l) => l());
       })
+      // A font the browser refuses: the similar font is used instead.
       .catch(() => undefined);
     loading.set(key, p);
   }
