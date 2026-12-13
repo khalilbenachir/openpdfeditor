@@ -16,3 +16,5 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+spikes/edit-text/out/
+spikes/edit-text/fonts/*.ttf

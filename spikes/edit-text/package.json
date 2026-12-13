@@ -1,0 +1,20 @@
+{
+  "name": "spike-edit-text",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway spike: can MuPDF.js change existing text in real PDFs? See RESULTS.md.",
+  "scripts": {
+    "start": "tsx src/run.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "harfbuzzjs": "^1.6.4",
+    "mupdf": "^1.28.6"
+  },
+  "devDependencies": {
+    "@ope/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.16"
+  }
+}

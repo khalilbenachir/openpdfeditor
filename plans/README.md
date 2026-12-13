@@ -9,7 +9,7 @@ Each executor: read the plan fully before starting, honour its STOP conditions, 
 | Plan | Title | Phase | Priority | Effort | Depends on | Status |
 |------|-------|-------|----------|--------|------------|--------|
 | 001  | Scaffold the pnpm + Turborepo monorepo | 0 | P1 | M | — | DONE (branch plan/001-monorepo-scaffold) |
-| 002  | Spike: edit existing text in 10 real PDFs | 1 | P1 | M | 001 | TODO |
+| 002  | Spike: edit existing text in 10 real PDFs | 1 | P1 | M | 001 | DONE (verdict: go with limits, see spikes/edit-text/RESULTS.md) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
