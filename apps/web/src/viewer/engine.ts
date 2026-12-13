@@ -4,7 +4,14 @@
  * tool page mounts, never on the landing pages.
  */
 import type { OpInput, OpReport } from '@ope/pdf-ops';
-import type { OpenResult, PageText, ViewLine, WorkerRequest, WorkerResponse } from './protocol';
+import type {
+  FontFile,
+  OpenResult,
+  PageText,
+  ViewLine,
+  WorkerRequest,
+  WorkerResponse,
+} from './protocol';
 
 export class Cancelled extends Error {
   constructor() {
@@ -90,9 +97,21 @@ export class PdfEngine {
     return res.text;
   }
 
+  /** The embedded font file called `name` on a page, when a browser can load it. */
+  async fontFile(page: number, name: string): Promise<FontFile | null> {
+    const res = await this.call({ type: 'fontFile', page, name }).promise;
+    if (res.type !== 'fontFile') throw new Error('unexpected reply');
+    return res.font;
+  }
+
   /** True when the original font of the text under `quads` cannot draw `text`. */
-  async needsFallback(page: number, quads: number[][], text: string): Promise<boolean> {
-    const res = await this.call({ type: 'needsFallback', page, quads, text }).promise;
+  async needsFallback(
+    page: number,
+    quads: number[][],
+    text: string,
+    fontName?: string,
+  ): Promise<boolean> {
+    const res = await this.call({ type: 'needsFallback', page, quads, text, fontName }).promise;
     if (res.type !== 'needsFallback') throw new Error('unexpected reply');
     return res.value;
   }

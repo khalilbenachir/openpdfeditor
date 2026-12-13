@@ -1,6 +1,16 @@
 'use client';
 
-import { memo, useMemo } from 'react';
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { useEditor } from './context';
+import { fontsVersion, loadFont, originalFontCss, subscribeFonts, tracking } from './existing';
 import {
   CSS_FAMILY,
   SYMBOLS,
@@ -8,6 +18,7 @@ import {
   isChanged,
   lineEnds,
   type Asset,
+  type ExistingItem,
   type Item,
 } from './model';
 import { toHex } from './geometry';
@@ -71,54 +82,7 @@ function ItemViewImpl({ item, scale, asset }: { item: Item; scale: number; asset
     );
   }
 
-  if (item.kind === 'existing') {
-    if (!isChanged(item)) return null;
-    const o = item.original;
-    return (
-      <>
-        {o.quads.map((q, i) => {
-          const xs = [q[0]!, q[2]!, q[4]!, q[6]!];
-          const ys = [q[1]!, q[3]!, q[5]!, q[7]!];
-          const x0 = Math.min(...xs) - 1;
-          const y0 = Math.min(...ys) - 0.5;
-          return (
-            <div
-              key={i}
-              className="pointer-events-none absolute"
-              style={{
-                left: x0 * scale,
-                top: y0 * scale,
-                width: (Math.max(...xs) + 1 - x0) * scale,
-                height: (Math.max(...ys) + 0.5 - y0) * scale,
-                background: toHex(item.background),
-              }}
-            />
-          );
-        })}
-        {!item.deleted && (
-          <div
-            className="pointer-events-none absolute whitespace-pre-wrap break-words"
-            dir={o.rtl ? 'rtl' : 'auto'}
-            data-existing-text={item.id}
-            style={{
-              left: item.x * scale,
-              top: item.y * scale,
-              width: item.w * scale,
-              fontFamily: CSS_FAMILY[o.font.family],
-              fontSize: item.size * scale,
-              lineHeight: o.lineHeight,
-              color: toHex(item.color),
-              fontWeight: o.font.bold ? 700 : 400,
-              fontStyle: o.font.italic ? 'italic' : 'normal',
-              textAlign: o.align,
-            }}
-          >
-            {item.text}
-          </div>
-        )}
-      </>
-    );
-  }
+  if (item.kind === 'existing') return <ExistingView item={item} scale={scale} />;
 
   const box = {
     left: item.x * scale,
@@ -269,3 +233,81 @@ function SvgBody({ item }: { item: Item }) {
 }
 
 export const ItemView = memo(ItemViewImpl);
+
+/** Changed existing text: the old glyphs covered with the background, the new text on top. */
+function ExistingView({ item, scale }: { item: ExistingItem; scale: number }) {
+  const api = useEditor();
+  useSyncExternalStore(subscribeFonts, fontsVersion, fontsVersion);
+  const o = item.original;
+  const source = api.doc.pages.find((p) => p.key === item.page)?.source ?? null;
+  useEffect(() => {
+    if (source !== null) void loadFont(api.engine, source, o.font.name);
+  }, [api.engine, source, o.font.name]);
+
+  // A single line stays on one line and shrinks to fit its box, as it will in the PDF.
+  const single = o.lines === 1 && !item.text.includes('\n');
+  const grows = single && o.align === 'start';
+  const ref = useRef<HTMLSpanElement>(null);
+  const [fit, setFit] = useState(1);
+  const fontCss = originalFontCss(o.font, !item.fontReplaced);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!single || grows || !el) return setFit(1);
+    const natural = el.scrollWidth / fit;
+    const box = item.w * scale;
+    setFit(natural > box ? Math.max(0.5, box / natural) : 1);
+  }, [single, grows, item.text, item.size, item.w, scale, fontCss.fontFamily]);
+
+  if (!isChanged(item)) return null;
+  return (
+    <>
+      {o.quads.map((q, i) => {
+        const xs = [q[0]!, q[2]!, q[4]!, q[6]!];
+        const ys = [q[1]!, q[3]!, q[5]!, q[7]!];
+        const x0 = Math.min(...xs) - 1;
+        const y0 = Math.min(...ys) - 0.5;
+        return (
+          <div
+            key={i}
+            className="pointer-events-none absolute"
+            style={{
+              left: x0 * scale,
+              top: y0 * scale,
+              width: (Math.max(...xs) + 1 - x0) * scale,
+              height: (Math.max(...ys) + 0.5 - y0) * scale,
+              background: toHex(item.background),
+            }}
+          />
+        );
+      })}
+      {!item.deleted && (
+        <div
+          className={`pointer-events-none absolute ${single ? 'flex whitespace-pre' : 'whitespace-pre-wrap break-words'}`}
+          dir={o.rtl ? 'rtl' : 'auto'}
+          data-existing-text={item.id}
+          style={{
+            left: item.x * scale,
+            top: item.y * scale,
+            width: item.w * scale,
+            ...fontCss,
+            fontSize: item.size * scale * fit,
+            letterSpacing: tracking(o, fontCss) * (item.size / o.size) * scale * fit,
+            lineHeight: single ? `${o.lineHeight * item.size * scale}px` : o.lineHeight,
+            color: toHex(item.color),
+            textAlign: o.align,
+            justifyContent:
+              o.align === 'center' ? 'center' : o.align === 'end' ? 'flex-end' : 'flex-start',
+          }}
+        >
+          {single ? (
+            <span ref={ref} className="shrink-0">
+              {item.text}
+            </span>
+          ) : (
+            item.text
+          )}
+        </div>
+      )}
+    </>
+  );
+}

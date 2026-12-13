@@ -245,7 +245,10 @@ function existingOps(item: ExistingItem, page: number): OpInput[] {
   };
   const dx = item.x - o.bbox[0];
   const dy = item.y - o.bbox[1];
-  if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+  // A one-line, start-aligned block (most lines in a résumé or a letter) may grow past its
+  // old end, like typing in a word processor, so draw it from the same start point.
+  const growLine = o.lines === 1 && o.align === 'start' && !item.text.includes('\n');
+  if (growLine || Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
     // moveText anchors the first baseline at its start edge (the right end for Arabic).
     const startX = o.rtl ? o.bbox[2] + dx : o.bbox[0] + dx;
     return [{ type: 'moveText', page, quads, ...style, to: [startX, o.baseline + dy] }];

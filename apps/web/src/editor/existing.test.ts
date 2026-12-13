@@ -67,6 +67,22 @@ describe('existing text', () => {
     expect((await run(pdf, changed)).pages[0]!.text).toContain('To the team');
   });
 
+  it('a start-aligned line grows past its old end instead of shrinking', async () => {
+    const pdf = file('gen-resume-sidebar.pdf');
+    const block = blocksOf(pdf).find((b) => b.text === 'SKILLS')!;
+    const item = toExistingItem(block, 'p0', [0.11, 0.2, 0.34]);
+    const doc = { ...initialDoc([[595, 842]]), items: [{ ...item, text: 'SKILLS AND TOOLS' }] };
+    const [op] = toOps(doc, 1).ops;
+    expect(op).toMatchObject({ type: 'moveText', to: [block.bbox[0], block.lines[0]!.baseline] });
+    const out = await run(pdf, doc);
+    const row = out.pages[0]!.lines.filter(
+      (l) => Math.abs(l.bbox[1] - block.lines[0]!.bbox[1]) < 2,
+    );
+    expect(row.map((l) => l.text).join('')).toContain('SKILLS');
+    expect(Math.min(...row.map((l) => l.bbox[0]))).toBeCloseTo(block.bbox[0], 0);
+    expect(Math.max(...row.map((l) => l.bbox[2]))).toBeGreaterThan(block.bbox[2] + 20);
+  });
+
   it('moving gives moveText, deleting gives deleteText, both before drawings', async () => {
     const pdf = file('gen-ghostscript-memo.pdf');
     const [memo, to] = blocksOf(pdf);

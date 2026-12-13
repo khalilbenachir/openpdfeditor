@@ -2,7 +2,7 @@
 
 import type { PageText, TextBlock } from '@ope/pdf-ops/view';
 import type { PdfEngine } from '@/viewer/engine';
-import { newId, type ExistingItem, type RGB } from './model';
+import { CSS_FAMILY, newId, type ExistingItem, type OriginalText, type RGB } from './model';
 
 /**
  * The text of a block as the user edits it: soft-wrapped lines are joined with
@@ -93,7 +93,12 @@ export function sampleBackground(
   const samples = points
     .map(([x, y]) => [Math.round(x * k), Math.round(y * k)] as const)
     .filter(([x, y]) => x >= 0 && y >= 0 && x < canvas.width && y < canvas.height)
-    .map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data] as number[]);
+    .map(([x, y]) => {
+      // The page is drawn with transparency over a white sheet: blend with white.
+      const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data as unknown as number[];
+      const k = (a ?? 255) / 255;
+      return [r! * k + 255 * (1 - k), g! * k + 255 * (1 - k), b! * k + 255 * (1 - k)];
+    });
   if (!samples.length) return [1, 1, 1];
   // The most common colour among the corners (text boxes often touch a line on one side).
   const key = (c: number[]) =>
@@ -109,4 +114,90 @@ export function sampleBackground(
   }
   const best = [...counts.values()].sort((a, b) => b.n - a.n)[0]!.c;
   return [best[0]! / 255, best[1]! / 255, best[2]! / 255];
+}
+
+// ---------- the file's own fonts in the browser ----------
+
+const families = new Map<string, string>();
+const loading = new Map<string, Promise<void>>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+/** Load the embedded font called `name` from a page into the browser, once per file. */
+let fontsEngine: PdfEngine | null = null;
+export function loadFont(engine: PdfEngine, page: number, name: string): Promise<void> {
+  if (engine !== fontsEngine) {
+    fontsEngine = engine;
+    resetFonts();
+  }
+  const key = name;
+  let p = loading.get(key);
+  if (!p) {
+    p = engine
+      .fontFile(page, name)
+      .then(async (file) => {
+        if (!file) return;
+        const family = `ope-pdf-${loading.size}-${name.replace(/[^\w-]/g, '')}`;
+        const face = new FontFace(family, new Uint8Array(file.data));
+        await face.load();
+        document.fonts.add(face);
+        families.set(name, family);
+        version++;
+        listeners.forEach((l) => l());
+      })
+      .catch(() => undefined);
+    loading.set(key, p);
+  }
+  return p;
+}
+
+/** Forget fonts when another file is opened (names can repeat across files). */
+function resetFonts() {
+  families.clear();
+  loading.clear();
+  version++;
+  listeners.forEach((l) => l());
+}
+
+export function subscribeFonts(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+export const fontsVersion = () => version;
+
+/** CSS for drawing text in the original font: the file's own font when loaded, else a close one. */
+export function originalFontCss(font: OriginalText['font'], canUseOwn = true): React.CSSProperties {
+  // When the file's font lacks a letter, the PDF uses our similar font for the whole text, so
+  // the screen does too (mixing fonts letter by letter looks broken).
+  const own = canUseOwn ? families.get(font.name) : undefined;
+  const fallback = CSS_FAMILY[font.family];
+  if (own) {
+    // The embedded font is already bold or italic; asking again would fake it a second time.
+    return {
+      fontFamily: `'${own}', ${fallback}`,
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      fontSynthesis: 'none',
+    };
+  }
+  return {
+    fontFamily: fallback,
+    fontWeight: font.bold ? 700 : 400,
+    fontStyle: font.italic ? 'italic' : 'normal',
+  };
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null;
+/**
+ * Extra space between letters for a one-line block, so text set with wide tracking
+ * (spaced-out headings) keeps its look: the original width minus what the font draws.
+ */
+export function tracking(o: OriginalText, css: React.CSSProperties): number {
+  if (o.lines !== 1 || o.text.length < 2) return 0;
+  measureCtx ??= document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return 0;
+  measureCtx.font = `${css.fontStyle ?? 'normal'} ${css.fontWeight ?? 400} ${o.size}px ${css.fontFamily}`;
+  const natural = measureCtx.measureText(o.text).width;
+  const extra = (o.bbox[2] - o.bbox[0] - natural) / o.text.length;
+  return extra > o.size * 0.04 ? extra : 0;
 }

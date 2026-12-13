@@ -1,12 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import type { PageText } from '@ope/pdf-ops/view';
 import { useEditor } from './context';
-import { pageBlocks, sampleBackground, toExistingItem } from './existing';
+import {
+  loadFont,
+  originalFontCss,
+  pageBlocks,
+  sampleBackground,
+  subscribeFonts,
+  fontsVersion,
+  toExistingItem,
+  tracking,
+} from './existing';
 import { toHex } from './geometry';
-import { CSS_FAMILY, type ExistingItem, type Item, type PageEntry } from './model';
+import { type ExistingItem, type Item, type PageEntry } from './model';
 
 /** With the Edit text tool: an outline over every text block of the page. Click one to edit it. */
 export function BlockLayer({ entry, items }: { entry: PageEntry; items: Item[] }) {
@@ -19,7 +28,13 @@ export function BlockLayer({ entry, items }: { entry: PageEntry; items: Item[] }
     if (entry.source === null) return;
     let live = true;
     pageBlocks(api.engine, entry.source)
-      .then((r) => live && setText(r))
+      .then((r) => {
+        if (!live) return;
+        setText(r);
+        // Load the page's own fonts now, so a click shows the text in its real font.
+        for (const name of new Set(r.blocks.map((b) => b.font.name)))
+          void loadFont(api.engine, entry.source!, name);
+      })
       .catch(() => undefined);
     return () => {
       live = false;
@@ -59,13 +74,17 @@ export function BlockLayer({ entry, items }: { entry: PageEntry; items: Item[] }
                 height: (y1 - y0) * scale + 4,
                 outlineStyle: 'dashed',
               }}
-              onClick={() => {
+              onClick={async () => {
                 if (b.unreadable) return api.notify(t('unreadable'));
                 const item = toExistingItem(
                   b,
                   entry.key,
                   sampleBackground(entry.key, entry.size[0], b.bbox),
                 );
+                // Can the file's own font draw this block's text? (Blocks that mix fonts may not.)
+                item.fontReplaced = await api.engine
+                  .needsFallback(entry.source!, b.quads, item.text, b.font.name)
+                  .catch(() => false);
                 api.add(item, { edit: true });
               }}
             />
@@ -81,21 +100,30 @@ export function ExistingEditor({ item, source }: { item: ExistingItem; source: n
   const api = useEditor();
   const { scale } = api;
   const o = item.original;
+  useSyncExternalStore(subscribeFonts, fontsVersion, fontsVersion);
+  const single = o.lines === 1;
+  const fontCss = originalFontCss(o.font, !item.fontReplaced);
+
+  const checks = useRef(0);
+  const check = (text: string, notify: boolean) => {
+    if (source === null) return;
+    const n = ++checks.current;
+    void api.engine
+      .needsFallback(source, o.quads, text, o.font.name)
+      .then((v) => {
+        if (n !== checks.current) return;
+        api.update(item.id, { fontReplaced: v }, false);
+        if (v && notify) api.notify(t('props.fontReplaced'));
+      })
+      .catch(() => undefined);
+  };
 
   const finish = (refocus: boolean) => {
     api.setEditing(null);
     const current = api.doc.items.find((i) => i.id === item.id) as ExistingItem | undefined;
     if (!current) return;
     // An unchanged block stays an item (drawn as the original), so it can be moved or deleted next.
-    if (source !== null && current.text !== o.text) {
-      void api.engine
-        .needsFallback(source, o.quads, current.text)
-        .then((v) => {
-          api.update(item.id, { fontReplaced: v }, false);
-          if (v) api.notify(t('props.fontReplaced'));
-        })
-        .catch(() => undefined);
-    }
+    if (current.text !== o.text) check(current.text, true);
     if (refocus)
       requestAnimationFrame(() =>
         document.querySelector<HTMLElement>(`[data-item-id="${item.id}"]`)?.focus(),
@@ -103,39 +131,57 @@ export function ExistingEditor({ item, source }: { item: ExistingItem; source: n
   };
 
   return (
-    <textarea
-      autoFocus
-      dir={o.rtl ? 'rtl' : 'auto'}
-      aria-label={t('textInput')}
-      value={item.text}
-      onChange={(e) => api.update(item.id, { text: e.currentTarget.value }, false)}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          finish(true);
-        }
+    <div
+      className="absolute flex"
+      style={{
+        left: item.x * scale,
+        top: item.y * scale,
+        width: item.w * scale,
+        justifyContent:
+          o.align === 'center' ? 'center' : o.align === 'end' ? 'flex-end' : 'flex-start',
       }}
-      onBlur={() => finish(false)}
-      className="absolute resize-none overflow-hidden border-0 p-0 outline-2 outline-offset-2 outline-brand-blue"
-      style={
-        {
-          left: item.x * scale,
-          top: item.y * scale,
-          width: item.w * scale,
-          minHeight: item.h * scale,
-          height: 'auto',
-          fieldSizing: 'content',
-          background: toHex(item.background),
-          fontFamily: CSS_FAMILY[o.font.family],
-          fontSize: item.size * scale,
-          lineHeight: o.lineHeight,
-          color: toHex(item.color),
-          fontWeight: o.font.bold ? 700 : 400,
-          fontStyle: o.font.italic ? 'italic' : 'normal',
-          textAlign: o.align,
-        } as React.CSSProperties
-      }
-    />
+    >
+      <textarea
+        autoFocus
+        onFocus={(e) => {
+          // Start with the caret at the end of the text.
+          const n = e.currentTarget.value.length;
+          e.currentTarget.setSelectionRange(n, n);
+        }}
+        dir={o.rtl ? 'rtl' : 'auto'}
+        aria-label={t('textInput')}
+        value={item.text}
+        wrap={single ? 'off' : 'soft'}
+        onChange={(e) => {
+          api.update(item.id, { text: e.currentTarget.value }, false);
+          check(e.currentTarget.value, false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            finish(true);
+          }
+        }}
+        onBlur={() => finish(false)}
+        className="shrink-0 resize-none overflow-hidden border-0 p-0 outline-2 outline-offset-2 outline-brand-blue"
+        style={
+          {
+            width: single ? undefined : '100%',
+            minWidth: '100%',
+            minHeight: item.h * scale,
+            fieldSizing: 'content',
+            whiteSpace: single ? 'pre' : 'pre-wrap',
+            background: toHex(item.background),
+            ...fontCss,
+            letterSpacing: tracking(o, fontCss) * (item.size / o.size) * scale,
+            fontSize: item.size * scale,
+            lineHeight: single ? `${o.lineHeight * item.size * scale}px` : o.lineHeight,
+            color: toHex(item.color),
+            textAlign: o.align,
+          } as React.CSSProperties
+        }
+      />
+    </div>
   );
 }

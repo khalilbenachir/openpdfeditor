@@ -372,7 +372,11 @@ async function runOp(s: Session, op: Op, index: number): Promise<OpReport> {
     case 'moveText': {
       const page = s.page(op.page);
       const original = charsInQuads(page, op.quads).filter((c) => c.c.trim());
-      const first = original[0];
+      // Prefer the font the caller named (a block's main font), else the first glyph's.
+      const named = op.font.source === 'embedded' ? op.font.family.replace(/^[A-Z]{6}\+/, '') : '';
+      const first =
+        original.find((c) => named && c.font.getName().replace(/^[A-Z]{6}\+/, '') === named) ??
+        original[0];
       const box = unionRects(op.quads.map(quadBounds));
       const boxWidth = box[2] - box[0];
       const wrapWidth = op.type === 'replaceText' && op.fit === 'wrap' ? boxWidth / op.size : null;

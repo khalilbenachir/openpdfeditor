@@ -4,9 +4,9 @@
  * Runs in the browser's Web Worker; nothing here changes the PDF.
  */
 import * as mupdf from 'mupdf';
-import { needsFallback, pageText, type PageText } from './blocks';
+import { embeddedFontFile, needsFallback, pageText, type FontFile, type PageText } from './blocks';
 
-export type { PageText, TextBlock } from './blocks';
+export type { FontFile, PageText, TextBlock } from './blocks';
 import type { Quad, Rect } from './schema';
 
 export type OpenResult =
@@ -120,8 +120,17 @@ export class ViewDocument {
   }
 
   /** True when `text` cannot be drawn with the font of the text under `quads`. */
-  needsFallback(index: number, quads: Quad[], text: string): boolean {
-    return needsFallback(this.page(index), quads, text);
+  /** The embedded font file a browser can load, for showing existing text in its own font. */
+  fontFile(index: number, name: string): FontFile | null {
+    try {
+      return embeddedFontFile(this.page(index), name);
+    } catch {
+      return null;
+    }
+  }
+
+  needsFallback(index: number, quads: Quad[], text: string, fontName?: string): boolean {
+    return needsFallback(this.page(index), quads, text, fontName);
   }
 
   close() {

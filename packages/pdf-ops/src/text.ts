@@ -97,8 +97,16 @@ export function layoutEmbedded(font: mupdf.Font, text: string): LaidOutLine | nu
       return null;
     }
     if (gid <= 0 && ch !== ' ') return null;
+    if (gid <= 0) {
+      // Subset fonts from browsers often have no space glyph: leave a normal word gap.
+      pen += 0.278;
+      continue;
+    }
+    const advance = font.advanceGlyph(gid);
+    // Subsets can keep unused glyph slots empty, with no width: treat them as missing.
+    if (advance <= 0 && !/\p{M}/u.test(ch)) return null;
     glyphs.push({ gid, x: pen, y: 0 });
-    pen += font.advanceGlyph(gid);
+    pen += advance;
   }
   return { pieces: [{ font: 'embedded', glyphs, text }], width: pen, text };
 }

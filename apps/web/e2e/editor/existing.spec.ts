@@ -40,6 +40,28 @@ test.describe('edit existing text', () => {
     expect((line.bbox[0] + line.bbox[2]) / 2).toBeCloseTo(pdf.pages[0]!.width / 2, -1);
   });
 
+  test("the edit box matches the page colour and uses the file's own font", async ({ page }) => {
+    await openEditor(page, 'public/gen-resume-sidebar.pdf');
+    const input = await editBlock(page, 'SKILLS');
+    const style = await input.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, font: cs.fontFamily, wrap: cs.whiteSpace };
+    });
+    // The sidebar is dark blue (#1c3457), not black and not white.
+    expect(style.bg).toMatch(/rgb\((2[0-9]|3[0-9]), (4[0-9]|5[0-9]), (8[0-9]|9[0-9])\)/);
+    expect(style.font).toContain('ope-pdf-');
+    expect(style.wrap).toBe('pre');
+    await input.press('End');
+    await input.pressSequentially(' AND TOOLS');
+    await input.press('Escape');
+    const pdf = await downloadAndInspect(page);
+    const row = pdf.pages[0]!.lines.filter(
+      (l) => l.text.includes('SKILLS') || l.text.includes('TOOLS'),
+    );
+    expect(row.map((l) => l.text).join('')).toContain('TOOLS');
+    expect(row.every((l) => l.fonts.join(' ').includes('Helvetica-Bold'))).toBe(true);
+  });
+
   test('moves a block', async ({ page }) => {
     await openEditor(page, 'public/gen-ghostscript-memo.pdf');
     const input = await editBlock(page, 'MEMO');

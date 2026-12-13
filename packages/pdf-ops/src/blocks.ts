@@ -341,14 +341,22 @@ export function pageText(page: mupdf.Page, pageIndex: number): PageText {
 }
 
 /** Would `text` have to be drawn with a fallback font instead of the block's own font? */
-export function needsFallback(page: mupdf.Page, quads: Quad[], text: string): boolean {
+export function needsFallback(
+  page: mupdf.Page,
+  quads: Quad[],
+  text: string,
+  fontName?: string,
+): boolean {
+  const named = fontName?.replace(/^[A-Z]{6}\+/, '');
   if (ARABIC_ANY.test(text)) return true;
   const rects = quads.map(quadRect);
   let font: mupdf.Font | null = null;
   const stext = page.toStructuredText('preserve-whitespace');
   stext.walk({
     onChar(c, _o, f, _s, quad) {
-      if (font || !c.trim()) return;
+      if (!c.trim()) return;
+      if (font && (!named || (font as mupdf.Font).getName().replace(/^[A-Z]{6}\+/, '') === named))
+        return;
       const r = quadRect(quad);
       const cx = (r[0] + r[2]) / 2;
       const cy = (r[1] + r[3]) / 2;
@@ -360,10 +368,68 @@ export function needsFallback(page: mupdf.Page, quads: Quad[], text: string): bo
   for (const ch of text) {
     if (ch === '\n' || ch === ' ') continue;
     try {
-      if ((font as mupdf.Font).encodeCharacter(ch) <= 0) return true;
+      const gid = (font as mupdf.Font).encodeCharacter(ch);
+      if (gid <= 0) return true;
+      // Subsets can keep unused glyph slots empty, with no width.
+      if ((font as mupdf.Font).advanceGlyph(gid) <= 0 && !/\p{M}/u.test(ch)) return true;
     } catch {
       return true;
     }
   }
   return false;
+}
+
+export type FontFile = { data: Uint8Array; format: 'truetype' | 'opentype' };
+
+const stripSubset = (n: string) => n.replace(/^[A-Z]{6}\+/, '');
+
+/**
+ * The embedded font file of the font called `name` on a page (searched in the page
+ * resources and its form XObjects), when a browser can load it: TrueType (FontFile2)
+ * or OpenType (FontFile3/OpenType). Bare CFF and Type 1 fonts return null.
+ */
+export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | null {
+  if (!(page instanceof mupdf.PDFPage)) return null;
+  const want = stripSubset(name);
+  const seen = new Set<string>();
+  const fromFont = (font: mupdf.PDFObject): FontFile | null => {
+    let desc = font.get('FontDescriptor');
+    if (desc.isNull()) desc = font.get('DescendantFonts').get(0).get('FontDescriptor');
+    if (!desc.isDictionary()) return null;
+    const ff2 = desc.get('FontFile2');
+    if (ff2.isStream())
+      return { data: ff2.readStream().asUint8Array().slice(), format: 'truetype' };
+    const ff3 = desc.get('FontFile3');
+    if (ff3.isStream() && ff3.get('Subtype').isName() && ff3.get('Subtype').asName() === 'OpenType')
+      return { data: ff3.readStream().asUint8Array().slice(), format: 'opentype' };
+    return null;
+  };
+  const search = (res: mupdf.PDFObject, depth: number): FontFile | null => {
+    if (!res.isDictionary() || depth > 4) return null;
+    let found: FontFile | null = null;
+    const fonts = res.get('Font');
+    if (fonts.isDictionary()) {
+      fonts.forEach((f) => {
+        if (found || !f.isDictionary()) return;
+        const base = f.get('BaseFont');
+        // MuPDF cuts long font names, so a long name may be only the start of BaseFont.
+        const got = base.isName() ? stripSubset(base.asName()) : '';
+        if (got === want || (want.length >= 20 && got.startsWith(want))) found = fromFont(f);
+      });
+    }
+    if (found) return found;
+    const xobjects = res.get('XObject');
+    if (xobjects.isDictionary()) {
+      xobjects.forEach((x) => {
+        if (found || !x.isStream()) return;
+        const key = x.isIndirect() ? String(x.asIndirect()) : '';
+        if (key && seen.has(key)) return;
+        if (key) seen.add(key);
+        if (x.get('Subtype').isName() && x.get('Subtype').asName() === 'Form')
+          found = search(x.get('Resources'), depth + 1);
+      });
+    }
+    return found;
+  };
+  return search(page.getObject().getInheritable('Resources'), 0);
 }

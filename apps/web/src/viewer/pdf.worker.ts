@@ -54,12 +54,17 @@ async function handle(req: WorkerRequest) {
       reply({ id: req.id, type: 'blocks', text: doc.blocks(req.page) });
       break;
     }
+    case 'fontFile': {
+      if (!doc) throw new Error('No document open');
+      reply({ id: req.id, type: 'fontFile', font: doc.fontFile(req.page, req.name) });
+      break;
+    }
     case 'needsFallback': {
       if (!doc) throw new Error('No document open');
       reply({
         id: req.id,
         type: 'needsFallback',
-        value: doc.needsFallback(req.page, req.quads as never, req.text),
+        value: doc.needsFallback(req.page, req.quads as never, req.text, req.fontName),
       });
       break;
     }
