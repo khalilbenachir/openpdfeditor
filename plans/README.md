@@ -17,6 +17,7 @@ Each executor: read the plan fully before starting, honour its STOP conditions, 
 | 007  | Edit PDF, images, forms and notes (existing images, fill and flatten, sticky notes) | 6 | P1 | L | 006 | DONE |
 | 008  | Page tools (merge, split, organize, compress, protect, unlock, PDF to JPG, JPG to PDF, sign) | 7 | P1 | L | 007 | DONE |
 | 009  | Server pipeline (NestJS API, BullMQ workers, Word to PDF, large-file fallback, Docker Compose) | 8 | P1 | L | 008 | DONE |
+| 010  | Site, SEO, i18n, accessibility (landing, tool pages, blog, metadata, OG images, sitemap, translations, RTL, axe, PWA) | 9 | P1 | L | 009 | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 

@@ -332,7 +332,9 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
   );
 
   return (
+    // The PDF page is never mirrored on right-to-left pages: positions are the file's.
     <div
+      dir="ltr"
       className="relative bg-white shadow-sm ring-1 ring-black/10"
       style={{ width: rw * scale, height: rh * scale }}
       data-page-key={entry.key}

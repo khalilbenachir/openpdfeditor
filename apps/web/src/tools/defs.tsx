@@ -98,7 +98,7 @@ function SplitOptions({ options: o, setOptions, files }: OptionsProps<SplitOpts>
               type="checkbox"
               checked={o.merge}
               onChange={(e) => setOptions({ ...o, merge: e.target.checked })}
-              className="accent-brand-blue"
+              className="h-5 w-5 accent-brand-blue"
             />
             {t('mergeRanges')}
           </label>

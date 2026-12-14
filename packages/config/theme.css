@@ -3,8 +3,15 @@
 @theme {
   --color-brand-blue: #1d5bff;
   --color-brand-orange: #ff6b3d;
+  /* Orange behind white text: #ff6b3d is too light for WCAG AA (2.8:1); this is 4.8:1. */
+  --color-brand-orange-strong: #cc4410;
+  --color-brand-blue-dark: #1546d6;
+  --color-brand-blue-soft: #e8eeff;
+  --color-brand-orange-soft: #ffe9e1;
+  --color-brand-line: #e0dcd3;
+  --color-brand-muted: #5c5f66;
   --color-brand-ink: #0e0f12;
   --color-brand-paper: #f7f6f3;
-  --font-display: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sans Variable', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
 }

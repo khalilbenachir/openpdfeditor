@@ -765,7 +765,7 @@ export function Editor({
           </button>
           <button
             type="button"
-            className="inline-flex min-h-10 items-center rounded-md bg-brand-orange px-4 text-sm font-bold text-white disabled:opacity-60"
+            className="inline-flex min-h-10 items-center rounded-md bg-brand-orange-strong px-4 text-sm font-bold text-white disabled:opacity-60"
             onClick={() => void download()}
             disabled={status?.kind === 'busy'}
           >

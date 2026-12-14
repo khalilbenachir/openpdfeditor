@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import '@ope/config/theme.css';
+/* UI fonts, self-hosted. Each file covers one script (unicode-range), so a page only downloads what it shows. */
+@import '@fontsource-variable/inter-tight/wght.css';
+@import '@fontsource-variable/open-sans/wght.css';
+@import '@fontsource-variable/noto-sans-arabic/wght.css';
 
 /* Workspace packages render Tailwind classes too. */
 @source '../../../../packages/ui/src';
@@ -167,4 +171,164 @@
   font-family: 'OPE Hand';
   src: url('/fonts/Caveat.ttf');
   font-display: swap;
+}
+
+/* ---------- Site (Phase 9) ---------- */
+
+/* Arabic: the Arabic UI font first, Latin words fall through to the Latin fonts. */
+:lang(ar) {
+  --font-sans:
+    'Noto Sans Arabic Variable', 'Open Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Noto Sans Arabic Variable', 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
+}
+/* Tight negative tracking breaks Arabic joins. */
+:lang(ar) .tracking-tight,
+:lang(ar) .tracking-tighter {
+  letter-spacing: 0;
+}
+
+/* One visible focus ring for every control (WCAG 2.4.7, 2.4.13). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-brand-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@keyframes ope-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ope-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes ope-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 107 61 / 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgb(255 107 61 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 107 61 / 0);
+  }
+}
+@keyframes ope-fold {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ope-rise {
+  animation: ope-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ope-bob {
+  animation: ope-bob 2.6s ease-in-out infinite;
+}
+.ope-pulse {
+  animation: ope-pulse 2.4s ease-out 1.2s infinite;
+}
+.ope-fold {
+  transform-box: fill-box;
+  transform-origin: 100% 0;
+  animation: ope-fold 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both;
+}
+.ope-lift {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s,
+    border-color 0.2s;
+}
+.ope-lift:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-brand-blue);
+  box-shadow:
+    0 0 0 1px var(--color-brand-blue),
+    0 14px 28px -14px rgb(14 15 18 / 0.35);
+}
+.ope-lift .ope-icon {
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ope-lift:hover .ope-icon {
+  transform: scale(1.12) rotate(-6deg);
+}
+details[open] > summary .ope-plus {
+  transform: rotate(45deg);
+}
+.ope-plus {
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Long-form text (blog, privacy). */
+.ope-prose {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-brand-ink);
+}
+.ope-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 2.2rem 0 0.8rem;
+  line-height: 1.2;
+}
+.ope-prose h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 1.6rem 0 0.6rem;
+}
+.ope-prose p,
+.ope-prose ul,
+.ope-prose ol {
+  margin: 0 0 1rem;
+}
+.ope-prose ul {
+  list-style: disc;
+  padding-inline-start: 1.4rem;
+}
+.ope-prose ol {
+  list-style: decimal;
+  padding-inline-start: 1.4rem;
+}
+.ope-prose li {
+  margin: 0.3rem 0;
+}
+.ope-prose a {
+  color: var(--color-brand-blue-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ope-prose strong {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,9 +1,4 @@
 {
-  "home": {
-    "title": "OpenPDFEditor",
-    "editPdf": "Edit a PDF",
-    "tools": "Tools"
-  },
   "editPdf": {
     "metaTitle": "Edit PDF online · OpenPDFEditor",
     "title": "Edit PDF",
@@ -390,7 +385,7 @@
     "serverNotice": "This file is too large to handle on your device, so it will be processed on our servers and deleted within an hour.",
     "server": {
       "uploading": "Uploading… {percent}%",
-      "queued": "Waiting for a free server…",
+      "queued": "Waiting for an available server…",
       "running": "Working on it…",
       "downloading": "Getting your file…"
     },
@@ -400,6 +395,286 @@
       "subtitle": "Turn a Word document (DOCX, DOC, ODT or RTF) into a PDF that looks the same everywhere.",
       "action": "Convert to PDF",
       "done": "Your PDF is ready"
+    }
+  },
+  "site": {
+    "skip": "Skip to content",
+    "home": "OpenPDFEditor home",
+    "mainNav": "Main",
+    "language": "Language: {name}",
+    "nav": {
+      "tools": "Tools",
+      "features": "Features",
+      "privacy": "Privacy",
+      "blog": "Blog"
+    },
+    "cta": "Edit a PDF",
+    "footer": {
+      "tagline": "Simple, private PDF tools that work in your browser.",
+      "tools": "Tools",
+      "company": "OpenPDFEditor",
+      "source": "Source code",
+      "rights": "© {year} OpenPDFEditor",
+      "license": "Open source under the AGPL"
+    },
+    "onDevice": "Your file never leaves your device.",
+    "onServer": "Your file is sent over an encrypted connection and deleted within an hour.",
+    "related": "Related tools",
+    "faq": "Questions and answers"
+  },
+  "seo": {
+    "edit": {
+      "short": "Change text, add images and sign",
+      "intro": "Edit PDF lets you change the text that is already in your file, add new text, pictures, shapes and drawings, fill in forms and sign, all in your browser. The file opens on your device and is never uploaded.",
+      "howTitle": "How to edit a PDF",
+      "step1": "Open your PDF: drop it on the page or choose it from your device.",
+      "step2": "Click any line to rewrite it, or pick a tool to add text, images, shapes or your signature.",
+      "step3": "Click Download to save the edited PDF.",
+      "q1": "Can I edit the text that is already in a PDF?",
+      "a1": "Yes. Click a line or paragraph and type. The editor uses the same font when the file includes it, or the closest match when it does not.",
+      "q2": "Is my PDF uploaded?",
+      "a2": "No. Edit PDF runs entirely in your browser. Your changes are kept on your device so you can come back to them after a reload."
+    },
+    "merge": {
+      "short": "Combine PDFs into one",
+      "intro": "Merge PDF combines several PDF files into one document, in the order you choose. It runs on your device, so your files are not uploaded.",
+      "howTitle": "How to merge PDF files",
+      "step1": "Add two or more PDF files.",
+      "step2": "Drag them, or use the arrows, to put them in the right order.",
+      "step3": "Click Merge PDF and download the combined file.",
+      "q1": "Is there a limit on the number of files?",
+      "a1": "You can merge as many files as your device can hold in memory, up to 200 MB in total on the device. Larger sets go to our servers and are deleted within an hour.",
+      "q2": "Can I merge password-protected PDFs?",
+      "a2": "Yes. Enter each file's password when asked; the password stays on your device."
+    },
+    "split": {
+      "short": "Cut a PDF into several files",
+      "intro": "Split PDF cuts one PDF into several smaller files: by page ranges, every few pages, or by file size. Everything happens on your device.",
+      "howTitle": "How to split a PDF",
+      "step1": "Choose the PDF you want to split.",
+      "step2": "Pick how to split it: by page ranges, every few pages, or by size.",
+      "step3": "Click Split PDF and download the files, one by one or as a ZIP.",
+      "q1": "Can I extract only some pages?",
+      "a1": "Yes. Type the pages you want, for example 1-3, 7, and turn on the option to merge them into one file.",
+      "q2": "Does splitting lower the quality?",
+      "a2": "No. Pages are copied as they are, with the same text, fonts and images."
+    },
+    "organize": {
+      "short": "Reorder, rotate and delete pages",
+      "intro": "Organize PDF shows every page of your file so you can reorder, rotate and delete pages or add blank ones, then save a new PDF. It runs on your device.",
+      "howTitle": "How to organize PDF pages",
+      "step1": "Open your PDF to see all its pages.",
+      "step2": "Drag pages into a new order, rotate them, delete them or add blank pages.",
+      "step3": "Click Save changes and download the new PDF.",
+      "q1": "Can I use the keyboard instead of dragging?",
+      "a1": "Yes. Every page has buttons to move it, rotate it and delete it, and they all work with the keyboard.",
+      "q2": "Is the original file changed?",
+      "a2": "No. You get a new PDF and your original stays as it was."
+    },
+    "compress": {
+      "short": "Make a PDF smaller",
+      "intro": "Compress PDF makes your file smaller by shrinking large pictures and cleaning up the file, while keeping text sharp. It runs on your device.",
+      "howTitle": "How to compress a PDF",
+      "step1": "Choose the PDF you want to make smaller.",
+      "step2": "Pick a level: Low keeps pictures as they are, Recommended balances size and quality, Extreme saves the most space.",
+      "step3": "Click Compress PDF and download the smaller file.",
+      "q1": "How much smaller will my PDF be?",
+      "a1": "It depends on the file. PDFs with many photos often shrink by half or more; files with only text change less.",
+      "q2": "Will the text stay sharp?",
+      "a2": "Yes. Only pictures are resized and re-encoded; text and vector drawings are kept as they are."
+    },
+    "sign": {
+      "short": "Add your signature",
+      "intro": "Sign PDF lets you sign a document yourself: draw, type or upload your signature, then add initials, the date and check marks. Your file and your signature stay on your device.",
+      "howTitle": "How to sign a PDF",
+      "step1": "Open the PDF you need to sign.",
+      "step2": "Create your signature by drawing, typing or uploading a picture, then place it on the page.",
+      "step3": "Add initials or the date if needed, then download the signed PDF.",
+      "q1": "Is my signature saved?",
+      "a1": "Only on your device, so you can use it again next time. It is never sent to us.",
+      "q2": "Is this a certified digital signature?",
+      "a2": "No. Sign PDF adds a visible signature, which is enough for most everyday documents. Certificate-based signatures are not available yet."
+    },
+    "pdfToJpg": {
+      "short": "Turn pages into pictures",
+      "intro": "PDF to JPG turns each page of a PDF into a JPG picture, or saves the pictures that are inside the PDF. It runs on your device.",
+      "howTitle": "How to convert a PDF to JPG",
+      "step1": "Choose your PDF.",
+      "step2": "Pick whether to convert whole pages or save the pictures inside, and the quality.",
+      "step3": "Click Convert to JPG and download the pictures as a ZIP.",
+      "q1": "What resolution are the pictures?",
+      "a1": "Normal quality is 150 dpi, good for screens. High quality is 300 dpi, good for printing.",
+      "q2": "Can I convert only some pages?",
+      "a2": "Convert the whole file, then keep the pictures you need, or split the PDF first."
+    },
+    "jpgToPdf": {
+      "short": "Turn pictures into a PDF",
+      "intro": "JPG to PDF turns your pictures into one PDF, one page per picture. It works with JPG, PNG, WebP and other image types, on your device.",
+      "howTitle": "How to convert JPG to PDF",
+      "step1": "Add one or more pictures.",
+      "step2": "Put them in order and choose the page size, orientation and margin.",
+      "step3": "Click Convert to PDF and download your PDF.",
+      "q1": "Which image types can I use?",
+      "a1": "JPG, PNG, GIF, BMP, WebP and TIFF pictures.",
+      "q2": "Are my photos made smaller?",
+      "a2": "No. Pictures are placed in the PDF without being resized."
+    },
+    "protect": {
+      "short": "Add a password",
+      "intro": "Protect PDF adds a password to your file, so only people who know it can open it. Encryption happens on your device, so the password and the file stay with you.",
+      "howTitle": "How to protect a PDF with a password",
+      "step1": "Choose the PDF you want to protect.",
+      "step2": "Type a password twice.",
+      "step3": "Click Protect PDF and download the encrypted file.",
+      "q1": "How strong is the encryption?",
+      "a1": "Files are encrypted with AES-256, the strongest encryption the PDF format offers.",
+      "q2": "What if I forget the password?",
+      "a2": "We never see your password, so we cannot recover it. Keep a copy of the original file."
+    },
+    "unlock": {
+      "short": "Remove a password",
+      "intro": "Unlock PDF removes the password and the restrictions on printing or copying from a PDF you can open. It runs on your device.",
+      "howTitle": "How to unlock a PDF",
+      "step1": "Choose the protected PDF.",
+      "step2": "Enter its password if it needs one to open.",
+      "step3": "Click Unlock PDF and download the file without a password.",
+      "q1": "Can you unlock a PDF without the password?",
+      "a1": "If the file needs a password to open, you must know it. Restrictions on printing and copying can be removed without one.",
+      "q2": "Is my password sent anywhere?",
+      "a2": "No. The file is unlocked in your browser and the password stays on your device."
+    },
+    "wordToPdf": {
+      "short": "Turn Word files into PDF",
+      "intro": "Word to PDF turns a Word document (DOCX, DOC, ODT or RTF) into a PDF that looks the same on every device. The conversion runs on our servers and your file is deleted within an hour.",
+      "howTitle": "How to convert Word to PDF",
+      "step1": "Choose your Word document.",
+      "step2": "Wait a few seconds while it is converted.",
+      "step3": "Download your PDF.",
+      "q1": "Will the layout stay the same?",
+      "a1": "Yes, in most documents. We use fonts with the same letter widths as Word's common fonts, so lines and pages break in the same places.",
+      "q2": "What happens to my document?",
+      "a2": "It is sent over an encrypted connection, converted, and deleted from our servers within an hour."
+    }
+  },
+  "blog": {
+    "metaTitle": "Blog · OpenPDFEditor",
+    "metaDescription": "Guides and tips for working with PDF files: editing, signing, converting and keeping documents private.",
+    "title": "Blog",
+    "subtitle": "Guides and tips for working with PDF files.",
+    "empty": "No articles in this language yet. Here are the English ones.",
+    "readMore": "Read the article",
+    "published": "Published {date, date, long}",
+    "back": "All articles",
+    "minutes": "{count, plural, one {# min read} other {# min read}}"
+  },
+  "privacyPage": {
+    "metaTitle": "Privacy · OpenPDFEditor",
+    "metaDescription": "How OpenPDFEditor handles your files: most tools run on your device, and files sent to our servers are deleted within an hour.",
+    "title": "Privacy",
+    "updated": "Last updated {date, date, long}",
+    "intro": "We built OpenPDFEditor so that your documents stay yours. This page explains what happens to your files and what little data we keep.",
+    "deviceTitle": "Most tools run on your device",
+    "deviceBody": "Edit PDF, Sign PDF, Merge, Split, Organize, Compress, Protect, Unlock, PDF to JPG and JPG to PDF work inside your browser. Your file is read and changed on your device and is never uploaded to us.",
+    "draftsTitle": "Drafts stay in your browser",
+    "draftsBody": "While you edit, a copy of your file and your changes is kept in your browser's storage so you can continue after a reload. Saved signatures are kept the same way. You can delete them by clearing this site's data in your browser.",
+    "serverTitle": "Files we process on our servers",
+    "serverBody": "Word to PDF, and files too large for your device, are sent to our servers over an encrypted connection. They are processed automatically, nobody looks at them, and they are deleted within an hour.",
+    "dataTitle": "What we keep",
+    "dataBody": "To stop abuse we count jobs per network address for one hour, using a one-way hash, never the address itself. We do not use advertising or tracking cookies. The only cookie remembers the language you chose.",
+    "sourceTitle": "Check it yourself",
+    "sourceBody": "The full source code is public under the AGPL licence. Anyone can read exactly what the site does with a file.",
+    "sourceLink": "Read the source code"
+  },
+  "home": {
+    "metaTitle": "OpenPDFEditor: edit, sign and convert PDF files online",
+    "metaDescription": "Edit any PDF in your browser: change existing text, sign, merge, split, compress and convert. Most tools run on your device, so your files stay private.",
+    "hero": {
+      "badge": "New",
+      "badgeText": "Click any line in your PDF to rewrite it",
+      "title": "Edit any PDF online. Fast, simple, private.",
+      "subtitle": "Change text, add your signature, and remove private details, all in your browser.",
+      "drop": "Drop your PDF here to start",
+      "select": "Select from device",
+      "note": "PDF files · opened on your device, never uploaded"
+    },
+    "toolsTitle": "Start here. Edit, sign, or organize.",
+    "features": {
+      "title": "Everything you need to fix a PDF",
+      "subtitle": "One editor. Nothing to install.",
+      "text": {
+        "title": "Change the text that is already there",
+        "body": "Click any line and type. We match the original font and size, so the change blends in."
+      },
+      "add": {
+        "title": "Add text, images and shapes",
+        "body": "Place text boxes, photos, boxes, lines and highlights anywhere on the page, then move and resize them."
+      },
+      "sign": {
+        "title": "Sign in seconds",
+        "body": "Draw, type or upload your signature once, then drop it on any line that needs it."
+      },
+      "erase": {
+        "title": "Erase for real",
+        "body": "Text you delete is removed from the file itself, not hidden under a box, so nobody can copy it back."
+      }
+    },
+    "privacy": {
+      "title": "Private and open,",
+      "highlight": "by design",
+      "click": {
+        "value": "1 click",
+        "label": "To edit any line",
+        "body": "Click text in your PDF to rewrite it."
+      },
+      "install": {
+        "value": "0",
+        "label": "Apps to install",
+        "body": "Everything runs in your web browser."
+      },
+      "hour": {
+        "value": "1 h",
+        "label": "Then server files are deleted",
+        "body": "Most tools never send your file anywhere."
+      },
+      "open": {
+        "value": "100%",
+        "label": "Open source",
+        "body": "Anyone can read the code."
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "watermark": {
+        "q": "Does it add a watermark?",
+        "a": "No. Your edited PDF downloads clean, exactly as you left it."
+      },
+      "existing": {
+        "q": "Can I change text that is already in the PDF?",
+        "a": "Yes. Click any line to rewrite it. We match the original font so it blends in."
+      },
+      "files": {
+        "q": "What happens to my files?",
+        "a": "Edit PDF, Sign PDF and the page tools work on your device, so your file is never uploaded. Word to PDF and very large files are processed on our servers and deleted within an hour."
+      },
+      "install": {
+        "q": "Do I need to install anything?",
+        "a": "No. OpenPDFEditor works in any modern browser on a computer, tablet or phone. You can also add it to your home screen and use the device tools without a connection."
+      },
+      "source": {
+        "q": "Is the code really open source?",
+        "a": "Yes. The full source code is public under the AGPL licence, so anyone can check what happens to their files."
+      }
+    },
+    "cta": {
+      "kicker": "Get started",
+      "title": "Ready to edit your PDF?",
+      "body": "Open your file and start changing it in seconds. Nothing to install.",
+      "check1": "No watermark on your files",
+      "check2": "Nothing to install",
+      "check3": "Most tools never upload your file",
+      "drop": "Drop your PDF here",
+      "select": "Select a PDF",
+      "note": "PDF files up to 100 MB"
     }
   }
 }

@@ -11,11 +11,14 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonProps) {
-  const colors = variant === 'accent' ? 'bg-brand-orange text-white' : 'bg-brand-blue text-white';
+  const colors =
+    variant === 'accent'
+      ? 'bg-brand-orange-strong text-white hover:bg-[#b33a0b]'
+      : 'bg-brand-blue text-white hover:bg-brand-blue-dark';
   return (
     <button
       type={type}
-      className={`inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold ${colors} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${colors} ${className}`}
       {...props}
     />
   );

@@ -140,9 +140,10 @@ export function PropertiesPanel({ open }: { open: boolean }) {
             (first.kind === 'shape' && (first.shape === 'rect' || first.shape === 'ellipse'))) && (
             <label className={field}>
               {t('fill')}
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-3">
                 <input
                   type="checkbox"
+                  className="h-5 w-5 accent-brand-blue"
                   checked={(first?.kind === 'shape' ? first.fill : style.fill) !== null}
                   onChange={(e) => {
                     const f: RGB | null = e.target.checked ? [1, 1, 0.6] : null;
@@ -366,6 +367,7 @@ export function PropertiesPanel({ open }: { open: boolean }) {
         >
           <input
             type="checkbox"
+            className="h-5 w-5 accent-brand-blue"
             checked={!!doc.flatten}
             onChange={(e) => api.set({ ...doc, flatten: e.target.checked })}
           />

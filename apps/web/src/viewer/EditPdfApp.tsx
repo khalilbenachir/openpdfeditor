@@ -1,12 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@ope/ui';
 import { Editor } from '@/editor/Editor';
 import { fileId, getDraft, latestDraft, type Draft } from '@/editor/drafts';
 import { initialDoc, type EditorDoc } from '@/editor/model';
 import type { Tool } from '@/editor/context';
+import { takeHandoff } from '@/site/handoff';
 import { PdfEngine } from './engine';
 
 type Loaded = {
@@ -40,7 +49,14 @@ const SIGN_TOOLS: readonly Tool[] = [
  * The /edit-pdf tool (and /sign-pdf, the same editor with only the signing tools):
  * pick a file, unlock it if needed, then edit it. Files never leave the device.
  */
-export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
+export function EditPdfApp({
+  mode = 'edit',
+  chrome,
+}: {
+  mode?: 'edit' | 'sign';
+  /** The site header, the text under the tool and the footer, shown until a file is open. */
+  chrome?: { header: ReactNode; content: ReactNode; footer: ReactNode };
+}) {
   const t = useTranslations('editPdf');
   const tm = useTranslations(mode === 'sign' ? 'signPdf' : 'editPdf');
   // Sign drafts are kept apart from Edit PDF drafts of the same file.
@@ -123,6 +139,27 @@ export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
     [open],
   );
 
+  // A PDF picked on the home page opens straight away.
+  useEffect(() => {
+    if (!engine) return;
+    const handed = takeHandoff();
+    if (handed) void openFile(handed);
+  }, [engine, openFile]);
+
+  const wrap = (node: ReactNode) =>
+    chrome ? (
+      <>
+        {chrome.header}
+        <main id="main">
+          {node}
+          {chrome.content}
+        </main>
+        {chrome.footer}
+      </>
+    ) : (
+      <main id="main">{node}</main>
+    );
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
@@ -151,8 +188,8 @@ export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
 
   if (state.step === 'restore') {
     const { file, draft } = state;
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
+    return wrap(
+      <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-md flex-col justify-center gap-4 px-6">
         <div className="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/10">
           <h1 className="font-display text-2xl font-extrabold">{t('restore.title')}</h1>
           <p className="text-sm text-black/70">
@@ -175,7 +212,7 @@ export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
             </button>
           </div>
         </div>
-      </main>
+      </div>,
     );
   }
 
@@ -185,8 +222,8 @@ export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
       const password = new FormData(e.currentTarget).get('password');
       void open(state.name, state.bytes, typeof password === 'string' ? password : '');
     };
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
+    return wrap(
+      <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-md flex-col justify-center gap-4 px-6">
         <form
           onSubmit={submit}
           className="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/10"
@@ -222,13 +259,13 @@ export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
             </button>
           </div>
         </form>
-      </main>
+      </div>,
     );
   }
 
   const opening = state.step === 'opening';
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-12">
+  return wrap(
+    <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-3xl flex-col justify-center gap-6 px-6 py-12">
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-4xl font-extrabold tracking-tight">{tm('title')}</h1>
         <p className="text-lg text-black/70">{tm('subtitle')}</p>
@@ -288,6 +325,6 @@ export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
         </p>
       )}
       <p className="text-sm text-black/60">{t('privacy')}</p>
-    </main>
+    </div>,
   );
 }

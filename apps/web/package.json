@@ -16,10 +16,16 @@
     "e2e": "playwright test --trace off"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/open-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/inter-tight": "^5.3.1",
     "@ope/jobs": "workspace:*",
     "@ope/pdf-ops": "workspace:*",
     "@ope/ui": "workspace:*",
     "fflate": "^0.8.4",
+    "marked": "^18.4.1",
     "mupdf": "^1.28.6",
     "next": "^16.5.1",
     "next-intl": "^4.17.2",
@@ -27,6 +33,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@ope/config": "workspace:*",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",

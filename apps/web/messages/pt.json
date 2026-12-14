@@ -1,9 +1,4 @@
 {
-  "home": {
-    "title": "OpenPDFEditor",
-    "editPdf": "Editar um PDF",
-    "tools": "Ferramentas"
-  },
   "editPdf": {
     "metaTitle": "Editar PDF online · OpenPDFEditor",
     "title": "Editar PDF",
@@ -401,5 +396,285 @@
       "action": "Converter em PDF",
       "done": "Seu PDF está pronto"
     }
+  },
+  "site": {
+    "skip": "Ir para o conteúdo",
+    "home": "Início do OpenPDFEditor",
+    "mainNav": "Menu principal",
+    "language": "Idioma: {name}",
+    "nav": {
+      "tools": "Ferramentas",
+      "features": "Recursos",
+      "privacy": "Privacidade",
+      "blog": "Blog"
+    },
+    "cta": "Editar um PDF",
+    "footer": {
+      "tagline": "Ferramentas de PDF simples e privadas que funcionam no seu navegador.",
+      "tools": "Ferramentas",
+      "company": "OpenPDFEditor",
+      "source": "Código-fonte",
+      "rights": "© {year} OpenPDFEditor",
+      "license": "Código aberto sob a licença AGPL"
+    },
+    "onDevice": "Seu arquivo nunca sai do seu dispositivo.",
+    "onServer": "Seu arquivo é enviado por uma conexão criptografada e excluído em até uma hora.",
+    "related": "Ferramentas relacionadas",
+    "faq": "Perguntas e respostas"
+  },
+  "home": {
+    "metaTitle": "OpenPDFEditor: edite, assine e converta PDF online",
+    "metaDescription": "Edite qualquer PDF no seu navegador: altere o texto existente, assine, junte, divida, comprima e converta. A maioria das ferramentas funciona no seu dispositivo, então seus arquivos continuam privados.",
+    "hero": {
+      "badge": "Novo",
+      "badgeText": "Clique em qualquer linha do seu PDF para reescrevê-la",
+      "title": "Edite qualquer PDF online. Rápido, simples, privado.",
+      "subtitle": "Altere o texto, adicione sua assinatura e remova dados privados, tudo no seu navegador.",
+      "drop": "Solte seu PDF aqui para começar",
+      "select": "Escolher do dispositivo",
+      "note": "Arquivos PDF · abertos no seu dispositivo, nunca enviados"
+    },
+    "toolsTitle": "Comece aqui. Edite, assine ou organize.",
+    "features": {
+      "title": "Tudo o que você precisa para corrigir um PDF",
+      "subtitle": "Um só editor. Nada para instalar.",
+      "text": {
+        "title": "Altere o texto que já está lá",
+        "body": "Clique em uma linha e digite. Usamos a fonte e o tamanho originais para que a alteração não apareça."
+      },
+      "add": {
+        "title": "Adicione texto, imagens e formas",
+        "body": "Coloque caixas de texto, fotos, retângulos, linhas e destaques em qualquer lugar da página, depois mova e redimensione."
+      },
+      "sign": {
+        "title": "Assine em segundos",
+        "body": "Desenhe, digite ou envie sua assinatura uma vez e coloque-a em cada linha que precisar."
+      },
+      "erase": {
+        "title": "Apague de verdade",
+        "body": "O texto que você exclui é removido do próprio arquivo, não escondido sob uma caixa, então ninguém consegue copiá-lo de volta."
+      }
+    },
+    "privacy": {
+      "title": "Privado e aberto,",
+      "highlight": "por princípio",
+      "click": {
+        "value": "1 clique",
+        "label": "Para editar uma linha",
+        "body": "Clique no texto do seu PDF para reescrevê-lo."
+      },
+      "install": {
+        "value": "0",
+        "label": "Apps para instalar",
+        "body": "Tudo funciona no seu navegador."
+      },
+      "hour": {
+        "value": "1 h",
+        "label": "E os arquivos do servidor são excluídos",
+        "body": "A maioria das ferramentas não envia seu arquivo para lugar nenhum."
+      },
+      "open": {
+        "value": "100%",
+        "label": "Código aberto",
+        "body": "Qualquer pessoa pode ler o código."
+      }
+    },
+    "faq": {
+      "title": "Perguntas frequentes",
+      "watermark": {
+        "q": "Ele adiciona marca d'água?",
+        "a": "Não. Seu PDF editado é baixado limpo, exatamente como você deixou."
+      },
+      "existing": {
+        "q": "Posso alterar o texto que já está no PDF?",
+        "a": "Sim. Clique em qualquer linha para reescrevê-la. Usamos a fonte original para que a mudança passe despercebida."
+      },
+      "files": {
+        "q": "O que acontece com meus arquivos?",
+        "a": "Editar PDF, Assinar PDF e as ferramentas de páginas funcionam no seu dispositivo, então seu arquivo nunca é enviado. Word para PDF e arquivos muito grandes são processados nos nossos servidores e excluídos em até uma hora."
+      },
+      "install": {
+        "q": "Preciso instalar algo?",
+        "a": "Não. O OpenPDFEditor funciona em qualquer navegador moderno, no computador, tablet ou celular. Você também pode adicioná-lo à tela inicial e usar as ferramentas do dispositivo sem conexão."
+      },
+      "source": {
+        "q": "O código é mesmo aberto?",
+        "a": "Sim. Todo o código-fonte é público sob a licença AGPL, então qualquer pessoa pode verificar o que acontece com seus arquivos."
+      }
+    },
+    "cta": {
+      "kicker": "Começar",
+      "title": "Pronto para editar seu PDF?",
+      "body": "Abra seu arquivo e comece a alterá-lo em segundos. Nada para instalar.",
+      "check1": "Sem marca d'água nos seus arquivos",
+      "check2": "Nada para instalar",
+      "check3": "A maioria das ferramentas nunca envia seu arquivo",
+      "drop": "Solte seu PDF aqui",
+      "select": "Escolher um PDF",
+      "note": "Arquivos PDF de até 100 MB"
+    }
+  },
+  "seo": {
+    "edit": {
+      "short": "Texto, imagens e assinatura",
+      "intro": "Editar PDF permite alterar o texto que já está no seu arquivo, adicionar texto, imagens, formas e desenhos, preencher formulários e assinar, tudo no seu navegador. O arquivo abre no seu dispositivo e nunca é enviado.",
+      "howTitle": "Como editar um PDF",
+      "step1": "Abra seu PDF: solte-o na página ou escolha-o no seu dispositivo.",
+      "step2": "Clique em uma linha para reescrevê-la ou escolha uma ferramenta para adicionar texto, imagens, formas ou sua assinatura.",
+      "step3": "Clique em Baixar para salvar o PDF editado.",
+      "q1": "Posso editar o texto que já está em um PDF?",
+      "a1": "Sim. Clique em uma linha ou parágrafo e digite. O editor usa a mesma fonte quando o arquivo a inclui, ou a mais parecida quando não.",
+      "q2": "Meu PDF é enviado?",
+      "a2": "Não. Editar PDF funciona inteiramente no seu navegador. Suas alterações ficam no seu dispositivo para você continuar depois de recarregar."
+    },
+    "merge": {
+      "short": "Combine PDFs em um só",
+      "intro": "Juntar PDF combina vários arquivos PDF em um único documento, na ordem que você escolher. Funciona no seu dispositivo, então seus arquivos não são enviados.",
+      "howTitle": "Como juntar arquivos PDF",
+      "step1": "Adicione dois ou mais arquivos PDF.",
+      "step2": "Arraste-os, ou use as setas, para colocá-los na ordem certa.",
+      "step3": "Clique em Juntar PDF e baixe o arquivo combinado.",
+      "q1": "Existe limite de arquivos?",
+      "a1": "Você pode juntar quantos arquivos couberem na memória do seu dispositivo, até 200 MB no total. Conjuntos maiores passam pelos nossos servidores e são excluídos em até uma hora.",
+      "q2": "Posso juntar PDFs protegidos por senha?",
+      "a2": "Sim. Digite a senha de cada arquivo quando for pedida; ela fica no seu dispositivo."
+    },
+    "split": {
+      "short": "Corte um PDF em vários arquivos",
+      "intro": "Dividir PDF corta um PDF em vários arquivos menores: por intervalos de páginas, a cada poucas páginas ou por tamanho. Tudo acontece no seu dispositivo.",
+      "howTitle": "Como dividir um PDF",
+      "step1": "Escolha o PDF que deseja dividir.",
+      "step2": "Escolha como dividir: por intervalos de páginas, a cada poucas páginas ou por tamanho.",
+      "step3": "Clique em Dividir PDF e baixe os arquivos um a um ou em um ZIP.",
+      "q1": "Posso extrair só algumas páginas?",
+      "a1": "Sim. Digite as páginas que deseja, por exemplo 1-3, 7, e ative a opção de juntá-las em um único arquivo.",
+      "q2": "Dividir reduz a qualidade?",
+      "a2": "Não. As páginas são copiadas como estão, com o mesmo texto, fontes e imagens."
+    },
+    "organize": {
+      "short": "Reordene, gire e exclua páginas",
+      "intro": "Organizar PDF mostra todas as páginas do seu arquivo para você reordenar, girar, excluir ou adicionar páginas em branco e salvar um novo PDF. Funciona no seu dispositivo.",
+      "howTitle": "Como organizar as páginas de um PDF",
+      "step1": "Abra seu PDF para ver todas as páginas.",
+      "step2": "Arraste as páginas para uma nova ordem, gire, exclua ou adicione páginas em branco.",
+      "step3": "Clique em Salvar alterações e baixe o novo PDF.",
+      "q1": "Posso usar o teclado em vez de arrastar?",
+      "a1": "Sim. Cada página tem botões para movê-la, girá-la e excluí-la, e todos funcionam com o teclado.",
+      "q2": "O arquivo original é alterado?",
+      "a2": "Não. Você recebe um novo PDF e o original continua como estava."
+    },
+    "compress": {
+      "short": "Deixe um PDF menor",
+      "intro": "Comprimir PDF deixa seu arquivo menor reduzindo imagens grandes e limpando o arquivo, sem perder a nitidez do texto. Funciona no seu dispositivo.",
+      "howTitle": "Como comprimir um PDF",
+      "step1": "Escolha o PDF que deseja deixar menor.",
+      "step2": "Escolha um nível: Baixa mantém as imagens como estão, Recomendada equilibra tamanho e qualidade, Extrema economiza o máximo de espaço.",
+      "step3": "Clique em Comprimir PDF e baixe o arquivo menor.",
+      "q1": "Quanto menor meu PDF vai ficar?",
+      "a1": "Depende do arquivo. PDFs com muitas fotos costumam cair pela metade ou mais; arquivos só com texto mudam menos.",
+      "q2": "O texto continua nítido?",
+      "a2": "Sim. Só as imagens são redimensionadas e recodificadas; o texto e os desenhos vetoriais continuam iguais."
+    },
+    "sign": {
+      "short": "Adicione sua assinatura",
+      "intro": "Assinar PDF permite que você mesmo assine um documento: desenhe, digite ou envie sua assinatura e adicione iniciais, a data e marcas de seleção. Seu arquivo e sua assinatura ficam no seu dispositivo.",
+      "howTitle": "Como assinar um PDF",
+      "step1": "Abra o PDF que você precisa assinar.",
+      "step2": "Crie sua assinatura desenhando, digitando ou enviando uma imagem e coloque-a na página.",
+      "step3": "Adicione iniciais ou a data, se precisar, e baixe o PDF assinado.",
+      "q1": "Minha assinatura fica salva?",
+      "a1": "Só no seu dispositivo, para você usar de novo. Ela nunca é enviada para nós.",
+      "q2": "É uma assinatura digital certificada?",
+      "a2": "Não. Assinar PDF adiciona uma assinatura visível, suficiente para a maioria dos documentos do dia a dia. Assinaturas com certificado ainda não estão disponíveis."
+    },
+    "pdfToJpg": {
+      "short": "Transforme páginas em imagens",
+      "intro": "PDF para JPG transforma cada página de um PDF em uma imagem JPG, ou salva as imagens que estão dentro do PDF. Funciona no seu dispositivo.",
+      "howTitle": "Como converter PDF para JPG",
+      "step1": "Escolha seu PDF.",
+      "step2": "Escolha entre páginas inteiras ou as imagens de dentro, e a qualidade.",
+      "step3": "Clique em Converter para JPG e baixe as imagens em um ZIP.",
+      "q1": "Qual é a resolução das imagens?",
+      "a1": "A qualidade normal é de 150 dpi, boa para tela. A alta é de 300 dpi, boa para impressão.",
+      "q2": "Posso converter só algumas páginas?",
+      "a2": "Converta o arquivo inteiro e fique com as imagens de que precisa, ou divida o PDF antes."
+    },
+    "jpgToPdf": {
+      "short": "Transforme imagens em PDF",
+      "intro": "JPG para PDF transforma suas imagens em um único PDF, uma página por imagem. Funciona com JPG, PNG, WebP e outros formatos, no seu dispositivo.",
+      "howTitle": "Como converter JPG para PDF",
+      "step1": "Adicione uma ou mais imagens.",
+      "step2": "Coloque-as em ordem e escolha o tamanho da página, a orientação e a margem.",
+      "step3": "Clique em Converter para PDF e baixe seu PDF.",
+      "q1": "Que tipos de imagem posso usar?",
+      "a1": "Imagens JPG, PNG, GIF, BMP, WebP e TIFF.",
+      "q2": "Minhas fotos ficam menores?",
+      "a2": "Não. As imagens são colocadas no PDF sem ser redimensionadas."
+    },
+    "protect": {
+      "short": "Adicione uma senha",
+      "intro": "Proteger PDF adiciona uma senha ao seu arquivo para que só quem a conhece possa abri-lo. A criptografia acontece no seu dispositivo, então a senha e o arquivo ficam com você.",
+      "howTitle": "Como proteger um PDF com senha",
+      "step1": "Escolha o PDF que deseja proteger.",
+      "step2": "Digite uma senha duas vezes.",
+      "step3": "Clique em Proteger PDF e baixe o arquivo criptografado.",
+      "q1": "Qual é a força da criptografia?",
+      "a1": "Os arquivos são criptografados com AES-256, a criptografia mais forte do formato PDF.",
+      "q2": "E se eu esquecer a senha?",
+      "a2": "Nunca vemos sua senha, então não podemos recuperá-la. Guarde uma cópia do arquivo original."
+    },
+    "unlock": {
+      "short": "Remova uma senha",
+      "intro": "Desbloquear PDF remove a senha e as restrições de impressão ou cópia de um PDF que você consegue abrir. Funciona no seu dispositivo.",
+      "howTitle": "Como desbloquear um PDF",
+      "step1": "Escolha o PDF protegido.",
+      "step2": "Digite a senha, se ele precisar de uma para abrir.",
+      "step3": "Clique em Desbloquear PDF e baixe o arquivo sem senha.",
+      "q1": "É possível desbloquear um PDF sem a senha?",
+      "a1": "Se o arquivo pede senha para abrir, você precisa conhecê-la. As restrições de impressão e cópia podem ser removidas sem ela.",
+      "q2": "Minha senha é enviada para algum lugar?",
+      "a2": "Não. O arquivo é desbloqueado no seu navegador e a senha fica no seu dispositivo."
+    },
+    "wordToPdf": {
+      "short": "Transforme Word em PDF",
+      "intro": "Word para PDF transforma um documento do Word (DOCX, DOC, ODT ou RTF) em um PDF que fica igual em qualquer dispositivo. A conversão é feita nos nossos servidores e seu arquivo é excluído em até uma hora.",
+      "howTitle": "Como converter Word para PDF",
+      "step1": "Escolha seu documento do Word.",
+      "step2": "Aguarde alguns segundos enquanto ele é convertido.",
+      "step3": "Baixe seu PDF.",
+      "q1": "O layout continua igual?",
+      "a1": "Sim, na maioria dos documentos. Usamos fontes com a mesma largura de letra das fontes comuns do Word, então as linhas e páginas quebram nos mesmos lugares.",
+      "q2": "O que acontece com meu documento?",
+      "a2": "Ele é enviado por uma conexão criptografada, convertido e excluído dos nossos servidores em até uma hora."
+    }
+  },
+  "blog": {
+    "metaTitle": "Blog · OpenPDFEditor",
+    "metaDescription": "Guias e dicas para trabalhar com PDF: editar, assinar, converter e manter seus documentos privados.",
+    "title": "Blog",
+    "subtitle": "Guias e dicas para trabalhar com PDF.",
+    "empty": "Ainda não há artigos neste idioma. Veja os artigos em inglês.",
+    "readMore": "Ler o artigo",
+    "published": "Publicado em {date, date, long}",
+    "back": "Todos os artigos",
+    "minutes": "{count, plural, one {# min de leitura} other {# min de leitura}}"
+  },
+  "privacyPage": {
+    "metaTitle": "Privacidade · OpenPDFEditor",
+    "metaDescription": "Como o OpenPDFEditor trata seus arquivos: a maioria das ferramentas funciona no seu dispositivo, e os arquivos enviados aos nossos servidores são excluídos em até uma hora.",
+    "title": "Privacidade",
+    "updated": "Última atualização: {date, date, long}",
+    "intro": "Criamos o OpenPDFEditor para que seus documentos continuem sendo seus. Esta página explica o que acontece com seus arquivos e os poucos dados que guardamos.",
+    "deviceTitle": "A maioria das ferramentas funciona no seu dispositivo",
+    "deviceBody": "Editar PDF, Assinar PDF, Juntar, Dividir, Organizar, Comprimir, Proteger, Desbloquear, PDF para JPG e JPG para PDF funcionam dentro do seu navegador. Seu arquivo é lido e alterado no seu dispositivo e nunca é enviado para nós.",
+    "draftsTitle": "Os rascunhos ficam no seu navegador",
+    "draftsBody": "Enquanto você edita, uma cópia do arquivo e das alterações fica no armazenamento do navegador para você continuar depois de recarregar. As assinaturas salvas são guardadas da mesma forma. Você pode apagá-las limpando os dados deste site no navegador.",
+    "serverTitle": "Arquivos que processamos nos nossos servidores",
+    "serverBody": "Word para PDF, e arquivos grandes demais para o seu dispositivo, são enviados aos nossos servidores por uma conexão criptografada. Eles são processados automaticamente, ninguém os vê, e são excluídos em até uma hora.",
+    "dataTitle": "O que guardamos",
+    "dataBody": "Para evitar abusos, contamos as tarefas por endereço de rede durante uma hora, usando um hash de mão única, nunca o próprio endereço. Não usamos publicidade nem cookies de rastreamento. O único cookie lembra o idioma escolhido.",
+    "sourceTitle": "Confira você mesmo",
+    "sourceBody": "Todo o código-fonte é público sob a licença AGPL. Qualquer pessoa pode ler exatamente o que o site faz com um arquivo.",
+    "sourceLink": "Ler o código-fonte"
   }
 }

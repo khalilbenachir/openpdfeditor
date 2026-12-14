@@ -434,7 +434,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
 
   if (step === 'done' && result) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-6 py-12">
+      <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-xl flex-col justify-center gap-6 px-6 py-12">
         <div className="flex flex-col gap-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-black/10">
           <h1 className="font-display text-3xl font-extrabold tracking-tight">{tt('done')}</h1>
           {result.summary && (
@@ -469,13 +469,13 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
           </div>
         </div>
         <p className="text-center text-sm text-black/60">{privacy}</p>
-      </main>
+      </div>
     );
   }
 
   if (files.length === 0) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-12">
+      <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-3xl flex-col justify-center gap-6 px-6 py-12">
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-4xl font-extrabold tracking-tight">{tt('title')}</h1>
           <p className="text-lg text-black/70">{tt('subtitle')}</p>
@@ -519,7 +519,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
         </div>
         {errorLine}
         <p className="text-sm text-black/60">{privacy}</p>
-      </main>
+      </div>
     );
   }
 
@@ -542,7 +542,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
   const Options = tool.Options;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-extrabold tracking-tight">{tt('title')}</h1>
         <p className="text-black/70">{tt('subtitle')}</p>
@@ -628,7 +628,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
           <p className="text-xs text-black/60">{privacy}</p>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }
 

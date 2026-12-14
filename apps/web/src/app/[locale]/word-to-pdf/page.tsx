@@ -1,19 +1,23 @@
-import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ToolPage } from '@/tools/defs';
+import { ToolRoute, toolMetadata } from '@/site/toolRoute';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'tools.wordToPdf' });
-  return { title: t('metaTitle'), description: t('subtitle') };
-}
+export const generateMetadata = toolMetadata('wordToPdf');
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  return <ToolPage id="wordToPdf" />;
+export default function Page({ params }: { params: Promise<{ locale: string }> }) {
+  return (
+    <ToolRoute
+      params={params}
+      id="wordToPdf"
+      render={({ header, content, footer }) => (
+        <>
+          {header}
+          <main id="main">
+            <ToolPage id="wordToPdf" />
+            {content}
+          </main>
+          {footer}
+        </>
+      )}
+    />
+  );
 }

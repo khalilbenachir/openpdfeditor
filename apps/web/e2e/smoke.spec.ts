@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 test('English home page shows the product name', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.getByRole('heading', { level: 1, name: 'OpenPDFEditor' })).toBeVisible();
+  await expect(page).toHaveTitle(/OpenPDFEditor/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Edit any PDF online. Fast, simple, private.' }),
+  ).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });

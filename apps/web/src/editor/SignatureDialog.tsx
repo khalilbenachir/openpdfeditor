@@ -255,6 +255,7 @@ export function SignatureDialog({
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className="h-5 w-5 accent-brand-blue"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
             />

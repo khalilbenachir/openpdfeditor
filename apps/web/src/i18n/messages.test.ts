@@ -32,3 +32,20 @@ describe('message files', () => {
     });
   }
 });
+
+// Pricing changes after launch: no message may promise the site is free (docs/PLAN.md, Phase 9).
+const FREE = /\b(free|gratuit\w*|gratis|gratuit[oa]s?|grátis|gratuita?)\b|مجان/i;
+
+describe('no "free" wording', () => {
+  for (const locale of locales) {
+    it(`${locale} never says free`, () => {
+      const hits = keys(load(locale))
+        .map((k) => [
+          k,
+          k.split('.').reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], load(locale)),
+        ])
+        .filter(([, v]) => FREE.test(String(v)));
+      expect(hits).toEqual([]);
+    });
+  }
+});

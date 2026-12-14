@@ -1,9 +1,4 @@
 {
-  "home": {
-    "title": "OpenPDFEditor",
-    "editPdf": "Een pdf bewerken",
-    "tools": "Tools"
-  },
   "editPdf": {
     "metaTitle": "Pdf online bewerken · OpenPDFEditor",
     "title": "Pdf bewerken",
@@ -401,5 +396,285 @@
       "action": "Omzetten naar PDF",
       "done": "Je PDF is klaar"
     }
+  },
+  "site": {
+    "skip": "Naar de inhoud",
+    "home": "OpenPDFEditor home",
+    "mainNav": "Hoofdmenu",
+    "language": "Taal: {name}",
+    "nav": {
+      "tools": "Tools",
+      "features": "Functies",
+      "privacy": "Privacy",
+      "blog": "Blog"
+    },
+    "cta": "Pdf bewerken",
+    "footer": {
+      "tagline": "Eenvoudige, privé pdf-tools die in je browser werken.",
+      "tools": "Tools",
+      "company": "OpenPDFEditor",
+      "source": "Broncode",
+      "rights": "© {year} OpenPDFEditor",
+      "license": "Open source onder de AGPL"
+    },
+    "onDevice": "Je bestand verlaat je apparaat nooit.",
+    "onServer": "Je bestand wordt via een versleutelde verbinding verstuurd en binnen een uur verwijderd.",
+    "related": "Vergelijkbare tools",
+    "faq": "Vragen en antwoorden"
+  },
+  "home": {
+    "metaTitle": "OpenPDFEditor: pdf's online bewerken, ondertekenen en omzetten",
+    "metaDescription": "Bewerk elke pdf in je browser: wijzig bestaande tekst, onderteken, voeg samen, splits, comprimeer en zet om. De meeste tools werken op je apparaat, dus je bestanden blijven privé.",
+    "hero": {
+      "badge": "Nieuw",
+      "badgeText": "Klik op een regel in je pdf om hem te herschrijven",
+      "title": "Bewerk elke pdf online. Snel, eenvoudig, privé.",
+      "subtitle": "Wijzig tekst, zet je handtekening en verwijder privégegevens, allemaal in je browser.",
+      "drop": "Sleep je pdf hierheen om te beginnen",
+      "select": "Kies op je apparaat",
+      "note": "Pdf-bestanden · geopend op je apparaat, nooit geüpload"
+    },
+    "toolsTitle": "Begin hier. Bewerk, onderteken of orden.",
+    "features": {
+      "title": "Alles wat je nodig hebt om een pdf te verbeteren",
+      "subtitle": "Eén editor. Niets te installeren.",
+      "text": {
+        "title": "Wijzig de tekst die er al staat",
+        "body": "Klik op een regel en typ. We gebruiken het oorspronkelijke lettertype en de grootte, zodat de wijziging niet opvalt."
+      },
+      "add": {
+        "title": "Voeg tekst, afbeeldingen en vormen toe",
+        "body": "Plaats tekstvakken, foto's, kaders, lijnen en markeringen waar je wilt op de pagina, en verplaats en vergroot ze daarna."
+      },
+      "sign": {
+        "title": "Onderteken in seconden",
+        "body": "Teken, typ of upload je handtekening één keer en zet hem op elke regel waar hij nodig is."
+      },
+      "erase": {
+        "title": "Echt wissen",
+        "body": "Tekst die je verwijdert, gaat uit het bestand zelf, niet verstopt onder een kader, dus niemand kan hem terug kopiëren."
+      }
+    },
+    "privacy": {
+      "title": "Privé en open,",
+      "highlight": "vanaf het begin",
+      "click": {
+        "value": "1 klik",
+        "label": "Om een regel te bewerken",
+        "body": "Klik op tekst in je pdf om hem te herschrijven."
+      },
+      "install": {
+        "value": "0",
+        "label": "Apps te installeren",
+        "body": "Alles werkt in je webbrowser."
+      },
+      "hour": {
+        "value": "1 u",
+        "label": "Dan zijn serverbestanden verwijderd",
+        "body": "De meeste tools sturen je bestand nergens heen."
+      },
+      "open": {
+        "value": "100%",
+        "label": "Open source",
+        "body": "Iedereen kan de code lezen."
+      }
+    },
+    "faq": {
+      "title": "Veelgestelde vragen",
+      "watermark": {
+        "q": "Wordt er een watermerk toegevoegd?",
+        "a": "Nee. Je bewerkte pdf wordt schoon gedownload, precies zoals je hem achterliet."
+      },
+      "existing": {
+        "q": "Kan ik tekst wijzigen die al in de pdf staat?",
+        "a": "Ja. Klik op een regel om hem te herschrijven. We gebruiken het oorspronkelijke lettertype zodat het niet opvalt."
+      },
+      "files": {
+        "q": "Wat gebeurt er met mijn bestanden?",
+        "a": "Pdf bewerken, Pdf ondertekenen en de paginatools werken op je apparaat, dus je bestand wordt nooit geüpload. Word naar PDF en heel grote bestanden worden op onze servers verwerkt en binnen een uur verwijderd."
+      },
+      "install": {
+        "q": "Moet ik iets installeren?",
+        "a": "Nee. OpenPDFEditor werkt in elke moderne browser op computer, tablet of telefoon. Je kunt het ook aan je beginscherm toevoegen en de tools op je apparaat zonder verbinding gebruiken."
+      },
+      "source": {
+        "q": "Is de code echt open source?",
+        "a": "Ja. Alle broncode is openbaar onder de AGPL-licentie, zodat iedereen kan nagaan wat er met zijn bestanden gebeurt."
+      }
+    },
+    "cta": {
+      "kicker": "Aan de slag",
+      "title": "Klaar om je pdf te bewerken?",
+      "body": "Open je bestand en begin binnen enkele seconden met wijzigen. Niets te installeren.",
+      "check1": "Geen watermerk op je bestanden",
+      "check2": "Niets te installeren",
+      "check3": "De meeste tools uploaden je bestand nooit",
+      "drop": "Sleep je pdf hierheen",
+      "select": "Kies een pdf",
+      "note": "Pdf-bestanden tot 100 MB"
+    }
+  },
+  "seo": {
+    "edit": {
+      "short": "Tekst, afbeeldingen en handtekening",
+      "intro": "Met Pdf bewerken wijzig je de tekst die al in je bestand staat, voeg je tekst, afbeeldingen, vormen en tekeningen toe, vul je formulieren in en onderteken je, allemaal in je browser. Het bestand opent op je apparaat en wordt nooit geüpload.",
+      "howTitle": "Zo bewerk je een pdf",
+      "step1": "Open je pdf: sleep hem naar de pagina of kies hem op je apparaat.",
+      "step2": "Klik op een regel om hem te herschrijven, of kies een tool om tekst, afbeeldingen, vormen of je handtekening toe te voegen.",
+      "step3": "Klik op Downloaden om de bewerkte pdf op te slaan.",
+      "q1": "Kan ik de tekst bewerken die al in een pdf staat?",
+      "a1": "Ja. Klik op een regel of alinea en typ. De editor gebruikt hetzelfde lettertype als het bestand het bevat, en anders het lettertype dat er het meest op lijkt.",
+      "q2": "Wordt mijn pdf geüpload?",
+      "a2": "Nee. Pdf bewerken werkt helemaal in je browser. Je wijzigingen blijven op je apparaat, zodat je na het herladen verder kunt."
+    },
+    "merge": {
+      "short": "Pdf's samenvoegen tot één",
+      "intro": "PDF samenvoegen voegt meerdere pdf-bestanden samen tot één document, in de volgorde die jij kiest. Het werkt op je apparaat, dus je bestanden worden niet geüpload.",
+      "howTitle": "Zo voeg je pdf-bestanden samen",
+      "step1": "Voeg twee of meer pdf-bestanden toe.",
+      "step2": "Sleep ze, of gebruik de pijlen, om ze in de juiste volgorde te zetten.",
+      "step3": "Klik op Samenvoegen en download het samengevoegde bestand.",
+      "q1": "Is er een limiet op het aantal bestanden?",
+      "a1": "Je kunt zoveel bestanden samenvoegen als in het geheugen van je apparaat passen, tot 200 MB in totaal. Grotere sets gaan via onze servers en worden binnen een uur verwijderd.",
+      "q2": "Kan ik pdf's met een wachtwoord samenvoegen?",
+      "a2": "Ja. Vul het wachtwoord van elk bestand in als daarom gevraagd wordt; het wachtwoord blijft op je apparaat."
+    },
+    "split": {
+      "short": "Een pdf in meerdere bestanden",
+      "intro": "PDF splitsen knipt één pdf in meerdere kleinere bestanden: per paginabereik, om de paar pagina's of op bestandsgrootte. Alles gebeurt op je apparaat.",
+      "howTitle": "Zo splits je een pdf",
+      "step1": "Kies de pdf die je wilt splitsen.",
+      "step2": "Kies hoe je wilt splitsen: per paginabereik, om de paar pagina's of op grootte.",
+      "step3": "Klik op Splitsen en download de bestanden een voor een of als zip.",
+      "q1": "Kan ik alleen bepaalde pagina's eruit halen?",
+      "a1": "Ja. Typ de pagina's die je wilt, bijvoorbeeld 1-3, 7, en zet de optie aan om ze in één bestand samen te voegen.",
+      "q2": "Gaat de kwaliteit omlaag door te splitsen?",
+      "a2": "Nee. Pagina's worden gekopieerd zoals ze zijn, met dezelfde tekst, lettertypen en afbeeldingen."
+    },
+    "organize": {
+      "short": "Pagina's ordenen, draaien, wissen",
+      "intro": "PDF ordenen toont elke pagina van je bestand, zodat je pagina's kunt verplaatsen, draaien, verwijderen of lege pagina's kunt toevoegen en een nieuwe pdf opslaat. Het werkt op je apparaat.",
+      "howTitle": "Zo orden je de pagina's van een pdf",
+      "step1": "Open je pdf om alle pagina's te zien.",
+      "step2": "Sleep pagina's in een nieuwe volgorde, draai ze, verwijder ze of voeg lege pagina's toe.",
+      "step3": "Klik op Wijzigingen opslaan en download de nieuwe pdf.",
+      "q1": "Kan ik het toetsenbord gebruiken in plaats van slepen?",
+      "a1": "Ja. Elke pagina heeft knoppen om hem te verplaatsen, te draaien en te verwijderen, en ze werken allemaal met het toetsenbord.",
+      "q2": "Wordt het originele bestand gewijzigd?",
+      "a2": "Nee. Je krijgt een nieuwe pdf en het origineel blijft zoals het was."
+    },
+    "compress": {
+      "short": "Een pdf kleiner maken",
+      "intro": "PDF comprimeren maakt je bestand kleiner door grote afbeeldingen te verkleinen en het bestand op te schonen, terwijl tekst scherp blijft. Het werkt op je apparaat.",
+      "howTitle": "Zo comprimeer je een pdf",
+      "step1": "Kies de pdf die je kleiner wilt maken.",
+      "step2": "Kies een niveau: Laag laat afbeeldingen zoals ze zijn, Aanbevolen zoekt de balans tussen grootte en kwaliteit, Extreem bespaart de meeste ruimte.",
+      "step3": "Klik op Comprimeren en download het kleinere bestand.",
+      "q1": "Hoeveel kleiner wordt mijn pdf?",
+      "a1": "Dat hangt van het bestand af. Pdf's met veel foto's worden vaak de helft kleiner of meer; bestanden met alleen tekst veranderen minder.",
+      "q2": "Blijft de tekst scherp?",
+      "a2": "Ja. Alleen afbeeldingen worden verkleind en opnieuw gecodeerd; tekst en vectortekeningen blijven zoals ze zijn."
+    },
+    "sign": {
+      "short": "Je handtekening zetten",
+      "intro": "Met PDF ondertekenen onderteken je zelf een document: teken, typ of upload je handtekening en voeg initialen, de datum en vinkjes toe. Je bestand en je handtekening blijven op je apparaat.",
+      "howTitle": "Zo onderteken je een pdf",
+      "step1": "Open de pdf die je moet ondertekenen.",
+      "step2": "Maak je handtekening door te tekenen, te typen of een afbeelding te uploaden, en zet hem op de pagina.",
+      "step3": "Voeg zo nodig initialen of de datum toe en download de ondertekende pdf.",
+      "q1": "Wordt mijn handtekening bewaard?",
+      "a1": "Alleen op je apparaat, zodat je hem de volgende keer weer kunt gebruiken. Hij wordt nooit naar ons gestuurd.",
+      "q2": "Is dit een gecertificeerde digitale handtekening?",
+      "a2": "Nee. PDF ondertekenen zet een zichtbare handtekening, genoeg voor de meeste dagelijkse documenten. Handtekeningen met een certificaat zijn nog niet beschikbaar."
+    },
+    "pdfToJpg": {
+      "short": "Pagina's omzetten naar afbeeldingen",
+      "intro": "PDF naar JPG zet elke pagina van een pdf om in een JPG-afbeelding, of bewaart de afbeeldingen die in de pdf staan. Het werkt op je apparaat.",
+      "howTitle": "Zo zet je een pdf om naar JPG",
+      "step1": "Kies je pdf.",
+      "step2": "Kies tussen hele pagina's of de afbeeldingen erin, en de kwaliteit.",
+      "step3": "Klik op Omzetten naar JPG en download de afbeeldingen als zip.",
+      "q1": "Welke resolutie hebben de afbeeldingen?",
+      "a1": "Normale kwaliteit is 150 dpi, goed voor op het scherm. Hoge kwaliteit is 300 dpi, goed om af te drukken.",
+      "q2": "Kan ik alleen bepaalde pagina's omzetten?",
+      "a2": "Zet het hele bestand om en bewaar de afbeeldingen die je nodig hebt, of splits de pdf eerst."
+    },
+    "jpgToPdf": {
+      "short": "Afbeeldingen omzetten naar pdf",
+      "intro": "JPG naar PDF zet je afbeeldingen om in één pdf, één pagina per afbeelding. Het werkt met JPG, PNG, WebP en andere formaten, op je apparaat.",
+      "howTitle": "Zo zet je JPG om naar pdf",
+      "step1": "Voeg een of meer afbeeldingen toe.",
+      "step2": "Zet ze in volgorde en kies het paginaformaat, de stand en de marge.",
+      "step3": "Klik op Omzetten naar PDF en download je pdf.",
+      "q1": "Welke soorten afbeeldingen kan ik gebruiken?",
+      "a1": "JPG-, PNG-, GIF-, BMP-, WebP- en TIFF-afbeeldingen.",
+      "q2": "Worden mijn foto's kleiner gemaakt?",
+      "a2": "Nee. Afbeeldingen worden in de pdf gezet zonder ze te verkleinen."
+    },
+    "protect": {
+      "short": "Een wachtwoord toevoegen",
+      "intro": "PDF beveiligen zet een wachtwoord op je bestand, zodat alleen wie het kent het kan openen. De versleuteling gebeurt op je apparaat, dus het wachtwoord en het bestand blijven bij jou.",
+      "howTitle": "Zo beveilig je een pdf met een wachtwoord",
+      "step1": "Kies de pdf die je wilt beveiligen.",
+      "step2": "Typ twee keer een wachtwoord.",
+      "step3": "Klik op Beveiligen en download het versleutelde bestand.",
+      "q1": "Hoe sterk is de versleuteling?",
+      "a1": "Bestanden worden versleuteld met AES-256, de sterkste versleuteling die het pdf-formaat biedt.",
+      "q2": "Wat als ik het wachtwoord vergeet?",
+      "a2": "Wij zien je wachtwoord nooit, dus we kunnen het niet terughalen. Bewaar een kopie van het originele bestand."
+    },
+    "unlock": {
+      "short": "Een wachtwoord verwijderen",
+      "intro": "PDF ontgrendelen haalt het wachtwoord en de beperkingen op afdrukken of kopiëren weg van een pdf die je kunt openen. Het werkt op je apparaat.",
+      "howTitle": "Zo ontgrendel je een pdf",
+      "step1": "Kies de beveiligde pdf.",
+      "step2": "Vul het wachtwoord in als het nodig is om hem te openen.",
+      "step3": "Klik op Ontgrendelen en download het bestand zonder wachtwoord.",
+      "q1": "Kun je een pdf ontgrendelen zonder het wachtwoord?",
+      "a1": "Als het bestand een wachtwoord vraagt om te openen, moet je het kennen. Beperkingen op afdrukken en kopiëren kunnen zonder wachtwoord worden verwijderd.",
+      "q2": "Wordt mijn wachtwoord ergens heen gestuurd?",
+      "a2": "Nee. Het bestand wordt in je browser ontgrendeld en het wachtwoord blijft op je apparaat."
+    },
+    "wordToPdf": {
+      "short": "Word omzetten naar pdf",
+      "intro": "Word naar PDF zet een Word-document (DOCX, DOC, ODT of RTF) om in een pdf die er op elk apparaat hetzelfde uitziet. De omzetting gebeurt op onze servers en je bestand wordt binnen een uur verwijderd.",
+      "howTitle": "Zo zet je Word om naar pdf",
+      "step1": "Kies je Word-document.",
+      "step2": "Wacht een paar seconden terwijl het wordt omgezet.",
+      "step3": "Download je pdf.",
+      "q1": "Blijft de opmaak hetzelfde?",
+      "a1": "Ja, bij de meeste documenten. We gebruiken lettertypen met dezelfde letterbreedte als de gangbare Word-lettertypen, zodat regels en pagina's op dezelfde plek afbreken.",
+      "q2": "Wat gebeurt er met mijn document?",
+      "a2": "Het wordt via een versleutelde verbinding verstuurd, omgezet en binnen een uur van onze servers verwijderd."
+    }
+  },
+  "blog": {
+    "metaTitle": "Blog · OpenPDFEditor",
+    "metaDescription": "Handleidingen en tips voor werken met pdf's: bewerken, ondertekenen, omzetten en je documenten privé houden.",
+    "title": "Blog",
+    "subtitle": "Handleidingen en tips voor werken met pdf's.",
+    "empty": "Nog geen artikelen in deze taal. Hier zijn de Engelse.",
+    "readMore": "Lees het artikel",
+    "published": "Gepubliceerd op {date, date, long}",
+    "back": "Alle artikelen",
+    "minutes": "{count, plural, one {# min lezen} other {# min lezen}}"
+  },
+  "privacyPage": {
+    "metaTitle": "Privacy · OpenPDFEditor",
+    "metaDescription": "Hoe OpenPDFEditor met je bestanden omgaat: de meeste tools werken op je apparaat, en bestanden die naar onze servers gaan, worden binnen een uur verwijderd.",
+    "title": "Privacy",
+    "updated": "Laatst bijgewerkt op {date, date, long}",
+    "intro": "We hebben OpenPDFEditor gebouwd zodat je documenten van jou blijven. Op deze pagina lees je wat er met je bestanden gebeurt en welke weinige gegevens we bewaren.",
+    "deviceTitle": "De meeste tools werken op je apparaat",
+    "deviceBody": "Pdf bewerken, PDF ondertekenen, Samenvoegen, Splitsen, Ordenen, Comprimeren, Beveiligen, Ontgrendelen, PDF naar JPG en JPG naar PDF werken in je browser. Je bestand wordt op je apparaat gelezen en gewijzigd en nooit naar ons geüpload.",
+    "draftsTitle": "Concepten blijven in je browser",
+    "draftsBody": "Tijdens het bewerken wordt een kopie van je bestand en je wijzigingen in de opslag van je browser bewaard, zodat je na het herladen verder kunt. Bewaarde handtekeningen worden op dezelfde manier bewaard. Je kunt ze verwijderen door de gegevens van deze site in je browser te wissen.",
+    "serverTitle": "Bestanden die we op onze servers verwerken",
+    "serverBody": "Word naar PDF, en bestanden die te groot zijn voor je apparaat, gaan via een versleutelde verbinding naar onze servers. Ze worden automatisch verwerkt, niemand bekijkt ze, en ze worden binnen een uur verwijderd.",
+    "dataTitle": "Wat we bewaren",
+    "dataBody": "Om misbruik te voorkomen tellen we een uur lang de taken per netwerkadres, met een eenrichtingshash, nooit het adres zelf. We gebruiken geen advertenties of trackingcookies. De enige cookie onthoudt de taal die je kiest.",
+    "sourceTitle": "Controleer het zelf",
+    "sourceBody": "Alle broncode is openbaar onder de AGPL-licentie. Iedereen kan precies lezen wat de site met een bestand doet.",
+    "sourceLink": "Lees de broncode"
   }
 }
