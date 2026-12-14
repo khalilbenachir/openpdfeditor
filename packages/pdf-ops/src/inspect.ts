@@ -4,6 +4,7 @@
  * never by trusting the editor's own state.
  */
 import * as mupdf from 'mupdf';
+import { pageImages } from './images';
 import type { Rect } from './schema';
 
 export type TextLine = { text: string; bbox: Rect; fonts: string[]; size: number };
@@ -14,18 +15,30 @@ export type PageInspection = {
   text: string;
   lines: TextLine[];
   images: number;
-  annotations: { type: string; rect: Rect }[];
+  /** Boxes of the images the page content draws (pageImages() order). Only with `imageBoxes: true`. */
+  imageBoxes: Rect[];
+  annotations: { type: string; rect: Rect; contents: string }[];
+};
+
+export type FieldInspection = {
+  name: string;
+  /** MuPDF field type: text, checkbox, radiobutton, combobox, listbox, button, signature. */
+  type: string;
+  value: string;
+  page: number;
 };
 export type PdfInspection = {
   pageCount: number;
   encrypted: boolean;
   metadata: Record<string, string>;
   pages: PageInspection[];
+  /** Form fields (one entry per widget) of the inspected pages. */
+  fields: FieldInspection[];
 };
 
 export function inspectPdf(
   pdf: Uint8Array,
-  options: { password?: string; maxPages?: number } = {},
+  options: { password?: string; maxPages?: number; imageBoxes?: boolean } = {},
 ): PdfInspection {
   const doc = mupdf.Document.openDocument(pdf, 'application/pdf');
   const encrypted = doc.needsPassword();
@@ -37,6 +50,7 @@ export function inspectPdf(
   }
   const pageCount = doc.countPages();
   const pages: PageInspection[] = [];
+  const fields: FieldInspection[] = [];
   for (let i = 0; i < Math.min(pageCount, options.maxPages ?? Infinity); i++) {
     const page = doc.loadPage(i);
     const [x0, y0, x1, y1] = page.getBounds();
@@ -66,7 +80,11 @@ export function inspectPdf(
     const annotations = (pdfPage?.getAnnotations() ?? []).map((a) => ({
       type: a.getType(),
       rect: a.getBounds() as Rect,
+      contents: a.getContents(),
     }));
+    for (const w of pdfPage?.getWidgets() ?? []) {
+      fields.push({ name: w.getName(), type: w.getFieldType(), value: w.getValue(), page: i });
+    }
     const rotate = pdfPage?.getObject().getInheritable('Rotate');
     pages.push({
       width: x1 - x0,
@@ -75,8 +93,9 @@ export function inspectPdf(
       text: lines.map((l) => l.text).join('\n'),
       lines,
       images,
+      imageBoxes: pdfPage && options.imageBoxes ? pageImages(pdfPage).map((m) => m.bbox) : [],
       annotations,
     });
   }
-  return { pageCount, encrypted, metadata, pages };
+  return { pageCount, encrypted, metadata, pages, fields };
 }

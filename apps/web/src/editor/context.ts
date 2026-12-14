@@ -23,7 +23,8 @@ export type Tool =
   | 'dot'
   | 'date'
   | 'sign'
-  | 'initials';
+  | 'initials'
+  | 'note';
 
 /** Style used for new items; the properties panel edits it when nothing is selected. */
 export type Style = {
@@ -58,6 +59,10 @@ export type EditorApi = {
   notify: (text: string, kind?: 'info' | 'error') => void;
   /** The date as the user's language writes it, for the Date tool. */
   today: string;
+  /** The file has form fields. */
+  hasForm: boolean;
+  /** Ask for a picture to replace the selected image from the file. */
+  replaceImage: (id: string) => void;
 };
 
 export const EditorContext = createContext<EditorApi | null>(null);

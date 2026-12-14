@@ -16,12 +16,14 @@ import {
   SYMBOLS,
   arrowHead,
   isChanged,
+  isImageChanged,
   lineEnds,
   type Asset,
   type ExistingItem,
   type Item,
 } from './model';
 import { toHex } from './geometry';
+import { clipPolygon } from './ExistingImages';
 
 const urls = new WeakMap<Uint8Array, string>();
 function assetUrl(asset: Asset) {
@@ -121,6 +123,42 @@ function ItemViewImpl({ item, scale, asset }: { item: Item; scale: number; asset
           className="pointer-events-none absolute select-none"
           style={{ ...box, opacity: item.opacity, transform: `rotate(${item.rotate}deg)` }}
         />
+      );
+    case 'pdfImage': {
+      // Unchanged images are in the page render; changed ones are drawn here instead.
+      if (item.deleted || !isImageChanged(item)) return null;
+      const mirrored = item.original.flipped && !item.replace;
+      return (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          className="pointer-events-none absolute select-none"
+          data-pdf-image={item.original.index}
+          style={{
+            ...box,
+            transform: `rotate(${item.rotate}deg)${mirrored ? ' scaleY(-1)' : ''}`,
+            clipPath: clipPolygon(item.original, mirrored),
+          }}
+        />
+      );
+    }
+    case 'note':
+      return (
+        <svg
+          className="pointer-events-none absolute overflow-visible"
+          style={box}
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+        >
+          <path
+            d="M2 3.5A1.5 1.5 0 013.5 2h13A1.5 1.5 0 0118 3.5v9a1.5 1.5 0 01-1.5 1.5H8l-4 4v-4h-.5A1.5 1.5 0 012 12.5z"
+            fill={toHex(item.color)}
+            stroke="#3a3a3a"
+            strokeWidth="0.8"
+          />
+          <path d="M5.5 6h9M5.5 9h6" stroke="#3a3a3a" strokeWidth="1" strokeLinecap="round" />
+        </svg>
       );
     case 'whiteout':
       return <div className="pointer-events-none absolute bg-white" style={box} />;

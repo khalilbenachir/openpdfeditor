@@ -13,6 +13,7 @@ type Loaded = {
   bytes: ArrayBuffer;
   id: string;
   pageCount: number;
+  hasForm: boolean;
   doc: EditorDoc;
   password?: string;
 };
@@ -63,6 +64,7 @@ export function EditPdfApp() {
             bytes,
             id,
             pageCount: result.pageCount,
+            hasForm: result.hasForm,
             doc: initialDoc(result.sizes),
             password,
           };
@@ -76,6 +78,7 @@ export function EditPdfApp() {
           const changed =
             draft &&
             (draft.doc.items.length > 0 ||
+              Object.keys(draft.doc.fields ?? {}).length > 0 ||
               draft.doc.pages.length !== result.pageCount ||
               draft.doc.pages.some((p, i) => p.source !== i || p.rotation));
           setState(
@@ -118,6 +121,7 @@ export function EditPdfApp() {
         draftId={f.id}
         bytes={f.bytes}
         pageCount={f.pageCount}
+        hasForm={f.hasForm}
         initial={f.doc}
         password={f.password}
         onClose={() => setState({ step: 'pick' })}

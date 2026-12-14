@@ -1,6 +1,7 @@
 /**
  * Generate the HTML-made corpus files with Chrome (Playwright). Run from apps/web:
- *   node scripts/corpus-html.mjs
+ *   node scripts/corpus-html.mjs [file.pdf …]   (no names: all files)
+ * Set CHROME_PATH to use an installed Chrome instead of Playwright's.
  * Every text here is written by us; fonts are system fonts or the OFL fonts in packages/pdf-ops/fonts.
  */
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pw from '@playwright/test';
+import * as mupdf from 'mupdf';
 
 const out = fileURLToPath(new URL('../../../corpus/public/', import.meta.url));
 const fonts = fileURLToPath(new URL('../../../packages/pdf-ops/fonts/', import.meta.url));
@@ -28,6 +30,47 @@ const para = (n, seed = 0) =>
         'Visitors should register at the front desk and wear their badge at all times inside the building.',
       ][(i + seed) % 5],
   ).join(' ');
+
+/**
+ * A made-up "photo" (soft gradient sky, a sun, hills) as a data URL, drawn with
+ * MuPDF so the corpus needs no image files. `alpha` gives a PNG with a transparent
+ * background (a logo).
+ */
+function picture(w, h, seed, { format = 'jpeg', alpha = false } = {}) {
+  const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], alpha);
+  const px = pix.getPixels();
+  const n = alpha ? 4 : 3;
+  const hue = (seed * 67) % 360;
+  const rgb = (hh, l) => {
+    const k = (m) => (m + hh / 30) % 12;
+    const a = 0.6 * Math.min(l, 1 - l);
+    return [0, 8, 4].map((m) =>
+      Math.round(255 * (l - a * Math.max(-1, Math.min(k(m) - 3, 9 - k(m), 1)))),
+    );
+  };
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * n;
+      const hill = h * (0.65 + 0.12 * Math.sin((x / w) * 6 + seed));
+      const sun = Math.hypot(x - w * 0.7, y - h * 0.3) < h * 0.12;
+      let c;
+      if (alpha) {
+        const r = Math.hypot(x - w / 2, y - h / 2);
+        const inside = r < h * 0.45;
+        c = inside ? rgb(hue, 0.35 + 0.3 * (y / h)) : [0, 0, 0];
+        px[i + 3] = inside ? 255 : 0;
+        if (!inside) c = [0, 0, 0];
+      } else if (sun) c = [255, 214, 90];
+      else if (y > hill) c = rgb((hue + 120) % 360, 0.25 + 0.2 * (y / h));
+      else c = rgb(hue, 0.85 - 0.35 * (y / h));
+      px[i] = c[0];
+      px[i + 1] = c[1];
+      px[i + 2] = c[2];
+    }
+  }
+  const bytes = format === 'png' ? pix.asPNG() : pix.asJPEG(85);
+  return `data:image/${format};base64,${Buffer.from(bytes).toString('base64')}`;
+}
 
 const files = {
   'gen-two-column-article.pdf': {
@@ -102,12 +145,46 @@ npm run build</pre><p>Then open <code style="font-family:Courier">http://localho
     css: `body{padding:48pt} .f{display:flex;gap:8pt;margin:10pt 0;align-items:flex-end} .f span{width:120pt} .f div{flex:1;border-bottom:1px solid #333;height:14pt;font-size:10pt}`,
     html: `<h1>Membership Application</h1>${['Full name', 'Date of birth', 'Address', 'Email', 'Phone'].map((l, i) => `<div class="f"><span>${l}:</span><div>${['Alex Morgan', '1 April 1990', '5 Station Road, Leeds', 'alex@example.com', ''][i]}</div></div>`).join('')}<p style="margin-top:30pt">Signature: ____________________ Date: __________</p>`,
   },
+  'gen-photo-resume.pdf': {
+    css: `body{padding:40pt} header{display:flex;gap:18pt;align-items:center} header img{width:90pt;height:90pt;border-radius:50%;object-fit:cover} .logo{position:absolute;right:40pt;top:40pt;width:48pt}`,
+    html: `<img class="logo" src="${picture(160, 160, 5, { format: 'png', alpha: true })}"><header><img src="${picture(300, 240, 1)}"><div><h1>Jordan Lee</h1><p>Photographer and editor</p></div></header>
+<h2>Experience</h2><p>${para(3)}</p><h2>Portfolio</h2><p><img src="${picture(320, 200, 2)}" style="width:160pt"> <img src="${picture(320, 200, 3)}" style="width:160pt"></p>`,
+  },
+  'gen-letterhead-logo.pdf': {
+    css: `body{padding:48pt} .head{display:flex;justify-content:space-between;border-bottom:2px solid #1d3557;padding-bottom:8pt} .head img{height:46pt} .sig{width:120pt;display:block;margin-top:8pt}`,
+    html: `<div class="head"><img src="${picture(200, 200, 8, { format: 'png', alpha: true })}"><p style="text-align:right">Blue River Ltd<br>4 Mill Lane, Bristol</p></div>
+<p>Dear customer,</p><p>${para(5)}</p><p>${para(3, 2)}</p><p>Kind regards,</p><img class="sig" src="${picture(240, 80, 11, { format: 'png' })}"><p>Morgan Hale, Director</p>`,
+  },
+  'gen-product-catalogue.pdf': {
+    css: `body{padding:36pt} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14pt} .grid img{width:100%;height:110pt;object-fit:cover;border-radius:6pt} .grid p{margin:4pt 0 0;font-size:10pt}`,
+    html: `<h1>Spring Catalogue</h1><div class="grid">${[
+      'Garden chair',
+      'Lamp',
+      'Teapot',
+      'Rug',
+      'Planter',
+      'Clock',
+    ]
+      .map(
+        (t, i) =>
+          `<div><img src="${picture(300, 260, 20 + i)}"><p><b>${t}</b><br>${(19 + i * 7).toFixed(2)} EUR</p></div>`,
+      )
+      .join('')}</div>`,
+  },
+  'gen-rotated-images.pdf': {
+    css: `body{padding:60pt} img{width:150pt;margin:30pt} .r{transform:rotate(12deg)} .f{transform:scaleX(-1)} .bg{position:absolute;left:0;top:0;width:100%;height:220pt;margin:0;opacity:.35;z-index:-1}`,
+    html: `<img class="bg" src="${picture(400, 200, 30)}"><h1>Holiday Snapshots</h1><p>${para(2)}</p><img class="r" src="${picture(300, 200, 31)}"><img class="f" src="${picture(300, 200, 32)}"><p>${para(2, 3)}</p>`,
+  },
 };
 
-const browser = await pw.chromium.launch();
+const only = process.argv.slice(2);
+const browser = await pw.chromium.launch(
+  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
+);
 const page = await browser.newPage();
 const dir = mkdtempSync(join(tmpdir(), 'ope-corpus-'));
 for (const [name, f] of Object.entries(files)) {
+  if (only.length && !only.includes(name)) continue;
   const file = join(dir, name.replace('.pdf', '.html'));
   writeFileSync(
     file,

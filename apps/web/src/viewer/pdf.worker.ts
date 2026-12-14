@@ -35,8 +35,23 @@ async function handle(req: WorkerRequest) {
     }
     case 'render': {
       if (!doc) throw new Error('No document open');
-      const { width, height, pixels } = doc.render(req.page, req.scale);
+      const { width, height, pixels } = doc.render(req.page, req.scale, req.hideImages);
       reply({ id: req.id, type: 'render', width, height, pixels }, [pixels.buffer as ArrayBuffer]);
+      break;
+    }
+    case 'images': {
+      if (!doc) throw new Error('No document open');
+      reply({ id: req.id, type: 'images', images: doc.images(req.page) });
+      break;
+    }
+    case 'imagePng': {
+      if (!doc) throw new Error('No document open');
+      reply({ id: req.id, type: 'imagePng', png: doc.imagePng(req.page, req.image) });
+      break;
+    }
+    case 'fields': {
+      if (!doc) throw new Error('No document open');
+      reply({ id: req.id, type: 'fields', fields: doc.fields(req.page) });
       break;
     }
     case 'text': {

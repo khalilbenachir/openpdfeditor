@@ -284,6 +284,32 @@ exports[`edit existing text: public/gen-ghostscript-rotated-text.pdf > replaces,
 }
 `;
 
+exports[`edit existing text: public/gen-images-handmade.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    false,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "Helvetica",
+    ],
+    [
+      "Helvetica",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans",
+    "sans",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
 exports[`edit existing text: public/gen-justified-book.pdf > replaces, moves and deletes text blocks 1`] = `
 {
   "fontReplaced": [
@@ -354,6 +380,33 @@ exports[`edit existing text: public/gen-letter-aligned.pdf > replaces, moves and
   "kinds": [
     "sans",
     "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-letterhead-logo.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSans-Regular.ttf",
+      "LiberationSans",
+    ],
+    [
+      "LiberationSans",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans",
+    "sans",
     "sans",
   ],
   "page": 0,
@@ -438,6 +491,60 @@ exports[`edit existing text: public/gen-offset-pagebox.pdf > replaces, moves and
 }
 `;
 
+exports[`edit existing text: public/gen-photo-resume.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSans-Bold.ttf",
+      "LiberationSans-Bold",
+    ],
+    [
+      "LiberationSans",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans-bold",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-product-catalogue.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSans-Bold",
+      "LiberationSans-Bold.ttf",
+    ],
+    [
+      "LiberationSans-Bold",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans-bold",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
 exports[`edit existing text: public/gen-receipt-narrow.pdf > replaces, moves and deletes text blocks 1`] = `
 {
   "fontReplaced": [
@@ -482,6 +589,33 @@ exports[`edit existing text: public/gen-resume-sidebar.pdf > replaces, moves and
     [
       "Helvetica",
       "LiberationSans-Regular.ttf",
+    ],
+    [],
+  ],
+  "kinds": [
+    "sans-bold",
+    "sans",
+    "sans",
+  ],
+  "page": 0,
+  "warnings": [],
+}
+`;
+
+exports[`edit existing text: public/gen-rotated-images.pdf > replaces, moves and deletes text blocks 1`] = `
+{
+  "fontReplaced": [
+    true,
+    false,
+    false,
+  ],
+  "fonts": [
+    [
+      "LiberationSans-Bold.ttf",
+      "LiberationSans-Bold",
+    ],
+    [
+      "LiberationSans",
     ],
     [],
   ],

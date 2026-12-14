@@ -1,0 +1,1542 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`image ops: gen-images-handmade.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      240,
+      102,
+      320,
+      162,
+    ],
+    [
+      340,
+      122,
+      540,
+      222,
+    ],
+    [
+      60,
+      282,
+      260,
+      402,
+    ],
+    [
+      240,
+      282,
+      400,
+      402,
+    ],
+  ],
+  "before": [
+    60,
+    102,
+    220,
+    222,
+  ],
+  "count": 6,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-images-handmade.pdf > move 1`] = `
+{
+  "after": [
+    [
+      80,
+      117,
+      240,
+      237,
+    ],
+    [
+      240,
+      102,
+      320,
+      162,
+    ],
+    [
+      340,
+      122,
+      540,
+      222,
+    ],
+    [
+      60,
+      282,
+      260,
+      402,
+    ],
+  ],
+  "before": [
+    60,
+    102,
+    220,
+    222,
+  ],
+  "count": 7,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-images-handmade.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      60,
+      102,
+      220,
+      222,
+    ],
+    [
+      240,
+      102,
+      320,
+      162,
+    ],
+    [
+      340,
+      122,
+      540,
+      222,
+    ],
+    [
+      60,
+      282,
+      260,
+      402,
+    ],
+  ],
+  "before": [
+    60,
+    102,
+    220,
+    222,
+  ],
+  "count": 7,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-images-handmade.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      100,
+      132,
+      180,
+      192,
+    ],
+    [
+      240,
+      102,
+      320,
+      162,
+    ],
+    [
+      340,
+      122,
+      540,
+      222,
+    ],
+    [
+      60,
+      282,
+      260,
+      402,
+    ],
+  ],
+  "before": [
+    60,
+    102,
+    220,
+    222,
+  ],
+  "count": 7,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-images-handmade.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      80,
+      82,
+      200,
+      242,
+    ],
+    [
+      240,
+      102,
+      320,
+      162,
+    ],
+    [
+      340,
+      122,
+      540,
+      222,
+    ],
+    [
+      60,
+      282,
+      260,
+      402,
+    ],
+  ],
+  "before": [
+    60,
+    102,
+    220,
+    222,
+  ],
+  "count": 7,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-letterhead-logo.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      48,
+      278.3,
+      168,
+      318.8,
+    ],
+  ],
+  "before": [
+    48,
+    48,
+    93.8,
+    93.8,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-letterhead-logo.pdf > move 1`] = `
+{
+  "after": [
+    [
+      68,
+      63,
+      113.8,
+      108.8,
+    ],
+    [
+      48,
+      278.3,
+      168,
+      318.8,
+    ],
+  ],
+  "before": [
+    48,
+    48,
+    93.8,
+    93.8,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-letterhead-logo.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      48,
+      48,
+      93.8,
+      93.8,
+    ],
+    [
+      48,
+      278.3,
+      168,
+      318.8,
+    ],
+  ],
+  "before": [
+    48,
+    48,
+    93.8,
+    93.8,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-letterhead-logo.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      59.4,
+      59.4,
+      82.3,
+      82.3,
+    ],
+    [
+      48,
+      278.3,
+      168,
+      318.8,
+    ],
+  ],
+  "before": [
+    48,
+    48,
+    93.8,
+    93.8,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-letterhead-logo.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      48,
+      48,
+      93.8,
+      93.8,
+    ],
+    [
+      48,
+      278.3,
+      168,
+      318.8,
+    ],
+  ],
+  "before": [
+    48,
+    48,
+    93.8,
+    93.8,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-photo-resume.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      39.8,
+      237.8,
+      200.3,
+      338.3,
+    ],
+    [
+      203.3,
+      237.8,
+      363,
+      338.3,
+    ],
+    [
+      507.8,
+      39.8,
+      555.8,
+      87.8,
+    ],
+  ],
+  "before": [
+    28.5,
+    39.8,
+    141,
+    129.8,
+  ],
+  "count": 3,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-photo-resume.pdf > move 1`] = `
+{
+  "after": [
+    [
+      39.8,
+      237.8,
+      200.3,
+      338.3,
+    ],
+    [
+      203.3,
+      237.8,
+      363,
+      338.3,
+    ],
+    [
+      507.8,
+      39.8,
+      555.8,
+      87.8,
+    ],
+    [
+      48.5,
+      54.8,
+      161,
+      144.8,
+    ],
+  ],
+  "before": [
+    28.5,
+    39.8,
+    141,
+    129.8,
+  ],
+  "count": 4,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: gen-photo-resume.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      39.8,
+      237.8,
+      200.3,
+      338.3,
+    ],
+    [
+      203.3,
+      237.8,
+      363,
+      338.3,
+    ],
+    [
+      507.8,
+      39.8,
+      555.8,
+      87.8,
+    ],
+    [
+      28.5,
+      39.8,
+      141,
+      129.8,
+    ],
+  ],
+  "before": [
+    28.5,
+    39.8,
+    141,
+    129.8,
+  ],
+  "count": 4,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: gen-photo-resume.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      56.6,
+      62.3,
+      112.9,
+      107.3,
+    ],
+    [
+      39.8,
+      237.8,
+      200.3,
+      338.3,
+    ],
+    [
+      203.3,
+      237.8,
+      363,
+      338.3,
+    ],
+    [
+      507.8,
+      39.8,
+      555.8,
+      87.8,
+    ],
+  ],
+  "before": [
+    28.5,
+    39.8,
+    141,
+    129.8,
+  ],
+  "count": 4,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-photo-resume.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      39.8,
+      237.8,
+      200.3,
+      338.3,
+    ],
+    [
+      203.3,
+      237.8,
+      363,
+      338.3,
+    ],
+    [
+      507.8,
+      39.8,
+      555.8,
+      87.8,
+    ],
+    [
+      39.8,
+      28.5,
+      129.8,
+      141,
+    ],
+  ],
+  "before": [
+    28.5,
+    39.8,
+    141,
+    129.8,
+  ],
+  "count": 4,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: gen-product-catalogue.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      215.3,
+      52.5,
+      381,
+      196.5,
+    ],
+    [
+      394.5,
+      52.5,
+      560.3,
+      196.5,
+    ],
+    [
+      36,
+      205.5,
+      201.8,
+      348.8,
+    ],
+    [
+      215.3,
+      205.5,
+      381,
+      348.8,
+    ],
+  ],
+  "before": [
+    36,
+    52.5,
+    201.8,
+    196.5,
+  ],
+  "count": 5,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-product-catalogue.pdf > move 1`] = `
+{
+  "after": [
+    [
+      215.3,
+      52.5,
+      381,
+      196.5,
+    ],
+    [
+      394.5,
+      52.5,
+      560.3,
+      196.5,
+    ],
+    [
+      36,
+      205.5,
+      201.8,
+      348.8,
+    ],
+    [
+      215.3,
+      205.5,
+      381,
+      348.8,
+    ],
+  ],
+  "before": [
+    36,
+    52.5,
+    201.8,
+    196.5,
+  ],
+  "count": 6,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: gen-product-catalogue.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      215.3,
+      52.5,
+      381,
+      196.5,
+    ],
+    [
+      394.5,
+      52.5,
+      560.3,
+      196.5,
+    ],
+    [
+      36,
+      205.5,
+      201.8,
+      348.8,
+    ],
+    [
+      215.3,
+      205.5,
+      381,
+      348.8,
+    ],
+  ],
+  "before": [
+    36,
+    52.5,
+    201.8,
+    196.5,
+  ],
+  "count": 6,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: gen-product-catalogue.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      77.4,
+      88.5,
+      160.3,
+      160.5,
+    ],
+    [
+      215.3,
+      52.5,
+      381,
+      196.5,
+    ],
+    [
+      394.5,
+      52.5,
+      560.3,
+      196.5,
+    ],
+    [
+      36,
+      205.5,
+      201.8,
+      348.8,
+    ],
+  ],
+  "before": [
+    36,
+    52.5,
+    201.8,
+    196.5,
+  ],
+  "count": 6,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-product-catalogue.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      215.3,
+      52.5,
+      381,
+      196.5,
+    ],
+    [
+      394.5,
+      52.5,
+      560.3,
+      196.5,
+    ],
+    [
+      36,
+      205.5,
+      201.8,
+      348.8,
+    ],
+    [
+      215.3,
+      205.5,
+      381,
+      348.8,
+    ],
+  ],
+  "before": [
+    36,
+    52.5,
+    201.8,
+    196.5,
+  ],
+  "count": 6,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: gen-rotated-images.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      300,
+      173.3,
+      450,
+      273.8,
+    ],
+  ],
+  "before": [
+    81.3,
+    158.8,
+    248.8,
+    287.5,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-rotated-images.pdf > move 1`] = `
+{
+  "after": [
+    [
+      101.3,
+      173.8,
+      268.8,
+      302.5,
+    ],
+    [
+      300,
+      173.3,
+      450,
+      273.8,
+    ],
+  ],
+  "before": [
+    81.3,
+    158.8,
+    248.8,
+    287.5,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-rotated-images.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      90,
+      173.3,
+      240,
+      273,
+    ],
+    [
+      300,
+      173.3,
+      450,
+      273.8,
+    ],
+  ],
+  "before": [
+    81.3,
+    158.8,
+    248.8,
+    287.5,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-rotated-images.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      123.2,
+      190.9,
+      206.9,
+      255.3,
+    ],
+    [
+      300,
+      173.3,
+      450,
+      273.8,
+    ],
+  ],
+  "before": [
+    81.3,
+    158.8,
+    248.8,
+    287.5,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: gen-rotated-images.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      100.7,
+      139.4,
+      229.4,
+      306.9,
+    ],
+    [
+      300,
+      173.3,
+      450,
+      273.8,
+    ],
+  ],
+  "before": [
+    81.3,
+    158.8,
+    248.8,
+    287.5,
+  ],
+  "count": 2,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-53r5-large.pdf > delete 1`] = `
+{
+  "after": [],
+  "before": [
+    9.5,
+    201.7,
+    36.8,
+    612.8,
+  ],
+  "count": 0,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-53r5-large.pdf > move 1`] = `
+{
+  "after": [
+    [
+      29.5,
+      216.7,
+      56.8,
+      627.9,
+    ],
+  ],
+  "before": [
+    9.5,
+    201.7,
+    36.8,
+    612.8,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-53r5-large.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      9.5,
+      201.7,
+      36.8,
+      612.8,
+    ],
+  ],
+  "before": [
+    9.5,
+    201.7,
+    36.8,
+    612.8,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-53r5-large.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      16.4,
+      304.5,
+      30,
+      510.1,
+    ],
+  ],
+  "before": [
+    9.5,
+    201.7,
+    36.8,
+    612.8,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-53r5-large.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      -182.4,
+      393.6,
+      228.8,
+      420.9,
+    ],
+  ],
+  "before": [
+    9.5,
+    201.7,
+    36.8,
+    612.8,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-63b-large.pdf > delete 1`] = `
+{
+  "after": [],
+  "before": [
+    361.5,
+    716.4,
+    540,
+    744.4,
+  ],
+  "count": 0,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-63b-large.pdf > move 1`] = `
+{
+  "after": [
+    [
+      381.5,
+      731.4,
+      560,
+      759.4,
+    ],
+  ],
+  "before": [
+    361.5,
+    716.4,
+    540,
+    744.4,
+  ],
+  "count": 1,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: nist-sp800-63b-large.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      361.5,
+      716.4,
+      540,
+      744.4,
+    ],
+  ],
+  "before": [
+    361.5,
+    716.4,
+    540,
+    744.4,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-63b-large.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      406.1,
+      723.4,
+      495.4,
+      737.4,
+    ],
+  ],
+  "before": [
+    361.5,
+    716.4,
+    540,
+    744.4,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: nist-sp800-63b-large.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      436.7,
+      641.1,
+      464.7,
+      819.7,
+    ],
+  ],
+  "before": [
+    361.5,
+    716.4,
+    540,
+    744.4,
+  ],
+  "count": 1,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: scanned-page-generated.pdf > delete 1`] = `
+{
+  "after": [],
+  "before": [
+    0,
+    0,
+    595.9,
+    842.9,
+  ],
+  "count": 0,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: scanned-page-generated.pdf > move 1`] = `
+{
+  "after": [
+    [
+      20,
+      15,
+      615.9,
+      857.9,
+    ],
+  ],
+  "before": [
+    0,
+    0,
+    595.9,
+    842.9,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: scanned-page-generated.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      0,
+      0,
+      595.9,
+      842.9,
+    ],
+  ],
+  "before": [
+    0,
+    0,
+    595.9,
+    842.9,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: scanned-page-generated.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      149,
+      210.7,
+      446.9,
+      632.2,
+    ],
+  ],
+  "before": [
+    0,
+    0,
+    595.9,
+    842.9,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: scanned-page-generated.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      -123.5,
+      123.5,
+      719.4,
+      719.4,
+    ],
+  ],
+  "before": [
+    0,
+    0,
+    595.9,
+    842.9,
+  ],
+  "count": 1,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-en-mixed-pdf-article.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      77,
+      140.3,
+      189.5,
+      279,
+    ],
+    [
+      131,
+      311.3,
+      138.5,
+      318.8,
+    ],
+    [
+      20,
+      364.5,
+      27.5,
+      372,
+    ],
+    [
+      92,
+      386.3,
+      99.5,
+      393.8,
+    ],
+  ],
+  "before": [
+    11,
+    548.3,
+    33.5,
+    558,
+  ],
+  "count": 9,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-en-mixed-pdf-article.pdf > move 1`] = `
+{
+  "after": [
+    [
+      31,
+      563.3,
+      53.5,
+      573,
+    ],
+    [
+      77,
+      140.3,
+      189.5,
+      279,
+    ],
+    [
+      131,
+      311.3,
+      138.5,
+      318.8,
+    ],
+    [
+      20,
+      364.5,
+      27.5,
+      372,
+    ],
+  ],
+  "before": [
+    11,
+    548.3,
+    33.5,
+    558,
+  ],
+  "count": 10,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-en-mixed-pdf-article.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      11,
+      548.3,
+      33.5,
+      558,
+    ],
+    [
+      77,
+      140.3,
+      189.5,
+      279,
+    ],
+    [
+      131,
+      311.3,
+      138.5,
+      318.8,
+    ],
+    [
+      20,
+      364.5,
+      27.5,
+      372,
+    ],
+  ],
+  "before": [
+    11,
+    548.3,
+    33.5,
+    558,
+  ],
+  "count": 10,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-en-mixed-pdf-article.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      16.6,
+      550.7,
+      27.9,
+      555.6,
+    ],
+    [
+      77,
+      140.3,
+      189.5,
+      279,
+    ],
+    [
+      131,
+      311.3,
+      138.5,
+      318.8,
+    ],
+    [
+      20,
+      364.5,
+      27.5,
+      372,
+    ],
+  ],
+  "before": [
+    11,
+    548.3,
+    33.5,
+    558,
+  ],
+  "count": 10,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-en-mixed-pdf-article.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      17.4,
+      541.9,
+      27.1,
+      564.4,
+    ],
+    [
+      77,
+      140.3,
+      189.5,
+      279,
+    ],
+    [
+      131,
+      311.3,
+      138.5,
+      318.8,
+    ],
+    [
+      20,
+      364.5,
+      27.5,
+      372,
+    ],
+  ],
+  "before": [
+    11,
+    548.3,
+    33.5,
+    558,
+  ],
+  "count": 10,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-rabat.pdf > delete 1`] = `
+{
+  "after": [
+    [
+      15.5,
+      177,
+      216.5,
+      310.5,
+    ],
+    [
+      84.5,
+      312,
+      216.5,
+      399.8,
+    ],
+    [
+      16.3,
+      312,
+      82.3,
+      399.8,
+    ],
+    [
+      125.8,
+      401.3,
+      216.5,
+      462,
+    ],
+  ],
+  "before": [
+    166.3,
+    97.3,
+    242.8,
+    124,
+  ],
+  "count": 10,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-rabat.pdf > move 1`] = `
+{
+  "after": [
+    [
+      15.5,
+      177,
+      216.5,
+      310.5,
+    ],
+    [
+      84.5,
+      312,
+      216.5,
+      399.8,
+    ],
+    [
+      16.3,
+      312,
+      82.3,
+      399.8,
+    ],
+    [
+      125.8,
+      401.3,
+      216.5,
+      462,
+    ],
+  ],
+  "before": [
+    166.3,
+    97.3,
+    242.8,
+    124,
+  ],
+  "count": 11,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;
+
+exports[`image ops: wikipedia-ar-rabat.pdf > replace 1`] = `
+{
+  "after": [
+    [
+      166.3,
+      97.3,
+      242.8,
+      124,
+    ],
+    [
+      15.5,
+      177,
+      216.5,
+      310.5,
+    ],
+    [
+      84.5,
+      312,
+      216.5,
+      399.8,
+    ],
+    [
+      16.3,
+      312,
+      82.3,
+      399.8,
+    ],
+  ],
+  "before": [
+    166.3,
+    97.3,
+    242.8,
+    124,
+  ],
+  "count": 11,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-rabat.pdf > resize 1`] = `
+{
+  "after": [
+    [
+      185.4,
+      104,
+      223.6,
+      117.3,
+    ],
+    [
+      15.5,
+      177,
+      216.5,
+      310.5,
+    ],
+    [
+      84.5,
+      312,
+      216.5,
+      399.8,
+    ],
+    [
+      16.3,
+      312,
+      82.3,
+      399.8,
+    ],
+  ],
+  "before": [
+    166.3,
+    97.3,
+    242.8,
+    124,
+  ],
+  "count": 11,
+  "warnings": [],
+}
+`;
+
+exports[`image ops: wikipedia-ar-rabat.pdf > rotate 1`] = `
+{
+  "after": [
+    [
+      15.5,
+      177,
+      216.5,
+      310.5,
+    ],
+    [
+      84.5,
+      312,
+      216.5,
+      399.8,
+    ],
+    [
+      16.3,
+      312,
+      82.3,
+      399.8,
+    ],
+    [
+      125.8,
+      401.3,
+      216.5,
+      462,
+    ],
+  ],
+  "before": [
+    166.3,
+    97.3,
+    242.8,
+    124,
+  ],
+  "count": 11,
+  "warnings": [
+    "Drawn on top of the page, with its frame",
+  ],
+}
+`;

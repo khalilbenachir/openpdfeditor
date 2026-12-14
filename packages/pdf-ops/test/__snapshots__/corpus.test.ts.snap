@@ -216,6 +216,30 @@ exports[`corpus: gen-ghostscript-rotated-text.pdf > applies the standard edit li
 }
 `;
 
+exports[`corpus: gen-images-handmade.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-images-handmade.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 7,
+    "lines": 5,
+    "width": 842,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: gen-justified-book.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
 {
   "fonts": [
@@ -281,6 +305,30 @@ exports[`corpus: gen-letter-aligned.pdf > applies the standard edit list 1`] = `
   "firstPage": {
     "images": 0,
     "lines": 16,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-letterhead-logo.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-letterhead-logo.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 2,
+    "lines": 15,
     "width": 843,
   },
   "pageCount": 2,
@@ -360,6 +408,54 @@ exports[`corpus: gen-offset-pagebox.pdf > applies the standard edit list 1`] = `
 }
 `;
 
+exports[`corpus: gen-photo-resume.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-photo-resume.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 4,
+    "lines": 9,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-product-catalogue.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-product-catalogue.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 6,
+    "lines": 15,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
 exports[`corpus: gen-receipt-narrow.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
 {
   "fonts": [
@@ -401,6 +497,30 @@ exports[`corpus: gen-resume-sidebar.pdf > applies the standard edit list 1`] = `
   "firstPage": {
     "images": 0,
     "lines": 24,
+    "width": 843,
+  },
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-rotated-images.pdf > applies the editor edit list (Edit PDF, Add mode) 1`] = `
+{
+  "fonts": [
+    "Caveat.ttf",
+    "LiberationSans-Regular.ttf",
+    "LiberationSerif-BoldItalic.ttf",
+  ],
+  "pageCount": 2,
+  "warnings": [],
+}
+`;
+
+exports[`corpus: gen-rotated-images.pdf > applies the standard edit list 1`] = `
+{
+  "firstPage": {
+    "images": 3,
+    "lines": 8,
     "width": 843,
   },
   "pageCount": 2,

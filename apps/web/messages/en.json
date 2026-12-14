@@ -74,7 +74,8 @@
         "cross": "Cross",
         "dot": "Dot",
         "date": "Date",
-        "editText": "Edit text"
+        "editText": "Edit text and images",
+        "note": "Sticky note"
       },
       "items": {
         "text": "Text box",
@@ -91,7 +92,9 @@
         "check": "Check mark",
         "cross": "Cross",
         "dot": "Dot",
-        "existing": "Existing text"
+        "existing": "Existing text",
+        "pdfImage": "Image from the file",
+        "note": "Sticky note"
       },
       "download": {
         "button": "Download",
@@ -100,7 +103,8 @@
         "failed": "The PDF could not be saved. Try again, or undo your last change."
       },
       "errors": {
-        "image": "This image could not be read. Try a JPG or PNG file."
+        "image": "This image could not be read. Try a JPG or PNG file.",
+        "imageEdit": "This image can't be edited here."
       },
       "pages": {
         "addBlank": "Add blank page",
@@ -157,7 +161,9 @@
         "fontYours": "your font file",
         "uploadFont": "Upload the original font file (.ttf, .otf)",
         "fontUploaded": "Using your {name} font file for new letters.",
-        "fontBad": "This file isn't a font we can use. Choose a .ttf or .otf file."
+        "fontBad": "This file isn't a font we can use. Choose a .ttf or .otf file.",
+        "replaceImage": "Replace image",
+        "noteText": "Comment"
       },
       "sign": {
         "title": "Add your signature",
@@ -182,7 +188,17 @@
       "existing": {
         "edit": "Edit text: {text}",
         "unreadable": "This text can't be read reliably from the file, so it can't be edited here.",
-        "scanned": "This page is an image (a scan), so its text cannot be edited yet."
+        "scanned": "This page is an image (a scan), so its text cannot be edited yet.",
+        "editImage": "Edit image {number}"
+      },
+      "note": {
+        "placeholder": "Write a comment…"
+      },
+      "form": {
+        "title": "Form",
+        "flatten": "Flatten the form when downloading",
+        "flattenHelp": "Fields become part of the page: their values stay, but nobody can change them.",
+        "field": "Form field {name}"
       }
     }
   }

@@ -5,8 +5,10 @@
  */
 import type { OpInput, OpReport } from '@ope/pdf-ops';
 import type {
+  FieldView,
   FontFile,
   OpenResult,
+  PageImage,
   PageText,
   ViewLine,
   WorkerRequest,
@@ -63,8 +65,13 @@ export class PdfEngine {
   }
 
   /** Render a page. `signal` cancels it if it has not started yet. */
-  async render(page: number, scale: number, signal?: AbortSignal): Promise<ImageData> {
-    const { id, promise } = this.call({ type: 'render', page, scale });
+  async render(
+    page: number,
+    scale: number,
+    signal?: AbortSignal,
+    hideImages?: number[],
+  ): Promise<ImageData> {
+    const { id, promise } = this.call({ type: 'render', page, scale, hideImages });
     const onAbort = () =>
       this.worker.postMessage({ id: 0, type: 'cancel', target: id } satisfies WorkerRequest);
     signal?.addEventListener('abort', onAbort, { once: true });
@@ -75,6 +82,27 @@ export class PdfEngine {
     } finally {
       signal?.removeEventListener('abort', onAbort);
     }
+  }
+
+  /** Images the page content draws (box, rotation, pixel size). */
+  async images(page: number): Promise<PageImage[]> {
+    const res = await this.call({ type: 'images', page }).promise;
+    if (res.type !== 'images') throw new Error('unexpected reply');
+    return res.images;
+  }
+
+  /** One image of a page as PNG, to show it while it is moved. */
+  async imagePng(page: number, image: number): Promise<Uint8Array | null> {
+    const res = await this.call({ type: 'imagePng', page, image }).promise;
+    if (res.type !== 'imagePng') throw new Error('unexpected reply');
+    return res.png;
+  }
+
+  /** Form fields of a page. */
+  async fields(page: number): Promise<FieldView[]> {
+    const res = await this.call({ type: 'fields', page }).promise;
+    if (res.type !== 'fields') throw new Error('unexpected reply');
+    return res.fields;
   }
 
   async text(page: number): Promise<ViewLine[]> {

@@ -74,7 +74,8 @@
         "cross": "Cruz",
         "dot": "Punto",
         "date": "Fecha",
-        "editText": "Editar texto"
+        "editText": "Editar texto e imágenes",
+        "note": "Nota adhesiva"
       },
       "items": {
         "text": "Cuadro de texto",
@@ -91,7 +92,9 @@
         "check": "Marca de verificación",
         "cross": "Cruz",
         "dot": "Punto",
-        "existing": "Texto existente"
+        "existing": "Texto existente",
+        "pdfImage": "Imagen del archivo",
+        "note": "Nota adhesiva"
       },
       "download": {
         "button": "Descargar",
@@ -100,7 +103,8 @@
         "failed": "No se pudo guardar el PDF. Inténtalo de nuevo o deshaz tu último cambio."
       },
       "errors": {
-        "image": "No se pudo leer esta imagen. Prueba con un archivo JPG o PNG."
+        "image": "No se pudo leer esta imagen. Prueba con un archivo JPG o PNG.",
+        "imageEdit": "Esta imagen no se puede editar aquí."
       },
       "pages": {
         "addBlank": "Añadir página en blanco",
@@ -157,7 +161,9 @@
         "fontYours": "tu archivo de fuente",
         "uploadFont": "Subir el archivo de la fuente original (.ttf, .otf)",
         "fontUploaded": "Se usa tu archivo de fuente {name} para las letras nuevas.",
-        "fontBad": "Este archivo no es una fuente que podamos usar. Elige un archivo .ttf u .otf."
+        "fontBad": "Este archivo no es una fuente que podamos usar. Elige un archivo .ttf u .otf.",
+        "replaceImage": "Reemplazar imagen",
+        "noteText": "Comentario"
       },
       "sign": {
         "title": "Añade tu firma",
@@ -182,7 +188,17 @@
       "existing": {
         "edit": "Editar texto: {text}",
         "unreadable": "Este texto no se puede leer bien del archivo, así que no se puede editar aquí.",
-        "scanned": "Esta página es una imagen (un escaneo), así que su texto aún no se puede editar."
+        "scanned": "Esta página es una imagen (un escaneo), así que su texto aún no se puede editar.",
+        "editImage": "Editar la imagen {number}"
+      },
+      "note": {
+        "placeholder": "Escribe un comentario…"
+      },
+      "form": {
+        "title": "Formulario",
+        "flatten": "Aplanar el formulario al descargar",
+        "flattenHelp": "Los campos pasan a formar parte de la página: sus valores se conservan, pero nadie puede cambiarlos.",
+        "field": "Campo de formulario {name}"
       }
     }
   }

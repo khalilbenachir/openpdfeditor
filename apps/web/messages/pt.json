@@ -74,7 +74,8 @@
         "cross": "Cruz",
         "dot": "Ponto",
         "date": "Data",
-        "editText": "Editar texto"
+        "editText": "Editar texto e imagens",
+        "note": "Nota adesiva"
       },
       "items": {
         "text": "Caixa de texto",
@@ -91,7 +92,9 @@
         "check": "Marca de seleção",
         "cross": "Cruz",
         "dot": "Ponto",
-        "existing": "Texto existente"
+        "existing": "Texto existente",
+        "pdfImage": "Imagem do arquivo",
+        "note": "Nota adesiva"
       },
       "download": {
         "button": "Baixar",
@@ -100,7 +103,8 @@
         "failed": "Não foi possível salvar o PDF. Tente de novo ou desfaça sua última alteração."
       },
       "errors": {
-        "image": "Não foi possível ler esta imagem. Tente um arquivo JPG ou PNG."
+        "image": "Não foi possível ler esta imagem. Tente um arquivo JPG ou PNG.",
+        "imageEdit": "Esta imagem não pode ser editada aqui."
       },
       "pages": {
         "addBlank": "Adicionar página em branco",
@@ -157,7 +161,9 @@
         "fontYours": "o seu arquivo de fonte",
         "uploadFont": "Enviar o arquivo da fonte original (.ttf, .otf)",
         "fontUploaded": "O seu arquivo de fonte {name} é usado para as letras novas.",
-        "fontBad": "Este arquivo não é uma fonte que possamos usar. Escolha um arquivo .ttf ou .otf."
+        "fontBad": "Este arquivo não é uma fonte que possamos usar. Escolha um arquivo .ttf ou .otf.",
+        "replaceImage": "Substituir imagem",
+        "noteText": "Comentário"
       },
       "sign": {
         "title": "Adicione sua assinatura",
@@ -182,7 +188,17 @@
       "existing": {
         "edit": "Editar texto: {text}",
         "unreadable": "Este texto não pode ser lido com segurança no arquivo, por isso não pode ser editado aqui.",
-        "scanned": "Esta página é uma imagem (uma digitalização), por isso o texto ainda não pode ser editado."
+        "scanned": "Esta página é uma imagem (uma digitalização), por isso o texto ainda não pode ser editado.",
+        "editImage": "Editar a imagem {number}"
+      },
+      "note": {
+        "placeholder": "Escreva um comentário…"
+      },
+      "form": {
+        "title": "Formulário",
+        "flatten": "Nivelar o formulário ao baixar",
+        "flattenHelp": "Os campos passam a fazer parte da página: os valores ficam, mas ninguém pode alterá-los.",
+        "field": "Campo de formulário {name}"
       }
     }
   }

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { directionOf, routing } from '@/i18n/routing';
+import { Tooltips } from '@/components/Tooltips';
 import '../globals.css';
 
 export function generateStaticParams() {
@@ -24,6 +25,7 @@ export default async function LocaleLayout({
     <html lang={locale} dir={directionOf(locale)}>
       <body className="bg-brand-paper font-sans text-brand-ink">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <Tooltips />
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { apply, inspectPdf } from '@ope/pdf-ops';
 import { nodeFontLoader } from '@ope/pdf-ops/node';
 import {
   align,
+  copyItems,
   firstBaseline,
   historyReducer,
   initialDoc,
@@ -11,6 +12,7 @@ import {
   toOps,
   type EditorDoc,
   type History,
+  type PdfImageItem,
   type TextItem,
 } from './model';
 
@@ -225,5 +227,98 @@ describe('arranging', () => {
       0.415 + 9.05,
       2,
     );
+  });
+});
+
+const photo = (over: Partial<PdfImageItem> = {}): PdfImageItem => {
+  const original = {
+    index: 1,
+    bbox: [10, 10, 110, 60] as [number, number, number, number],
+    x: 10,
+    y: 10,
+    w: 100,
+    h: 50,
+    rotate: 0,
+    flipped: false,
+    clip: null,
+  };
+  return {
+    id: 'i1',
+    page: 'p0',
+    kind: 'pdfImage',
+    ...original,
+    rotate: 0,
+    deleted: false,
+    preview: 'prev',
+    replace: null,
+    original,
+    ...over,
+  };
+};
+
+describe('images from the file, notes and forms', () => {
+  it('sends nothing for an image that was only selected', () => {
+    const doc = { ...initialDoc([[595, 842]]), items: [photo()] };
+    expect(toOps(doc, 1).ops).toEqual([]);
+  });
+
+  it('turns moves, replacements and deletions into image operations, last image first', () => {
+    const doc: EditorDoc = {
+      ...initialDoc([[595, 842]]),
+      assets: { new: { bytes: new Uint8Array([1]), mime: 'image/png' } },
+      items: [
+        photo({ x: 20, replace: 'new' }),
+        photo({ id: 'i2', original: { ...photo().original, index: 3 }, deleted: true }),
+      ],
+    };
+    const { ops, assets } = toOps(doc, 1);
+    expect(ops).toEqual([
+      { type: 'deleteImage', page: 0, image: 3, bbox: [10, 10, 110, 60] },
+      {
+        type: 'editImage',
+        page: 0,
+        image: 1,
+        bbox: [10, 10, 110, 60],
+        rect: [20, 10, 120, 60],
+        rotate: 0,
+        asset: 'new',
+      },
+    ]);
+    expect(Object.keys(assets)).toEqual(['new']);
+  });
+
+  it('copies an image from the file as a new image', () => {
+    const [copy] = copyItems([photo()], 10);
+    expect(copy).toMatchObject({ kind: 'image', asset: 'prev', x: 20, y: 20 });
+  });
+
+  it('writes notes, field values and flattening', async () => {
+    const pdf = w9();
+    const name = inspectPdf(pdf).fields.find((f) => f.type === 'text')!.name;
+    const doc: EditorDoc = {
+      ...initialDoc(inspectPdf(pdf).pages.map((p) => [p.width, p.height])),
+      items: [
+        {
+          id: 'n1',
+          page: 'p0',
+          kind: 'note',
+          x: 300,
+          y: 300,
+          w: 20,
+          h: 20,
+          text: 'Looks good',
+          color: [1, 0.8, 0.2],
+        },
+      ],
+      fields: { [name]: 'Grace Hopper' },
+    };
+    const filled = await run(pdf, doc, 6);
+    expect(filled.fields.find((f) => f.name === name)!.value).toBe('Grace Hopper');
+    expect(filled.pages[0]!.annotations.find((a) => a.type === 'Text')!.contents).toBe(
+      'Looks good',
+    );
+    const flat = await run(pdf, { ...doc, flatten: true }, 6);
+    expect(flat.fields).toEqual([]);
+    expect(flat.pages[0]!.text).toContain('Grace Hopper');
   });
 });

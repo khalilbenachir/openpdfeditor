@@ -132,7 +132,7 @@ export function Viewer({ engine, fileName, sizes, onClose }: Props) {
           onClick={() => setShowThumbs((s) => !s)}
           aria-pressed={showThumbs}
           aria-label={t('toggleThumbnails')}
-          title={t('toggleThumbnails')}
+          data-tip={t('toggleThumbnails')}
         >
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <path
@@ -154,7 +154,7 @@ export function Viewer({ engine, fileName, sizes, onClose }: Props) {
             onClick={() => goTo(current - 1)}
             disabled={current === 0}
             aria-label={t('previousPage')}
-            title={t('previousPage')}
+            data-tip={t('previousPage')}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 12l5-5 5 5" stroke="currentColor" strokeWidth="1.8" fill="none" />
@@ -189,7 +189,7 @@ export function Viewer({ engine, fileName, sizes, onClose }: Props) {
             onClick={() => goTo(current + 1)}
             disabled={current === sizes.length - 1}
             aria-label={t('nextPage')}
-            title={t('nextPage')}
+            data-tip={t('nextPage')}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 8l5 5 5-5" stroke="currentColor" strokeWidth="1.8" fill="none" />
@@ -203,7 +203,7 @@ export function Viewer({ engine, fileName, sizes, onClose }: Props) {
             className={buttonClass}
             onClick={() => changeZoom({ mode: 'custom', value: zoomOut(scale) })}
             aria-label={t('zoomOut')}
-            title={t('zoomOut')}
+            data-tip={t('zoomOut')}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 10h10" stroke="currentColor" strokeWidth="1.8" />
@@ -241,7 +241,7 @@ export function Viewer({ engine, fileName, sizes, onClose }: Props) {
             className={buttonClass}
             onClick={() => changeZoom({ mode: 'custom', value: zoomIn(scale) })}
             aria-label={t('zoomIn')}
-            title={t('zoomIn')}
+            data-tip={t('zoomIn')}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 10h10M10 5v10" stroke="currentColor" strokeWidth="1.8" />

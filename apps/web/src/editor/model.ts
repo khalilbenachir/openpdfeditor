@@ -88,8 +88,46 @@ export type ExistingItem = Box & {
   background: RGB;
 };
 
+/**
+ * An image that was already in the PDF. The box (x, y, w, h) is the image's own box
+ * before rotation, as pdf-ops pageImages() gives it; `rotate` is its rotation.
+ */
+export type PdfImageItem = Box & {
+  kind: 'pdfImage';
+  original: {
+    /** Index among the images of the page (pageImages() order). */
+    index: number;
+    bbox: [number, number, number, number];
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    rotate: number;
+    flipped: boolean;
+    /** Box of the clip that crops the image (page space), or null. It moves with the image. */
+    clip: [number, number, number, number] | null;
+  };
+  rotate: number;
+  deleted: boolean;
+  /** Asset with the image's pixels, to show it on screen while it moves. */
+  preview: string;
+  /** Asset of a new picture chosen by the user, or null. */
+  replace: string | null;
+};
+
+/** A sticky note: an icon on the page that opens a comment (a PDF "Text" annotation). */
+export type NoteItem = Box & { kind: 'note'; text: string; color: RGB };
+
 export type BoxItem =
-  TextItem | ImageItem | InkItem | ShapeItem | SymbolItem | WhiteoutItem | ExistingItem;
+  | TextItem
+  | ImageItem
+  | InkItem
+  | ShapeItem
+  | SymbolItem
+  | WhiteoutItem
+  | ExistingItem
+  | PdfImageItem
+  | NoteItem;
 /** Highlight, underline or strike-out on existing text. Fixed to the text, so not movable. */
 export type MarkItem = {
   id: string;
@@ -108,7 +146,14 @@ export type EditorDoc = {
   /** Drawing order: later items are on top. */
   items: Item[];
   assets: Record<string, Asset>;
+  /** Form field values the user changed, by full field name. */
+  fields?: Record<string, string | boolean>;
+  /** Turn the form into plain content on download. */
+  flatten?: boolean;
 };
+
+/** Size of a sticky-note icon on the page, in points (as in pdf-ops). */
+export const NOTE_SIZE = 20;
 
 export const isBox = (item: Item): item is BoxItem => item.kind !== 'mark';
 
@@ -225,6 +270,36 @@ export function isChanged(item: ExistingItem): boolean {
   );
 }
 
+/** Has the user moved, resized, turned, replaced or deleted this image? */
+export function isImageChanged(item: PdfImageItem): boolean {
+  const o = item.original;
+  const d = (a: number, b: number) => Math.abs(a - b) > 0.01;
+  return (
+    item.deleted ||
+    item.replace !== null ||
+    d(item.x, o.x) ||
+    d(item.y, o.y) ||
+    d(item.w, o.w) ||
+    d(item.h, o.h) ||
+    d(item.rotate, o.rotate)
+  );
+}
+
+function imageOps(item: PdfImageItem, page: number): OpInput[] {
+  if (!isImageChanged(item)) return [];
+  const ref = { page, image: item.original.index, bbox: item.original.bbox };
+  if (item.deleted) return [{ type: 'deleteImage', ...ref }];
+  return [
+    {
+      type: 'editImage',
+      ...ref,
+      rect: [item.x, item.y, item.x + item.w, item.y + item.h],
+      rotate: item.rotate,
+      ...(item.replace ? { asset: item.replace } : {}),
+    },
+  ];
+}
+
 function existingOps(item: ExistingItem, page: number, fonts: RealFonts): OpInput[] {
   if (!isChanged(item)) return [];
   const o = item.original;
@@ -272,6 +347,10 @@ function itemOps(item: Item, page: number, fonts: RealFonts): OpInput[] {
   switch (item.kind) {
     case 'existing':
       return existingOps(item, page, fonts);
+    case 'pdfImage':
+      return imageOps(item, page);
+    case 'note':
+      return [{ type: 'addNote', page, at: [item.x, item.y], text: item.text, color: item.color }];
     case 'text':
       return [
         {
@@ -421,7 +500,16 @@ export function toOps(
       work.set(p.key, p.source);
     }
   }
-  // Existing text first: removing old glyphs must not touch anything drawn on top.
+  // Images already in the file first, each page from its last image down, so removing
+  // one does not shift the position of the next.
+  const images = doc.items
+    .filter((i): i is PdfImageItem => i.kind === 'pdfImage')
+    .sort((a, b) => b.original.index - a.original.index);
+  for (const item of images) {
+    const page = work.get(item.page);
+    if (page !== undefined) ops.push(...imageOps(item, page));
+  }
+  // Existing text next: removing old glyphs must not touch anything drawn on top.
   // Deletions go first: every later redaction rewrites the page, and text drawn before it
   // can come back with odd spacing when copied.
   const existing = doc.items
@@ -429,10 +517,15 @@ export function toOps(
     .sort(
       (a, b) => Number(!(a.deleted || !a.text.trim())) - Number(!(b.deleted || !b.text.trim())),
     );
-  for (const item of [...existing, ...doc.items.filter((i) => i.kind !== 'existing')]) {
+  const rest = doc.items.filter((i) => i.kind !== 'existing' && i.kind !== 'pdfImage');
+  for (const item of [...existing, ...rest]) {
     const page = work.get(item.page);
     if (page !== undefined) ops.push(...itemOps(item, page, fonts));
   }
+  for (const [name, value] of Object.entries(doc.fields ?? {})) {
+    ops.push({ type: 'fillField', name, value });
+  }
+  if (doc.flatten) ops.push({ type: 'flattenForm' });
   for (const p of doc.pages) {
     if (p.rotation)
       ops.push({ type: 'rotatePage', page: work.get(p.key)!, angle: p.rotation as 90 | 180 | 270 });
@@ -456,6 +549,8 @@ export function toOps(
   const assets: Record<string, Uint8Array> = {};
   for (const item of doc.items) {
     if (item.kind === 'image') assets[item.asset] = doc.assets[item.asset]!.bytes;
+    if (item.kind === 'pdfImage' && item.replace && !item.deleted)
+      assets[item.replace] = doc.assets[item.replace]!.bytes;
     if (item.kind === 'existing' && fonts(item.original.font.name))
       assets[fontAssetId(item.original.font.name)] = fonts(item.original.font.name)!;
   }
@@ -506,14 +601,47 @@ export function updateItem(doc: EditorDoc, id: string, patch: Partial<Item>): Ed
   };
 }
 
-/** Remove items. Existing text is marked deleted instead, so the old glyphs get removed too. */
+/** Items that stand for something already in the file: removing them marks them deleted. */
+const fromFile = (it: Item) => it.kind === 'existing' || it.kind === 'pdfImage';
+
+/** Remove items. Existing text and images are marked deleted instead, so the originals go too. */
 export function removeItems(doc: EditorDoc, ids: Set<string>): EditorDoc {
   return {
     ...doc,
     items: doc.items
-      .filter((it) => !ids.has(it.id) || it.kind === 'existing')
-      .map((it) => (ids.has(it.id) && it.kind === 'existing' ? { ...it, deleted: true } : it)),
+      .filter((it) => !ids.has(it.id) || fromFile(it))
+      .map((it) => (ids.has(it.id) && fromFile(it) ? ({ ...it, deleted: true } as Item) : it)),
   };
+}
+
+/**
+ * Copies of items for paste and duplicate. A copy of an image from the file is a new
+ * image (the original stays where it is); text from the file cannot be copied.
+ */
+export function copyItems(items: Item[], offset: number): Item[] {
+  return items.flatMap((i): Item[] => {
+    if (i.kind === 'existing') return [];
+    if (i.kind === 'pdfImage') {
+      if (i.deleted) return [];
+      return [
+        {
+          id: newId(),
+          page: i.page,
+          kind: 'image',
+          asset: i.replace ?? i.preview,
+          x: i.x + offset,
+          y: i.y + offset,
+          w: i.w,
+          h: i.h,
+          rotate: i.rotate,
+          opacity: 1,
+        },
+      ];
+    }
+    return [
+      isBox(i) ? { ...i, id: newId(), x: i.x + offset, y: i.y + offset } : { ...i, id: newId() },
+    ];
+  });
 }
 
 /** Move items one step up or down in drawing order, or to the top or bottom. */

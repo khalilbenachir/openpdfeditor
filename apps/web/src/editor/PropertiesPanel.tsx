@@ -35,6 +35,7 @@ function Row({ children }: { children: ReactNode }) {
 /** Right panel: style of the selected items, or of new items when nothing is selected. */
 export function PropertiesPanel({ open }: { open: boolean }) {
   const t = useTranslations('editPdf.editor.props');
+  const tf = useTranslations('editPdf.editor.form');
   const api = useEditor();
   const { doc, selected, style, setStyle } = api;
   const items = doc.items.filter((i) => selected.has(i.id));
@@ -66,7 +67,9 @@ export function PropertiesPanel({ open }: { open: boolean }) {
   const text = first?.kind === 'text' ? first : null;
   const colorOf = (i: Item | undefined): RGB =>
     !i ? style.color : i.kind === 'shape' ? i.stroke : 'color' in i ? i.color : style.color;
-  const showColor = !first || items.every((i) => i.kind !== 'image' && i.kind !== 'whiteout');
+  const showColor =
+    !first ||
+    items.every((i) => i.kind !== 'image' && i.kind !== 'whiteout' && i.kind !== 'pdfImage');
   const showStroke = !first || first.kind === 'shape' || first.kind === 'ink';
   const showText = !first || first.kind === 'text';
 
@@ -92,7 +95,7 @@ export function PropertiesPanel({ open }: { open: boolean }) {
   return (
     <aside
       aria-label={t('title')}
-      className={`${open ? 'flex' : 'hidden'} absolute end-0 bottom-0 start-14 z-30 max-h-[55%] flex-col gap-4 overflow-y-auto border-t border-black/10 bg-white p-3 shadow-lg lg:static lg:flex lg:max-h-none lg:w-60 lg:shrink-0 lg:border-s lg:border-t-0 lg:shadow-none`}
+      className={`${open ? 'flex' : 'hidden'} absolute end-0 bottom-0 start-14 z-30 max-h-[45%] flex-col gap-4 overflow-y-auto border-t border-black/10 bg-white p-3 shadow-lg lg:static lg:flex lg:max-h-none lg:w-60 lg:shrink-0 lg:border-s lg:border-t-0 lg:shadow-none`}
       data-testid="properties"
     >
       <h2 className="text-sm font-bold">
@@ -319,6 +322,55 @@ export function PropertiesPanel({ open }: { open: boolean }) {
             />
           </label>
         </>
+      )}
+
+      {first?.kind === 'pdfImage' && !first.deleted && (
+        <>
+          <label className={field}>
+            {t('rotate')}
+            <input
+              type="number"
+              step={15}
+              className={`${input} w-20`}
+              value={Math.round(first.rotate * 100) / 100}
+              onChange={(e) => patch({ rotate: Number(e.target.value) })}
+            />
+          </label>
+          <button
+            type="button"
+            className={toggle(false)}
+            onClick={() => api.replaceImage(first.id)}
+          >
+            {t('replaceImage')}
+          </button>
+        </>
+      )}
+
+      {first?.kind === 'note' && (
+        <label className={field}>
+          {t('noteText')}
+          <textarea
+            className={`${input} min-h-20`}
+            dir="auto"
+            value={first.text}
+            onFocus={() => api.checkpoint()}
+            onChange={(e) => api.update(first.id, { text: e.target.value }, false)}
+          />
+        </label>
+      )}
+
+      {!first && api.hasForm && (
+        <label
+          className="flex items-center gap-2 text-sm text-brand-ink"
+          data-tip={tf('flattenHelp')}
+        >
+          <input
+            type="checkbox"
+            checked={!!doc.flatten}
+            onChange={(e) => api.set({ ...doc, flatten: e.target.checked })}
+          />
+          {tf('flatten')}
+        </label>
       )}
 
       {items.length > 1 && items.every(isBox) && (

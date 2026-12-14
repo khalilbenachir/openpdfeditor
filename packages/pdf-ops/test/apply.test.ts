@@ -1,7 +1,8 @@
 import * as mupdf from 'mupdf';
 import { describe, expect, it } from 'vitest';
 import { OP_TYPES, PdfOpsError, apply, inspectPdf, renderPage } from '../src';
-import { corpusFile, findQuads, makePdf, run } from './helpers';
+import { corpusFile, findQuads, makeImagePdf, makePdf, run, solidPng } from './helpers';
+import { pageImages } from '../src/images';
 
 const tested = new Set<string>();
 const covers = (type: string) => tested.add(type);
@@ -327,6 +328,173 @@ describe('pages', () => {
     ]);
     expect(info.pages[1]!.text).toContain('Page 3');
     expect(info.pages[1]!.text).toContain('On page three');
+  });
+});
+
+function imagesOf(pdf: Uint8Array) {
+  const doc = mupdf.Document.openDocument(pdf, 'application/pdf').asPDF()!;
+  return pageImages(doc.loadPage(0) as mupdf.PDFPage);
+}
+const near = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 0));
+
+describe('existing images', () => {
+  it('lists the images of a page with their boxes', () => {
+    const imgs = imagesOf(makeImagePdf());
+    expect(imgs.map((i) => i.kind)).toEqual(['xobject', 'inline', 'xobject', 'xobject']);
+    near(imgs[0]!.bbox, [100, 100, 200, 200]);
+    near(imgs[1]!.bbox, [300, 100, 350, 150]);
+    expect(imgs[1]!.pixels).toEqual([2, 2]);
+    expect(imgs.map((i) => i.clipped)).toEqual([false, false, true, false]);
+    expect(imgs.map((i) => i.flipped)).toEqual([false, false, false, true]);
+  });
+
+  it('moves and resizes an image in place, under what was drawn over it', async () => {
+    covers('editImage');
+    const pdf = makeImagePdf();
+    const { pdf: out, reports } = await run(pdf, [
+      {
+        type: 'editImage',
+        page: 0,
+        image: 0,
+        bbox: [100, 100, 200, 200],
+        rect: [110, 110, 230, 230],
+      },
+    ]);
+    expect(reports[0]!.warnings).toEqual([]);
+    near(imagesOf(out)[0]!.bbox, [110, 110, 230, 230]);
+    expect(colourAt(out, 0, [212, 212, 228, 228])).toEqual([255, 0, 0]);
+    // The black bar drawn after the image still covers it.
+    expect(colourAt(out, 0, [150, 175, 190, 195])).toEqual([0, 0, 0]);
+  });
+
+  it('rotates an image around its centre', async () => {
+    const { pdf: out } = await run(makeImagePdf(), [
+      { type: 'editImage', page: 0, image: 3, rect: [300, 300, 400, 350], rotate: 90 },
+    ]);
+    const img = imagesOf(out)[3]!;
+    expect(img.rotate).toBeCloseTo(90, 3);
+    // 100 × 50 turned a quarter: 50 wide, 100 tall, same centre.
+    near(img.bbox, [325, 275, 375, 375]);
+  });
+
+  it('moves a cropped image with its frame, on top of the page', async () => {
+    const { pdf: out, reports } = await run(makeImagePdf(), [
+      { type: 'editImage', page: 0, image: 2, rect: [350, 600, 550, 700] },
+    ]);
+    expect(reports[0]!.warnings[0]).toMatch(/on top/);
+    // The visible (left) half moved with the image; the cropped half stays hidden.
+    const [r, g, b] = colourAt(out, 0, [360, 620, 440, 690]);
+    expect([r, b]).toEqual([0, 0]);
+    expect(g).toBeGreaterThan(150);
+    expect(colourAt(out, 0, [500, 620, 540, 690])).toEqual([255, 255, 255]);
+    // Gone from the old place.
+    expect(colourAt(out, 0, [120, 320, 180, 380])).toEqual([255, 255, 255]);
+  });
+
+  it('keeps a mirrored image mirrored when it moves', async () => {
+    const { pdf: out } = await run(makeImagePdf(), [
+      { type: 'editImage', page: 0, image: 3, rect: [300, 500, 400, 550] },
+    ]);
+    const img = imagesOf(out)[3]!;
+    expect(img.flipped).toBe(true);
+    near(img.bbox, [300, 500, 400, 550]);
+  });
+
+  it('moves an inline image', async () => {
+    const { pdf: out } = await run(makeImagePdf(), [
+      { type: 'editImage', page: 0, image: 1, rect: [400, 100, 450, 150] },
+    ]);
+    expect(colourAt(out, 0, [410, 110, 440, 140])).toEqual([0, 0, 255]);
+    expect(colourAt(out, 0, [310, 110, 340, 140])).toEqual([255, 255, 255]);
+  });
+
+  it('replaces an image with another picture', async () => {
+    const { pdf: out } = await run(
+      makeImagePdf(),
+      [{ type: 'editImage', page: 0, image: 0, rect: [100, 100, 200, 200], asset: 'new' }],
+      { new: solidPng([0, 0, 255]) },
+    );
+    expect(imagesOf(out)).toHaveLength(4);
+    expect(colourAt(out, 0, [110, 110, 190, 160])).toEqual([0, 0, 255]);
+  });
+
+  it('deletes images for real', async () => {
+    covers('deleteImage');
+    const { pdf: out, info } = await run(makeImagePdf(), [
+      { type: 'deleteImage', page: 0, image: 3 },
+      { type: 'deleteImage', page: 0, image: 1 },
+    ]);
+    expect(imagesOf(out)).toHaveLength(2);
+    expect(colourAt(out, 0, [310, 110, 340, 140])).toEqual([255, 255, 255]);
+    expect(colourAt(out, 0, [310, 310, 390, 340])).toEqual([255, 255, 255]);
+    expect(info.pages[0]!.text).toContain('Images page');
+  });
+
+  it('finds the image by its box when the index has shifted', async () => {
+    const { pdf: out } = await run(makeImagePdf(), [
+      { type: 'deleteImage', page: 0, image: 0, bbox: [100, 100, 200, 200] },
+      { type: 'deleteImage', page: 0, image: 1, bbox: [100, 300, 300, 400] },
+    ]);
+    expect(imagesOf(out).map((i) => Math.round(i.bbox[0]))).toEqual([300, 300]);
+    expect(inspectPdf(out, { imageBoxes: true }).pages[0]!.imageBoxes).toHaveLength(2);
+  });
+
+  it('fails clearly when the image is not there', async () => {
+    await expect(
+      apply(makeImagePdf(), [{ type: 'deleteImage', page: 0, image: 9, bbox: [0, 0, 5, 5] }]),
+    ).rejects.toThrow('Image 9 not found');
+  });
+});
+
+describe('forms and notes', () => {
+  const W9 = 'public/irs-w9-form.pdf';
+
+  it('fills text fields and check boxes', async () => {
+    covers('fillField');
+    const pdf = corpusFile(W9);
+    const fields = inspectPdf(pdf).fields;
+    const text = fields.find((f) => f.type === 'text')!;
+    const box = fields.find((f) => f.type === 'checkbox')!;
+    const { info } = await run(pdf, [
+      { type: 'fillField', name: text.name, value: 'Ada Lovelace' },
+      { type: 'fillField', name: box.name, value: true },
+    ]);
+    expect(info.fields.find((f) => f.name === text.name)!.value).toBe('Ada Lovelace');
+    expect(info.fields.find((f) => f.name === box.name)!.value).not.toBe('Off');
+    // Unchecking works too.
+    const again = await run(
+      (await run(pdf, [{ type: 'fillField', name: box.name, value: true }])).pdf,
+      [{ type: 'fillField', name: box.name, value: false }],
+    );
+    expect(again.info.fields.find((f) => f.name === box.name)!.value).toBe('Off');
+  });
+
+  it('flattens a filled form into page content', async () => {
+    covers('flattenForm');
+    const pdf = corpusFile(W9);
+    const text = inspectPdf(pdf).fields.find((f) => f.type === 'text')!;
+    const { info } = await run(pdf, [
+      { type: 'fillField', name: text.name, value: 'Flattened value' },
+      { type: 'flattenForm' },
+    ]);
+    expect(info.fields).toEqual([]);
+    expect(info.pages[text.page]!.text).toContain('Flattened value');
+  });
+
+  it('fails clearly for an unknown field', async () => {
+    await expect(
+      apply(makePdf(), [{ type: 'fillField', name: 'nope', value: 'x' }]),
+    ).rejects.toThrow('No form field');
+  });
+
+  it('adds a sticky note with its comment', async () => {
+    covers('addNote');
+    const { info } = await run(makePdf(), [
+      { type: 'addNote', page: 0, at: [300, 300], text: 'Please check this total', author: 'Ada' },
+    ]);
+    const note = info.pages[0]!.annotations.find((a) => a.type === 'Text')!;
+    expect(note.contents).toBe('Please check this total');
+    near(note.rect.slice(0, 2), [300, 300]);
   });
 });
 

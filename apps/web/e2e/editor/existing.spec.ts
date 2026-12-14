@@ -15,7 +15,7 @@ const compact = (s: string) => s.replace(/\s+/g, '');
 
 /** With the Edit text tool, click the block that starts with `start` and wait for the text box. */
 async function editBlock(page: Page, start: string) {
-  await tool(page, 'Edit text').click();
+  await tool(page, 'Edit text and images').click();
   const block = page.locator(`[data-block][aria-label^="Edit text: ${start}"]`).first();
   await block.scrollIntoViewIfNeeded();
   await block.click();
@@ -221,7 +221,7 @@ test.describe('edit existing text', () => {
 
   test('says a scanned page is an image', async ({ page }) => {
     await openEditor(page, 'public/scanned-page-generated.pdf');
-    await tool(page, 'Edit text').click();
+    await tool(page, 'Edit text and images').click();
     await expect(page.getByTestId('scanned-notice')).toContainText('This page is an image');
   });
 });

@@ -15,6 +15,21 @@ import {
   unionRects,
   utf16Hex,
 } from './content';
+import {
+  drawImage,
+  findImageDraws,
+  insideClip,
+  matchDraw,
+  movedClip,
+  movedMatrix,
+  pageDelta,
+  placement,
+  readContent,
+  redrawInPlace,
+  removeDraw,
+  writeContent,
+} from './images';
+import { onState } from './forms';
 import { pickFallbackFont, type FallbackHints, type FontLoader } from './fonts';
 import {
   EditList,
@@ -362,6 +377,18 @@ function pathContent(
     .join('\n');
 }
 
+/** Size of a sticky-note icon, in points (Acrobat uses about 20). */
+export const NOTE_SIZE = 20;
+
+/** Every widget of the field with this full name, on every page. */
+function fieldWidgets(doc: mupdf.PDFDocument, name: string): mupdf.PDFWidget[] {
+  const out: mupdf.PDFWidget[] = [];
+  for (let i = 0; i < doc.countPages(); i++) {
+    for (const w of doc.loadPage(i).getWidgets()) if (w.getName() === name) out.push(w);
+  }
+  return out;
+}
+
 const CAP = { butt: 0, round: 1, square: 2 } as const;
 const JOIN = { miter: 0, round: 1, bevel: 2 } as const;
 const MARK = { highlight: 'Highlight', underline: 'Underline', strikeout: 'StrikeOut' } as const;
@@ -538,6 +565,98 @@ async function runOp(s: Session, op: Op, index: number): Promise<OpReport> {
       annot.setQuadPoints(op.quads as unknown as mupdf.Quad[]);
       annot.setColor(op.color);
       if (op.opacity < 1) annot.setOpacity(op.opacity);
+      annot.update();
+      break;
+    }
+
+    case 'editImage':
+    case 'deleteImage': {
+      const page = s.page(op.page);
+      const content = readContent(page);
+      const draw = matchDraw(page, findImageDraws(page, content), op.image, op.bbox);
+      if (!draw) throw new PdfOpsError(`Image ${op.image} not found on page ${op.page}`, index);
+      if (op.type === 'deleteImage') {
+        writeContent(s.doc, page, removeDraw(content, draw));
+        break;
+      }
+      const w = s.writer(op.page);
+      let name: string | null = null;
+      const delta = pageDelta(draw, op.rect, op.rotate, page);
+      let m: mupdf.Matrix;
+      if (op.asset) {
+        const bytes = s.options.assets?.[op.asset];
+        if (!bytes) throw new PdfOpsError(`Missing image asset "${op.asset}"`, index);
+        let image: mupdf.Image;
+        try {
+          image = new mupdf.Image(bytes);
+        } catch {
+          throw new PdfOpsError('Unsupported image format (use JPG or PNG)', index);
+        }
+        name = w.resource('XObject', s.doc.addImage(image), `img:${op.asset}`);
+        m = placement(op.rect, op.rotate, w.toPdf);
+      } else {
+        m = movedMatrix(draw, delta, page);
+      }
+      if (insideClip(draw, m)) {
+        writeContent(
+          s.doc,
+          page,
+          redrawInPlace(content, draw, m, name ? `/${name} Do` : undefined),
+        );
+        break;
+      }
+      // The image reaches past its clip (a cropped photo) or would leave it: draw it on top
+      // of the page, cut by its clip box moved with it.
+      if (!name) {
+        const image = drawImage(s.doc, page, draw);
+        if (!image) throw new PdfOpsError('This image cannot be moved out of its frame', index);
+        name = w.resource('XObject', s.doc.addImage(image), `moved:${op.page}:${draw.index}`);
+      }
+      writeContent(s.doc, page, removeDraw(content, draw));
+      w.push(`q ${movedClip(draw, delta, page)}${nums(...m)} cm /${name} Do Q`);
+      report.warnings.push('Drawn on top of the page, with its frame');
+      break;
+    }
+
+    case 'fillField': {
+      const widgets = fieldWidgets(s.doc, op.name);
+      if (!widgets.length) throw new PdfOpsError(`No form field called "${op.name}"`, index);
+      for (const wd of widgets) {
+        if (wd.isCheckbox() || wd.isRadioButton()) {
+          const on = onState(wd);
+          const want = typeof op.value === 'boolean' ? op.value : op.value === on;
+          const isOn = wd.getValue() === on;
+          // A radio button is turned off by choosing another one of its group.
+          if (want !== isOn && (want || wd.isCheckbox())) wd.toggle();
+        } else if (wd.isText()) {
+          wd.setTextValue(String(op.value));
+        } else if (wd.isChoice()) {
+          wd.setChoiceValue(String(op.value));
+        } else {
+          report.warnings.push(`Field "${op.name}" cannot be filled`);
+          continue;
+        }
+        wd.update();
+      }
+      break;
+    }
+
+    case 'flattenForm': {
+      s.flushAll();
+      s.doc.bake(false, true);
+      break;
+    }
+
+    case 'addNote': {
+      const page = s.page(op.page);
+      const annot = page.createAnnotation('Text');
+      const [x, y] = op.at;
+      annot.setRect([x, y, x + NOTE_SIZE, y + NOTE_SIZE]);
+      annot.setIcon('Comment');
+      annot.setContents(op.text);
+      annot.setColor(op.color);
+      if (op.author) annot.setAuthor(op.author);
+      annot.setModificationDate(new Date());
       annot.update();
       break;
     }

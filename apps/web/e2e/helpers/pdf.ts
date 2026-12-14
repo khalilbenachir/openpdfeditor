@@ -49,5 +49,5 @@ export async function download(page: Page): Promise<Uint8Array> {
 
 /** Read a downloaded PDF with @ope/pdf-ops (the same code the editor uses). */
 export function inspectPdf(bytes: Uint8Array, password?: string): PdfReport {
-  return inspect(bytes, { password });
+  return inspect(bytes, { password, imageBoxes: true });
 }

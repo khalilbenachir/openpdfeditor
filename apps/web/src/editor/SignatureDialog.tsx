@@ -118,6 +118,7 @@ export function SignatureDialog({
                     className="rounded px-2 py-1 text-start hover:bg-black/5"
                     onClick={() => onPick(s.item)}
                     aria-label={t('useSaved')}
+                    data-tip={t('useSaved')}
                   >
                     <SavedPreview item={s.item} />
                   </button>
@@ -125,6 +126,7 @@ export function SignatureDialog({
                     type="button"
                     className="rounded px-1 text-sm text-black/60 hover:bg-black/5"
                     aria-label={t('deleteSaved')}
+                    data-tip={t('deleteSaved')}
                     onClick={() =>
                       void deleteSignature(s.id).then(() =>
                         setSaved((all) => all.filter((x) => x.id !== s.id)),

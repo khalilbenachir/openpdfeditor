@@ -74,7 +74,8 @@
         "cross": "Kruis",
         "dot": "Stip",
         "date": "Datum",
-        "editText": "Tekst bewerken"
+        "editText": "Tekst en afbeeldingen bewerken",
+        "note": "Notitie"
       },
       "items": {
         "text": "Tekstvak",
@@ -91,7 +92,9 @@
         "check": "Vinkje",
         "cross": "Kruis",
         "dot": "Stip",
-        "existing": "Bestaande tekst"
+        "existing": "Bestaande tekst",
+        "pdfImage": "Afbeelding uit het bestand",
+        "note": "Notitie"
       },
       "download": {
         "button": "Downloaden",
@@ -100,7 +103,8 @@
         "failed": "De pdf kon niet worden opgeslagen. Probeer het opnieuw, of maak je laatste wijziging ongedaan."
       },
       "errors": {
-        "image": "Deze afbeelding kan niet worden gelezen. Probeer een JPG- of PNG-bestand."
+        "image": "Deze afbeelding kan niet worden gelezen. Probeer een JPG- of PNG-bestand.",
+        "imageEdit": "Deze afbeelding kan hier niet worden bewerkt."
       },
       "pages": {
         "addBlank": "Lege pagina toevoegen",
@@ -157,7 +161,9 @@
         "fontYours": "je eigen lettertypebestand",
         "uploadFont": "Origineel lettertypebestand uploaden (.ttf, .otf)",
         "fontUploaded": "Je lettertypebestand {name} wordt gebruikt voor nieuwe letters.",
-        "fontBad": "Dit bestand is geen bruikbaar lettertype. Kies een .ttf- of .otf-bestand."
+        "fontBad": "Dit bestand is geen bruikbaar lettertype. Kies een .ttf- of .otf-bestand.",
+        "replaceImage": "Afbeelding vervangen",
+        "noteText": "Opmerking"
       },
       "sign": {
         "title": "Je handtekening toevoegen",
@@ -182,7 +188,17 @@
       "existing": {
         "edit": "Tekst bewerken: {text}",
         "unreadable": "Deze tekst kan niet betrouwbaar uit het bestand worden gelezen en kan hier dus niet worden bewerkt.",
-        "scanned": "Deze pagina is een afbeelding (een scan), dus de tekst kan nog niet worden bewerkt."
+        "scanned": "Deze pagina is een afbeelding (een scan), dus de tekst kan nog niet worden bewerkt.",
+        "editImage": "Afbeelding {number} bewerken"
+      },
+      "note": {
+        "placeholder": "Schrijf een opmerking…"
+      },
+      "form": {
+        "title": "Formulier",
+        "flatten": "Formulier platmaken bij downloaden",
+        "flattenHelp": "De velden worden deel van de pagina: de waarden blijven staan, maar niemand kan ze nog wijzigen.",
+        "field": "Formulierveld {name}"
       }
     }
   }

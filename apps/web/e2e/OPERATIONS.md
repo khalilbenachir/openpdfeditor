@@ -18,3 +18,6 @@ Every operation needs an E2E test that opens a real corpus PDF, performs the act
 | Autosave: restore after reload, restore or start over on reopen                                               | `editor/autosave.spec.ts` | PASS                                                 |
 | Keyboard only: add text → move → download                                                                     | `editor/keyboard.spec.ts` | PASS (skipped on the phone)                          |
 | Edit existing text: change, move, delete (incl. Arabic, two-column, similar-font notice, scanned page notice) | `editor/existing.spec.ts` | PASS                                                 |
+| Images in the file: move, resize, rotate, delete, replace, cropped image                                      | `editor/pdf-images.spec.ts` | PASS (chromium, mobile)                             |
+| Forms: fill text and check boxes, flatten                                                                     | `editor/forms.spec.ts`    | PASS (chromium, mobile)                              |
+| Sticky note (comment), hover labels on icon buttons                                                           | `editor/notes.spec.ts`    | PASS (chromium, mobile; hover skipped on the phone)  |

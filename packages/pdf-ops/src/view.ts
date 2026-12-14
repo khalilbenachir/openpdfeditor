@@ -8,9 +8,45 @@ import { embeddedFontFile, needsFallback, pageText, type FontFile, type PageText
 
 export type { FontFile, PageText, TextBlock } from './blocks';
 import type { Quad, Rect } from './schema';
+import {
+  drawImage,
+  findImageDraws,
+  imagePng,
+  pageImages,
+  readContent,
+  removeDraw,
+  writeContent,
+  type PageImage,
+} from './images';
+import { onState } from './forms';
+
+export type { PageImage } from './images';
+
+/** A form field widget, for the editor's fill-in layer (page space). */
+export type FieldView = {
+  name: string;
+  type: 'text' | 'checkbox' | 'radiobutton' | 'combobox' | 'listbox';
+  rect: Rect;
+  value: string;
+  /** Check boxes and radio buttons: the value meaning "on" for this widget. */
+  onValue?: string;
+  options?: string[];
+  multiline?: boolean;
+  maxLen?: number;
+  readOnly: boolean;
+  /** Font size from the field (0 = auto). */
+  fontSize: number;
+};
 
 export type OpenResult =
-  | { status: 'ok'; pageCount: number; sizes: [number, number][]; title?: string }
+  | {
+      status: 'ok';
+      pageCount: number;
+      sizes: [number, number][];
+      title?: string;
+      /** The file has form fields to fill. */
+      hasForm: boolean;
+    }
   | { status: 'needs-password' }
   | { status: 'wrong-password' }
   | { status: 'not-pdf' };
@@ -47,7 +83,9 @@ export class ViewDocument {
     // Keep only a few pages loaded; sizes are all the list needs.
     view.pages.clear();
     const title = doc.getMetaData('info:Title') || undefined;
-    return { result: { status: 'ok', pageCount, sizes, title }, doc: view };
+    const fields = doc.asPDF()?.getTrailer().get('Root', 'AcroForm', 'Fields');
+    const hasForm = !!fields && fields.isArray() && fields.length > 0;
+    return { result: { status: 'ok', pageCount, sizes, title, hasForm }, doc: view };
   }
 
   private page(index: number): mupdf.Page {
@@ -65,12 +103,16 @@ export class ViewDocument {
     return p;
   }
 
-  /** Render at `scale` pixels per point. Returns RGBA pixels copied out of WASM memory. */
+  /**
+   * Render at `scale` pixels per point. Returns RGBA pixels copied out of WASM memory.
+   * `hideImages` leaves out images of the page (pageImages() indexes) that the editor draws itself.
+   */
   render(
     index: number,
     scale: number,
+    hideImages: number[] = [],
   ): { width: number; height: number; pixels: Uint8ClampedArray } {
-    const page = this.page(index);
+    const page = hideImages.length ? this.withoutImages(index, hideImages) : this.page(index);
     const [x0, y0, x1, y1] = page.getBounds();
     const area = (x1 - x0) * (y1 - y0) * scale * scale;
     const s = area > MAX_PIXELS ? scale * Math.sqrt(MAX_PIXELS / area) : scale;
@@ -79,7 +121,78 @@ export class ViewDocument {
     const height = pixmap.getHeight();
     const pixels = new Uint8ClampedArray(pixmap.getPixels());
     pixmap.destroy();
+    if (hideImages.length) page.destroy();
     return { width, height, pixels };
+  }
+
+  private pdfPage(index: number): mupdf.PDFPage {
+    const page = this.page(index);
+    if (!(page instanceof mupdf.PDFPage)) throw new Error('Not a PDF page');
+    return page;
+  }
+
+  /** A copy of one page, in a document of its own, without some of its images. */
+  private withoutImages(index: number, hide: number[]): mupdf.PDFPage {
+    const src = this.doc.asPDF()!;
+    const tmp = new mupdf.PDFDocument();
+    tmp.graftPage(0, src, index);
+    const page = tmp.loadPage(0) as mupdf.PDFPage;
+    let content = readContent(page);
+    const draws = findImageDraws(page, content);
+    // From the last one, so earlier spans stay valid.
+    for (const d of [...draws].reverse())
+      if (hide.includes(d.index)) content = removeDraw(content, d);
+    writeContent(tmp, page, content);
+    return tmp.loadPage(0) as mupdf.PDFPage;
+  }
+
+  /** Images the page content draws. */
+  images(index: number): PageImage[] {
+    try {
+      return pageImages(this.pdfPage(index));
+    } catch {
+      return [];
+    }
+  }
+
+  /** One image of a page as PNG bytes (soft mask applied), or null. */
+  imagePng(index: number, image: number): Uint8Array | null {
+    const page = this.pdfPage(index);
+    const draw = findImageDraws(page)[image];
+    if (!draw) return null;
+    const img = drawImage(this.doc.asPDF()!, page, draw);
+    return img ? imagePng(img) : null;
+  }
+
+  /** Form fields of a page that a person can fill (not buttons or signatures). */
+  fields(index: number): FieldView[] {
+    const page = this.page(index);
+    if (!(page instanceof mupdf.PDFPage)) return [];
+    const out: FieldView[] = [];
+    for (const w of page.getWidgets()) {
+      const type = w.getFieldType();
+      if (!['text', 'checkbox', 'radiobutton', 'combobox', 'listbox'].includes(type)) continue;
+      if (w.getFlags() & mupdf.PDFAnnotation.IS_HIDDEN) continue;
+      let fontSize: number;
+      try {
+        fontSize = w.getDefaultAppearance().size;
+      } catch {
+        fontSize = 0;
+      }
+      out.push({
+        name: w.getName(),
+        type: type as FieldView['type'],
+        rect: w.getBounds() as Rect,
+        value: w.getValue(),
+        onValue: w.isCheckbox() || w.isRadioButton() ? onState(w) : undefined,
+        options: w.isChoice() ? w.getOptions() : undefined,
+        multiline: w.isText() ? w.isMultiline() : undefined,
+        maxLen: w.isText() ? w.getMaxLen() || undefined : undefined,
+        readOnly: w.isReadOnly(),
+        fontSize,
+      });
+    }
+    return out;
   }
 
   /** Text lines in page space, for the hidden text layer. */

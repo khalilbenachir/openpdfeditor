@@ -1,19 +1,24 @@
 'use client';
 
-import { memo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { PageView } from '@/viewer/PageView';
 import { useEditor, type Tool } from './context';
 import { clientToPage, normRect, rotatedSize, screenDeltaToPage } from './geometry';
 import { BlockLayer, ExistingEditor } from './ExistingText';
+import { ImageLayer } from './ExistingImages';
+import { FieldLayer } from './FormFields';
 import { ItemView } from './ItemView';
 import {
   CSS_FAMILY,
+  NOTE_SIZE,
   isBox,
+  isImageChanged,
   newId,
   type BoxItem,
   type ExistingItem,
   type Item,
+  type NoteItem,
   type PageEntry,
   type TextItem,
 } from './model';
@@ -38,7 +43,7 @@ type Drag =
 
 const BOX_TOOLS: Tool[] = ['rect', 'ellipse', 'line', 'arrow', 'whiteout'];
 const MARK_TOOLS: Tool[] = ['highlight', 'underline', 'strikeout'];
-const CLICK_TOOLS: Tool[] = ['text', 'check', 'cross', 'dot', 'date'];
+const CLICK_TOOLS: Tool[] = ['text', 'check', 'cross', 'dot', 'date', 'note'];
 
 /** A new item made by a click tool, centred on `at`. Shared with keyboard creation. */
 export function clickItem(
@@ -67,6 +72,20 @@ export function clickItem(
       lineHeight: 1.2,
     };
     return text;
+  }
+  if (tool === 'note') {
+    const note: NoteItem = {
+      id: newId(),
+      page,
+      kind: 'note',
+      x: at[0] - NOTE_SIZE / 2,
+      y: at[1] - NOTE_SIZE / 2,
+      w: NOTE_SIZE,
+      h: NOTE_SIZE,
+      text: '',
+      color: [1, 0.82, 0.2],
+    };
+    return note;
   }
   if (tool === 'check' || tool === 'cross' || tool === 'dot') {
     const s = 16;
@@ -108,7 +127,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
     const at = toPage(e);
     if (CLICK_TOOLS.includes(tool)) {
       const item = clickItem(tool, entry.key, at, api);
-      if (item) api.add(item, { edit: tool === 'text' });
+      if (item) api.add(item, { edit: tool === 'text' || tool === 'note' });
       if (tool !== 'check' && tool !== 'cross' && tool !== 'dot') api.setTool('select');
       e.preventDefault();
       return;
@@ -279,7 +298,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
   const onItemKey = (e: KeyboardEvent<HTMLElement>, item: Item) => {
     if (
       e.key === 'Enter' &&
-      (item.kind === 'text' || item.kind === 'existing') &&
+      (item.kind === 'text' || item.kind === 'existing' || item.kind === 'note') &&
       !(item.kind === 'existing' && item.deleted)
     ) {
       e.preventDefault();
@@ -292,9 +311,25 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
   const surfaceActive = tool !== 'select' && tool !== 'editText';
   const single =
     selected.size === 1
-      ? items.find((i) => selected.has(i.id) && isBox(i) && i.kind !== 'existing')
+      ? items.find(
+          (i) =>
+            selected.has(i.id) &&
+            isBox(i) &&
+            i.kind !== 'existing' &&
+            i.kind !== 'note' &&
+            !(i.kind === 'pdfImage' && i.deleted),
+        )
       : undefined;
   const editingItem = editing ? items.find((i) => i.id === editing) : undefined;
+  // Images from the file that the editor draws itself (moved, turned, replaced or deleted).
+  const hideImages = useMemo(
+    () =>
+      items.flatMap((i) => (i.kind === 'pdfImage' && isImageChanged(i) ? [i.original.index] : [])),
+    [items],
+  );
+  const selectedNote = items.find(
+    (i): i is NoteItem => i.kind === 'note' && selected.has(i.id) && selected.size === 1,
+  );
 
   return (
     <div
@@ -320,6 +355,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
             size={entry.size}
             scale={scale}
             withText={tool === 'select'}
+            hideImages={hideImages}
           />
         ) : (
           <div className="absolute inset-0 bg-white" data-rendered="true" />
@@ -331,15 +367,28 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
               key={item.id}
               item={item}
               scale={scale}
-              asset={item.kind === 'image' ? doc.assets[item.asset] : undefined}
+              asset={
+                item.kind === 'image'
+                  ? doc.assets[item.asset]
+                  : item.kind === 'pdfImage'
+                    ? doc.assets[item.replace ?? item.preview]
+                    : undefined
+              }
             />
           ))}
         </div>
 
+        {/* Form fields under the items, so things added on top of a field stay clickable. */}
+        {entry.source !== null && api.hasForm && (
+          <FieldLayer entry={entry} active={tool === 'select'} />
+        )}
+
         {/* Hit areas: one focusable element per item. */}
         <div
           className={`absolute inset-0 ${surfaceActive ? 'pointer-events-none' : ''}`}
-          style={{ pointerEvents: surfaceActive ? 'none' : undefined }}
+          // Without fields the layer takes clicks on empty space too (as before); with
+          // fields, clicks between items reach the fields below.
+          style={{ pointerEvents: surfaceActive || api.hasForm ? 'none' : undefined }}
         >
           {items.map((item) => {
             const b = isBox(item) ? item : null;
@@ -354,6 +403,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
             const isSel = selected.has(item.id);
             if (editing === item.id) return null;
             if (item.kind === 'existing' && item.deleted) return null;
+            if (item.kind === 'pdfImage' && item.deleted) return null;
             return (
               <div
                 key={item.id}
@@ -365,7 +415,7 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
                 )}
                 data-item={item.kind}
                 data-item-id={item.id}
-                className={`absolute cursor-move touch-none outline-none ${isSel ? 'ring-2 ring-brand-blue' : 'hover:ring-1 hover:ring-brand-blue/60'} focus-visible:ring-2 focus-visible:ring-brand-orange`}
+                className={`pointer-events-auto absolute cursor-move touch-none outline-none ${isSel ? 'ring-2 ring-brand-blue' : 'hover:ring-1 hover:ring-brand-blue/60'} focus-visible:ring-2 focus-visible:ring-brand-orange`}
                 style={{
                   left: bounds.x * scale - 2,
                   top: bounds.y * scale - 2,
@@ -376,7 +426,8 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
                 onPointerMove={onItemMove}
                 onPointerUp={onItemUp}
                 onDoubleClick={() =>
-                  (item.kind === 'text' || item.kind === 'existing') && api.setEditing(item.id)
+                  (item.kind === 'text' || item.kind === 'existing' || item.kind === 'note') &&
+                  api.setEditing(item.id)
                 }
                 onFocus={() => !isSel && api.select([item.id])}
                 onKeyDown={(e) => onItemKey(e, item)}
@@ -395,9 +446,12 @@ function PageCanvasImpl({ entry, items }: { entry: PageEntry; items: Item[] }) {
           )}
         </div>
 
+        {tool === 'editText' && entry.source !== null && <ImageLayer entry={entry} items={items} />}
         {tool === 'editText' && entry.source !== null && <BlockLayer entry={entry} items={items} />}
 
         {editingItem?.kind === 'text' && <TextEditor item={editingItem} />}
+        {editingItem?.kind === 'note' && <NoteEditor item={editingItem} />}
+        {!editing && selectedNote && selectedNote.text && <NoteBubble item={selectedNote} />}
         {editingItem?.kind === 'existing' && (
           <ExistingEditor item={editingItem as ExistingItem} source={entry.source} />
         )}
@@ -485,7 +539,7 @@ function Handles({
           key={c}
           aria-label={label}
           data-handle={c}
-          className="absolute size-3 touch-none rounded-sm border-2 border-brand-blue bg-white"
+          className="pointer-events-auto absolute size-3 touch-none rounded-sm border-2 border-brand-blue bg-white"
           style={{
             left: (c.includes('w') ? item.x : item.x + item.w) * scale - 6,
             top: (c.includes('n') ? item.y : item.y + h) * scale - 6,
@@ -550,6 +604,62 @@ function TextEditor({ item }: { item: TextItem }) {
         textAlign: item.align,
         caretColor: toHex(item.color),
       }}
+    />
+  );
+}
+
+/** Where a note's comment box goes: beside the icon, inside the page when it can. */
+function bubbleStyle(item: NoteItem, scale: number) {
+  return {
+    left: (item.x + item.w + 4) * scale,
+    top: item.y * scale,
+    width: Math.max(180, 200 * Math.min(scale, 1.5)),
+  };
+}
+
+function NoteBubble({ item }: { item: NoteItem }) {
+  const { scale } = useEditor();
+  return (
+    <div
+      className="pointer-events-none absolute z-10 rounded-md border border-black/10 bg-amber-50 p-2 text-sm whitespace-pre-wrap text-brand-ink shadow-md"
+      style={bubbleStyle(item, scale)}
+      dir="auto"
+      data-testid="note-bubble"
+    >
+      {item.text}
+    </div>
+  );
+}
+
+function NoteEditor({ item }: { item: NoteItem }) {
+  const t = useTranslations('editPdf.editor');
+  const api = useEditor();
+  const finish = (refocus: boolean) => {
+    api.setEditing(null);
+    if (refocus)
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`[data-item-id="${item.id}"]`)?.focus(),
+      );
+  };
+  return (
+    <textarea
+      autoFocus
+      dir="auto"
+      aria-label={t('props.noteText')}
+      placeholder={t('note.placeholder')}
+      value={item.text}
+      onChange={(e) => api.update(item.id, { text: e.currentTarget.value }, false)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(true);
+        }
+      }}
+      onBlur={() => finish(false)}
+      rows={4}
+      className="absolute z-10 resize-none rounded-md border border-black/20 bg-amber-50 p-2 text-sm text-brand-ink shadow-md outline-2 outline-brand-blue"
+      style={bubbleStyle(item, api.scale)}
     />
   );
 }

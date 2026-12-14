@@ -138,7 +138,7 @@ export function PagePanel({
                     onClick={() => move(i, -1)}
                     disabled={i === 0}
                     aria-label={te('moveUp', { number: n })}
-                    title={te('moveUp', { number: n })}
+                    data-tip={te('moveUp', { number: n })}
                   >
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                       <path d="M3 9l4-4 4 4" stroke="currentColor" strokeWidth="1.6" fill="none" />
@@ -150,7 +150,7 @@ export function PagePanel({
                     onClick={() => move(i, 1)}
                     disabled={i === pages.length - 1}
                     aria-label={te('moveDown', { number: n })}
-                    title={te('moveDown', { number: n })}
+                    data-tip={te('moveDown', { number: n })}
                   >
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                       <path d="M3 5l4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" />
@@ -161,7 +161,7 @@ export function PagePanel({
                     className={action}
                     onClick={() => rotate(i)}
                     aria-label={te('rotate', { number: n })}
-                    title={te('rotate', { number: n })}
+                    data-tip={te('rotate', { number: n })}
                   >
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                       <path
@@ -178,7 +178,7 @@ export function PagePanel({
                     onClick={() => remove(i)}
                     disabled={pages.length === 1}
                     aria-label={te('delete', { number: n })}
-                    title={te('delete', { number: n })}
+                    data-tip={te('delete', { number: n })}
                   >
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                       <path

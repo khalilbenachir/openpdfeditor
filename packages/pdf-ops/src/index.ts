@@ -15,6 +15,14 @@ export {
   type FontFile,
   type FontLoader,
 } from './fonts';
-export { inspectPdf, type PdfInspection, type PageInspection, type TextLine } from './inspect';
+export {
+  inspectPdf,
+  type FieldInspection,
+  type PdfInspection,
+  type PageInspection,
+  type TextLine,
+} from './inspect';
+export { pageImages, type PageImage } from './images';
+export { NOTE_SIZE } from './apply';
 export { pixelsAt, renderPage } from './render';
 export { pageText, type PageText, type TextBlock, type BlockFont } from './blocks';

@@ -140,6 +140,53 @@ export const MoveText = z.object({
   to: Point,
 });
 
+const existingImage = {
+  page: pageIndex,
+  /** Position among the images the page content draws (pageImages() order), from 0. */
+  image: z.number().int().min(0),
+  /** The image's box as listed, to check it is the right one (indexes can shift). */
+  bbox: Rect.optional(),
+};
+
+/**
+ * Move, resize, rotate or replace an image already in the page. `rect` is the
+ * image's box before rotation and `rotate` its rotation (degrees clockwise),
+ * both as pageImages() describes them. The image stays at its place in the
+ * drawing order unless a clipping path would hide it at its new place.
+ */
+export const EditImage = z.object({
+  type: z.literal('editImage'),
+  ...existingImage,
+  rect: Rect,
+  rotate: num.default(0),
+  /** New image bytes in `assets`: replaces the picture, drawn to fill `rect`. */
+  asset: z.string().optional(),
+});
+
+/** Remove an image already in the page (really removed, not covered). */
+export const DeleteImage = z.object({ type: z.literal('deleteImage'), ...existingImage });
+
+/** Set the value of a form field, by its full name. Check boxes take true/false, radio buttons the chosen option. */
+export const FillField = z.object({
+  type: z.literal('fillField'),
+  name: z.string().min(1),
+  value: z.union([z.string(), z.boolean()]),
+});
+
+/** Turn every form field into plain page content (values stay visible, nothing is editable). */
+export const FlattenForm = z.object({ type: z.literal('flattenForm') });
+
+/** A sticky note (PDF "Text" annotation): an icon on the page that opens a comment. */
+export const AddNote = z.object({
+  type: z.literal('addNote'),
+  page: pageIndex,
+  /** Top-left corner of the note icon. */
+  at: Point,
+  text: z.string(),
+  color: Color.default([1, 0.82, 0.2]),
+  author: z.string().optional(),
+});
+
 export const InsertBlankPage = z.object({
   type: z.literal('insertBlankPage'),
   /** Index the new page will have. */
@@ -165,6 +212,11 @@ export const Op = z.discriminatedUnion('type', [
   DeleteText,
   ReplaceText,
   MoveText,
+  EditImage,
+  DeleteImage,
+  FillField,
+  FlattenForm,
+  AddNote,
   InsertBlankPage,
   DeletePage,
   RotatePage,

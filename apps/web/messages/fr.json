@@ -74,7 +74,8 @@
         "cross": "Croix",
         "dot": "Point",
         "date": "Date",
-        "editText": "Modifier le texte"
+        "editText": "Modifier le texte et les images",
+        "note": "Note"
       },
       "items": {
         "text": "Zone de texte",
@@ -91,7 +92,9 @@
         "check": "Coche",
         "cross": "Croix",
         "dot": "Point",
-        "existing": "Texte existant"
+        "existing": "Texte existant",
+        "pdfImage": "Image du fichier",
+        "note": "Note"
       },
       "download": {
         "button": "Télécharger",
@@ -100,7 +103,8 @@
         "failed": "Le PDF n’a pas pu être enregistré. Réessayez, ou annulez votre dernière modification."
       },
       "errors": {
-        "image": "Impossible de lire cette image. Essayez un fichier JPG ou PNG."
+        "image": "Impossible de lire cette image. Essayez un fichier JPG ou PNG.",
+        "imageEdit": "Cette image ne peut pas être modifiée ici."
       },
       "pages": {
         "addBlank": "Ajouter une page vierge",
@@ -157,7 +161,9 @@
         "fontYours": "votre fichier de police",
         "uploadFont": "Importer le fichier de la police d’origine (.ttf, .otf)",
         "fontUploaded": "Votre fichier de police {name} est utilisé pour les nouvelles lettres.",
-        "fontBad": "Ce fichier n’est pas une police utilisable. Choisissez un fichier .ttf ou .otf."
+        "fontBad": "Ce fichier n’est pas une police utilisable. Choisissez un fichier .ttf ou .otf.",
+        "replaceImage": "Remplacer l'image",
+        "noteText": "Commentaire"
       },
       "sign": {
         "title": "Ajouter votre signature",
@@ -182,7 +188,17 @@
       "existing": {
         "edit": "Modifier le texte : {text}",
         "unreadable": "Ce texte ne peut pas être lu de façon fiable dans le fichier, il ne peut donc pas être modifié ici.",
-        "scanned": "Cette page est une image (un scan) : son texte ne peut pas encore être modifié."
+        "scanned": "Cette page est une image (un scan) : son texte ne peut pas encore être modifié.",
+        "editImage": "Modifier l'image {number}"
+      },
+      "note": {
+        "placeholder": "Écrivez un commentaire…"
+      },
+      "form": {
+        "title": "Formulaire",
+        "flatten": "Aplatir le formulaire au téléchargement",
+        "flattenHelp": "Les champs font alors partie de la page : leurs valeurs restent, mais personne ne peut plus les modifier.",
+        "field": "Champ de formulaire {name}"
       }
     }
   }

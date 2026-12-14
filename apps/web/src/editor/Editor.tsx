@@ -30,6 +30,7 @@ import { EditorContext, type EditorApi, type Style, type Tool } from './context'
 import { saveDraft } from './drafts';
 import { rotatedSize } from './geometry';
 import {
+  copyItems,
   historyReducer,
   isBox,
   newId,
@@ -50,6 +51,8 @@ type Props = {
   draftId: string;
   bytes: ArrayBuffer;
   pageCount: number;
+  /** The file has form fields to fill. */
+  hasForm?: boolean;
   initial: EditorDoc;
   password?: string;
   onClose: () => void;
@@ -86,6 +89,7 @@ const TOOLS: { id: Tool; icon: ReactNode }[] = [
   { id: 'cross', icon: <path d="M5 5l10 10M15 5L5 15" /> },
   { id: 'dot', icon: <circle cx="10" cy="10" r="3.5" /> },
   { id: 'date', icon: <path d="M3 5h14v12H3zM3 8h14M7 3v4M13 3v4" /> },
+  { id: 'note', icon: <path d="M3 4h14v9H9l-4 4v-4H3zM6 7.5h8M6 10h5" /> },
 ];
 
 const KEYBOARD_BOXES: Partial<Record<Tool, [number, number]>> = {
@@ -130,6 +134,7 @@ export function Editor({
   draftId,
   bytes,
   pageCount,
+  hasForm = false,
   initial,
   password,
   onClose,
@@ -151,6 +156,8 @@ export function Editor({
   const [showPages, setShowPages] = useState(true);
   const [showProps, setShowProps] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
+  const replaceInput = useRef<HTMLInputElement>(null);
+  const replaceTarget = useRef<string | null>(null);
   const clipboard = useRef<Item[]>([]);
 
   // ----- layout (same maths as the viewer) -----
@@ -258,8 +265,13 @@ export function Editor({
       scale,
       today,
       notify: (text, kind = 'info') => setStatus({ kind, text }),
+      hasForm,
+      replaceImage: (id) => {
+        replaceTarget.current = id;
+        replaceInput.current?.click();
+      },
     }),
-    [engine, doc, tool, style, selected, select, editing, set, scale, today],
+    [engine, doc, tool, style, selected, select, editing, set, scale, today, hasForm],
   );
 
   // ----- autosave -----
@@ -317,6 +329,28 @@ export function Editor({
         ],
       });
       setTool('select');
+    } catch {
+      setStatus({ kind: 'error', text: te('errors.image') });
+    }
+  };
+
+  /** Put a new picture in place of an image from the file: same centre and width, its own shape. */
+  const replaceImage = async (file: File | undefined) => {
+    const id = replaceTarget.current;
+    replaceTarget.current = null;
+    const item = doc.items.find((i) => i.id === id);
+    if (!file || item?.kind !== 'pdfImage') return;
+    try {
+      const img = await toPdfImage(file);
+      const asset = newId();
+      const h = (item.w * img.height) / img.width;
+      set({
+        ...doc,
+        assets: { ...doc.assets, [asset]: { bytes: img.bytes, mime: img.mime } },
+        items: doc.items.map((i) =>
+          i.id === item.id ? { ...item, replace: asset, y: item.y + (item.h - h) / 2, h } : i,
+        ),
+      });
     } catch {
       setStatus({ kind: 'error', text: te('errors.image') });
     }
@@ -502,9 +536,8 @@ export function Editor({
             : clipboard.current;
         if (!source.length) return;
         e.preventDefault();
-        const copies = source.map((i) =>
-          isBox(i) ? { ...i, id: newId(), x: i.x + 10, y: i.y + 10 } : { ...i, id: newId() },
-        );
+        const copies = copyItems(source, 10);
+        if (!copies.length) return;
         set({ ...d, items: [...d.items, ...copies] });
         setSelected(new Set(copies.map((c) => c.id)));
       } else if (mod && (e.key === '=' || e.key === '+')) {
@@ -549,7 +582,7 @@ export function Editor({
             onClick={() => setShowPages((s) => !s)}
             aria-pressed={showPages}
             aria-label={t('toggleThumbnails')}
-            title={t('toggleThumbnails')}
+            data-tip={t('toggleThumbnails')}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path
@@ -570,7 +603,7 @@ export function Editor({
               onClick={() => dispatch({ type: 'undo' })}
               disabled={!history.past.length}
               aria-label={te('undo')}
-              title={te('undo')}
+              data-tip={te('undo')}
             >
               <svg
                 width="20"
@@ -593,7 +626,7 @@ export function Editor({
               onClick={() => dispatch({ type: 'redo' })}
               disabled={!history.future.length}
               aria-label={te('redo')}
-              title={te('redo')}
+              data-tip={te('redo')}
             >
               <svg
                 width="20"
@@ -618,7 +651,7 @@ export function Editor({
               onClick={() => goTo(current - 1)}
               disabled={current === 0}
               aria-label={t('previousPage')}
-              title={t('previousPage')}
+              data-tip={t('previousPage')}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M5 12l5-5 5 5" stroke="currentColor" strokeWidth="1.8" fill="none" />
@@ -653,7 +686,7 @@ export function Editor({
               onClick={() => goTo(current + 1)}
               disabled={current === doc.pages.length - 1}
               aria-label={t('nextPage')}
-              title={t('nextPage')}
+              data-tip={t('nextPage')}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M5 8l5 5 5-5" stroke="currentColor" strokeWidth="1.8" fill="none" />
@@ -666,7 +699,7 @@ export function Editor({
               className={btn}
               onClick={() => changeZoom({ mode: 'custom', value: zoomOut(scale) })}
               aria-label={t('zoomOut')}
-              title={t('zoomOut')}
+              data-tip={t('zoomOut')}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M5 10h10" stroke="currentColor" strokeWidth="1.8" />
@@ -706,7 +739,7 @@ export function Editor({
               className={btn}
               onClick={() => changeZoom({ mode: 'custom', value: zoomIn(scale) })}
               aria-label={t('zoomIn')}
-              title={t('zoomIn')}
+              data-tip={t('zoomIn')}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M5 10h10M10 5v10" stroke="currentColor" strokeWidth="1.8" />
@@ -757,7 +790,8 @@ export function Editor({
                 className={`${btn} ${tool === id ? 'bg-brand-blue/10 text-brand-blue ring-1 ring-brand-blue' : ''}`}
                 aria-pressed={tool === id}
                 aria-label={te(`toolNames.${id}`)}
-                title={te(`toolNames.${id}`)}
+                data-tip={te(`toolNames.${id}`)}
+                data-tip-side="end"
                 onClick={(e) => chooseTool(id, e)}
               >
                 <svg
@@ -785,6 +819,19 @@ export function Editor({
               data-testid="image-input"
               onChange={(e) => {
                 void addImage(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+            <input
+              ref={replaceInput}
+              type="file"
+              accept="image/*,.heic,.heif"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-testid="replace-image-input"
+              onChange={(e) => {
+                void replaceImage(e.target.files?.[0]);
                 e.target.value = '';
               }}
             />

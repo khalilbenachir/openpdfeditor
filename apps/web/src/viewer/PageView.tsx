@@ -14,18 +14,29 @@ type Props = {
   withText?: boolean;
   /** Wait this long after the last scale change before re-rendering sharper. */
   settleMs?: number;
+  /** Images of the page (pageImages() indexes) the editor draws itself, left out of the render. */
+  hideImages?: number[];
 };
 
 /**
  * One page: a canvas painted by the worker at screen sharpness, plus a hidden
  * text layer. While zooming, the old bitmap is stretched until the new one is ready.
  */
-function PageViewImpl({ engine, index, size, scale, withText = true, settleMs = 120 }: Props) {
+function PageViewImpl({
+  engine,
+  index,
+  size,
+  scale,
+  withText = true,
+  settleMs = 120,
+  hideImages,
+}: Props) {
   const t = useTranslations('editPdf.viewer');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [rendered, setRendered] = useState(false);
   const width = size[0] * scale;
   const height = size[1] * scale;
+  const hidden = hideImages?.length ? hideImages.join(',') : '';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,7 +44,12 @@ function PageViewImpl({ engine, index, size, scale, withText = true, settleMs = 
     const timer = setTimeout(
       () => {
         engine
-          .render(index, scale * dpr, controller.signal)
+          .render(
+            index,
+            scale * dpr,
+            controller.signal,
+            hidden ? hidden.split(',').map(Number) : undefined,
+          )
           .then((image) => {
             const canvas = canvasRef.current;
             if (!canvas || controller.signal.aborted) return;
@@ -53,7 +69,7 @@ function PageViewImpl({ engine, index, size, scale, withText = true, settleMs = 
       controller.abort();
     };
     // `rendered` only decides the first delay; re-rendering when it flips would loop.
-  }, [engine, index, scale, settleMs]);
+  }, [engine, index, scale, settleMs, hidden]);
 
   return (
     <div
