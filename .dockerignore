@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+.git
+corpus
+spikes/edit-text/out
+apps/web/public/fonts

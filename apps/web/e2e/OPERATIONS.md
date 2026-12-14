@@ -29,3 +29,5 @@ Every operation needs an E2E test that opens a real corpus PDF, performs the act
 | PDF to JPG: pages (normal, high), pictures in the PDF | `tools/pdf-to-jpg.spec.ts` | PASS (chromium, mobile) |
 | JPG to PDF: fit, A4 with margin, Letter portrait, not an image | `tools/jpg-to-pdf.spec.ts` | PASS (chromium, mobile) |
 | Sign PDF (signing tools only) | `tools/sign.spec.ts` | PASS (chromium, mobile) |
+| Word to PDF (server): report, Arabic, polling fallback, stages, wrong type, broken file, limit messages | `server/word-to-pdf.spec.ts` | PASS (chromium, with `docker compose up` and E2E_SERVER=1) |
+| Large-file server fallback of every page tool option | `tools/*.spec.ts` as `chromium-server` | PASS (E2E_SERVER=1) |

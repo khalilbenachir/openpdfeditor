@@ -37,6 +37,9 @@ export async function addFiles(page: Page, files: FileArg[]) {
 
 /** Click the tool's main button, wait for the result, click Download and return the file. */
 export async function runAndDownload(page: Page, action: string) {
+  // In the chromium-server project every file is "too large": check it goes to the server.
+  if (await page.evaluate(() => localStorage.getItem('ope.deviceMaxBytes')))
+    await expect(page.getByTestId('server-notice')).toBeVisible();
   await page.getByRole('button', { name: action, exact: true }).click();
   return downloadResult(page);
 }

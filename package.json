@@ -14,7 +14,8 @@
     "e2e": "turbo run e2e",
     "check": "turbo run lint typecheck test build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:integration": "turbo run test:integration"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

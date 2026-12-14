@@ -6,6 +6,8 @@ allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true
   esbuild: true
+  # Optional native speed-up for BullMQ's msgpackr; the JavaScript fallback is fine.
+  msgpackr-extract: false
 minimumReleaseAgeExclude:
   - jsdom@31.3.0
   - tsx@4.23.16

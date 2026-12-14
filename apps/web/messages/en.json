@@ -239,11 +239,20 @@
     "errors": {
       "notPdfType": "{name} is not a PDF.",
       "notImageType": "{name} is not an image.",
-      "tooBig": "{name} is larger than {limit}, the most we can handle on your device for now.",
+      "tooBig": "{name} is larger than {limit}, the most we can handle.",
       "notPdf": "{name} is not a PDF we can open.",
       "badImage": "{name} is not an image we can read.",
       "password": "A file needs its password first.",
-      "failed": "Something went wrong. Please try again."
+      "failed": "Something went wrong. Please try again.",
+      "notWordType": "{name} is not a Word document (.docx, .doc, .odt or .rtf).",
+      "rateLimited": "You have run many files through our servers this hour. Please try again later.",
+      "busy": "Our servers are very busy right now. Please try again later.",
+      "serverTooBig": "These files are too large for our servers.",
+      "serverDown": "We could not reach our servers. Check your connection and try again.",
+      "convertFailed": "We could not convert this document. It may be damaged or in a format we cannot read.",
+      "timeout": "This file took too long to process. Try a smaller file.",
+      "tooManyPages": "This file has too many pages for us to process.",
+      "captcha": "We could not confirm you are a person. Reload the page and try again."
     },
     "merge": {
       "metaTitle": "Merge PDF files online · OpenPDFEditor",
@@ -374,6 +383,23 @@
       "none": "None",
       "small": "Small",
       "big": "Large"
+    },
+    "dropWord": "Drop a Word document here",
+    "chooseWord": "Choose a Word file",
+    "privacyServer": "Your files are sent to our servers over an encrypted connection and deleted within an hour.",
+    "serverNotice": "This file is too large to handle on your device, so it will be processed on our servers and deleted within an hour.",
+    "server": {
+      "uploading": "Uploading… {percent}%",
+      "queued": "Waiting for a free server…",
+      "running": "Working on it…",
+      "downloading": "Getting your file…"
+    },
+    "wordToPdf": {
+      "metaTitle": "Word to PDF converter · OpenPDFEditor",
+      "title": "Word to PDF",
+      "subtitle": "Turn a Word document (DOCX, DOC, ODT or RTF) into a PDF that looks the same everywhere.",
+      "action": "Convert to PDF",
+      "done": "Your PDF is ready"
     }
   }
 }

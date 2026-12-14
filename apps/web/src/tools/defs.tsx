@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { CompressLevel, PageSize } from '@ope/pdf-ops';
 import { parsePageRanges } from '@ope/pdf-ops/ranges';
+import { SERVER_TOOLS } from '@ope/jobs';
 import { baseName, formatBytes, type Output, type ToolFile } from './files';
 import {
   Choice,
@@ -457,7 +458,23 @@ const jpgToPdf: ToolDef<ToPdfOpts> = {
   },
 };
 
-const TOOLS = { merge, split, organize, protect, unlock, pdfToJpg, jpgToPdf } as const;
+// ---------- Word to PDF (server) ----------
+
+const wordToPdf: ToolDef<null> = {
+  id: 'wordToPdf',
+  accept: 'word',
+  multiple: false,
+  server: 'always',
+  maxBytes: SERVER_TOOLS['word-to-pdf'].maxBytes,
+  initial: null,
+  async run(_client, files, _o, _t, remote) {
+    const f = first(files);
+    const [out] = await remote.job('word-to-pdf', {}, [{ name: f.name, bytes: f.bytes }]);
+    return { outputs: [pdf(`${baseName(f.name)}.pdf`, out!.bytes)], zipName: 'converted.zip' };
+  },
+};
+
+const TOOLS = { merge, split, organize, protect, unlock, pdfToJpg, jpgToPdf, wordToPdf } as const;
 
 /** The page for one tool (client side: tool definitions hold functions). */
 export function ToolPage({ id }: { id: ToolId }) {

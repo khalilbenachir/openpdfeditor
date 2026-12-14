@@ -222,7 +222,7 @@ Work:
 - `apps/worker`: BullMQ queues `fast`, `convert`, `ocr`; Word to PDF via LibreOffice headless in a sandboxed container (no network, read-only root, non-root user, CPU/memory/time limits).
 - Sweeper deleting inputs and outputs after 1 hour, plus an R2 lifecycle rule as backup.
 - Large-file fallback: browser tools can send their op list to the `fast` queue, which runs the same `pdf-ops`.
-- Docker Compose for local dev (Postgres, Redis, MinIO standing in for R2).
+- Docker Compose for local dev (Postgres, Redis, RustFS standing in for R2; the MinIO image is no longer on Docker Hub).
 
 Done when:
 - `docker compose up` then a Playwright test converts a `.docx` from the corpus to PDF end to end.

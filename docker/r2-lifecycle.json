@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "delete-job-files",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "jobs/" },
+      "Expiration": { "Days": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}

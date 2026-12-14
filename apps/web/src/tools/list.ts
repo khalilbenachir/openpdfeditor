@@ -10,4 +10,5 @@ export const TOOL_PAGES = [
   { id: 'jpgToPdf', slug: 'jpg-to-pdf', ns: 'tools.jpgToPdf' },
   { id: 'protect', slug: 'protect-pdf', ns: 'tools.protect' },
   { id: 'unlock', slug: 'unlock-pdf', ns: 'tools.unlock' },
+  { id: 'wordToPdf', slug: 'word-to-pdf', ns: 'tools.wordToPdf' },
 ] as const;

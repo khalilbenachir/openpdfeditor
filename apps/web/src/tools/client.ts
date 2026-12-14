@@ -3,10 +3,11 @@
  * when a tool page mounts, never on the landing pages.
  */
 import type { ToolCall, ToolHandlers, ToolName, ToolReply } from './protocol';
+import type { ServerErrorCode } from './server';
 
 /** Why a tool failed, as the page explains it. */
 export type ToolErrorCode =
-  'needs-password' | 'wrong-password' | 'not-pdf' | 'bad-image' | 'failed';
+  'needs-password' | 'wrong-password' | 'not-pdf' | 'bad-image' | 'failed' | ServerErrorCode;
 
 export class ToolError extends Error {
   constructor(
@@ -26,7 +27,15 @@ export function errorCode(message: string): ToolErrorCode {
   return 'failed';
 }
 
-export class ToolsClient {
+/** What a tool's run function calls: on the device (ToolsClient) or on the server (RemoteToolsClient). */
+export type ToolRunner = {
+  call<K extends ToolName>(
+    fn: K,
+    ...args: Parameters<ToolHandlers[K]>
+  ): Promise<ReturnType<ToolHandlers[K]>>;
+};
+
+export class ToolsClient implements ToolRunner {
   private worker: Worker;
   private nextId = 1;
   private pending = new Map<

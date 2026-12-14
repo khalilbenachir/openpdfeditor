@@ -16,6 +16,7 @@
     "e2e": "playwright test --trace off"
   },
   "dependencies": {
+    "@ope/jobs": "workspace:*",
     "@ope/pdf-ops": "workspace:*",
     "@ope/ui": "workspace:*",
     "fflate": "^0.8.4",

@@ -4,16 +4,28 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/index.js",
-    "dev": "tsx watch src/index.ts",
+    "build": "node build.mjs",
+    "start": "node --enable-source-maps dist/index.js",
+    "dev": "node build.mjs && node --enable-source-maps dist/index.js",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "INTEGRATION=1 vitest run"
   },
   "devDependencies": {
     "@ope/config": "workspace:*",
     "@types/node": "^24.0.0",
+    "docx": "^9.16.2",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.16"
+  },
+  "dependencies": {
+    "@ope/jobs": "workspace:*",
+    "@ope/pdf-ops": "workspace:*",
+    "bullmq": "^6.7.14",
+    "harfbuzzjs": "^1.6.4",
+    "ioredis": "^6.1.1",
+    "mupdf": "^1.28.6",
+    "zod": "^4.6.7"
   }
 }

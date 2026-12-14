@@ -12,22 +12,33 @@ import {
 } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@ope/ui';
-import { ToolError, ToolsClient, type ToolErrorCode } from './client';
+import { SERVER_TOOLS } from '@ope/jobs';
+import { ToolError, ToolsClient, type ToolErrorCode, type ToolRunner } from './client';
 import {
   bundle,
   formatBytes,
   isImage,
   isPdf,
+  isWord,
   newId,
   saveFile,
   toPdfImage,
   type Output,
   type ToolFile,
 } from './files';
+import { RemoteToolsClient, type ServerProgress } from './server';
 import { Thumb } from './Thumb';
 
 export type ToolId =
-  'merge' | 'split' | 'organize' | 'compress' | 'protect' | 'unlock' | 'pdfToJpg' | 'jpgToPdf';
+  | 'merge'
+  | 'split'
+  | 'organize'
+  | 'compress'
+  | 'protect'
+  | 'unlock'
+  | 'pdfToJpg'
+  | 'jpgToPdf'
+  | 'wordToPdf';
 
 export type ToolResult = {
   outputs: Output[];
@@ -46,12 +57,17 @@ export type OptionsProps<O> = {
 
 export type ToolDef<O> = {
   id: ToolId;
-  accept: 'pdf' | 'image';
+  accept: 'pdf' | 'image' | 'word';
   multiple: boolean;
   /** Files needed before the tool can run (default 1). */
   minFiles?: number;
-  /** Largest file (bytes) handled on the device. Larger files will go to the server (Phase 8). */
+  /**
+   * Largest file (bytes) handled on the device. Larger files go to the server
+   * (up to the server's limit), which runs the same pdf-ops call.
+   */
   maxBytes: number;
+  /** "always": a server tool (Word to PDF); `maxBytes` is then the server's limit. */
+  server?: 'always';
   initial: O;
   /** The options panel. */
   Options?: ComponentType<OptionsProps<O>>;
@@ -60,10 +76,11 @@ export type ToolDef<O> = {
   /** A message key under `tools.<id>` when the options are not ready, else null. */
   check?: (options: O, files: ToolFile[]) => string | null;
   run: (
-    client: ToolsClient,
+    client: ToolRunner,
     files: ToolFile[],
     options: O,
     t: (key: string, values?: Record<string, string | number>) => string,
+    remote: RemoteToolsClient,
   ) => Promise<ToolResult>;
 };
 
@@ -71,6 +88,25 @@ type Step = 'files' | 'working' | 'done';
 type PageError = ToolErrorCode | 'wrong-type' | 'too-big' | 'not-encrypted' | 'too-many';
 
 export const MB = 1_000_000;
+
+/** Largest file the server takes for the page tools. */
+const SERVER_MAX = SERVER_TOOLS['pdf-tool'].maxBytes;
+
+/**
+ * The device limit, which tests lower (localStorage "ope.deviceMaxBytes") to
+ * send small files through the server path.
+ */
+function deviceLimit(tool: { maxBytes: number }): number {
+  try {
+    const v = Number(window.localStorage.getItem('ope.deviceMaxBytes'));
+    if (v > 0) return Math.min(v, tool.maxBytes);
+  } catch {
+    /* storage blocked */
+  }
+  return tool.maxBytes;
+}
+
+const camel = (s: string) => s.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
 const iconBtn =
   'inline-flex h-9 w-9 items-center justify-center rounded-md text-black/70 hover:bg-black/5 disabled:opacity-30';
@@ -106,6 +142,7 @@ export const ICONS = {
   rotateRight: 'M11 3v3H8M10.5 6A5 5 0 1 0 12 9.5',
   lock: 'M4 7h8v6H4zM6 7V5a2 2 0 014 0v2',
   plus: 'M8 3v10M3 8h10',
+  doc: 'M4 2h5l3 3v9H4zM9 2v3h3M6 8h4M6 10.5h4',
 };
 
 export function IconButton({
@@ -148,7 +185,10 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
   const [error, setError] = useState<{ code: PageError; name?: string; text?: string } | null>(
     null,
   );
-  const [result, setResult] = useState<(ToolResult & { file: Output }) | null>(null);
+  const [result, setResult] = useState<(ToolResult & { file: Output; server: boolean }) | null>(
+    null,
+  );
+  const [progress, setProgress] = useState<ServerProgress | null>(null);
   const [adding, setAdding] = useState(false);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -178,13 +218,30 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
       const added: ToolFile[] = [];
       try {
         for (const file of tool.multiple ? picked : picked.slice(0, 1)) {
-          const ok = tool.accept === 'pdf' ? isPdf(file) : isImage(file);
+          const ok =
+            tool.accept === 'pdf'
+              ? isPdf(file)
+              : tool.accept === 'word'
+                ? isWord(file)
+                : isImage(file);
           if (!ok) {
             setError({ code: 'wrong-type', name: file.name });
             continue;
           }
-          if (file.size > tool.maxBytes) {
+          const max = tool.server === 'always' ? tool.maxBytes : SERVER_MAX;
+          if (file.size > max) {
             setError({ code: 'too-big', name: file.name });
+            continue;
+          }
+          // Too large for the device: the server runs the same tool.
+          const server = tool.server !== 'always' && file.size > deviceLimit(tool);
+          if (tool.accept === 'word') {
+            added.push({
+              id: newId(),
+              name: file.name,
+              bytes: new Uint8Array(await file.arrayBuffer()),
+              kind: 'word',
+            });
             continue;
           }
           if (tool.accept === 'image') {
@@ -196,6 +253,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
                 bytes,
                 kind: 'image',
                 url: URL.createObjectURL(file),
+                server,
               });
             } catch {
               setError({ code: 'bad-image', name: file.name });
@@ -208,7 +266,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
             setError({ code: 'not-pdf', name: file.name });
             continue;
           }
-          const f: ToolFile = { id: newId(), name: file.name, bytes, kind: 'pdf' };
+          const f: ToolFile = { id: newId(), name: file.name, bytes, kind: 'pdf', server };
           if (info.status === 'ok') {
             Object.assign(f, { pages: info.pages, sizes: info.sizes, encrypted: info.encrypted });
             await client.call('load', f.id, bytes);
@@ -254,23 +312,34 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
       return next;
     });
 
+  const onServer = tool.server === 'always' || files.some((f) => f.server);
+
   const run = async () => {
     if (!client) return;
     setError(null);
     setStep('working');
+    const remote = new RemoteToolsClient(setProgress);
     try {
-      const r = await tool.run(client, files, options, (k, v) => tt(k, v));
+      const r = await tool.run(
+        onServer ? remote : client,
+        files,
+        options,
+        (k, v) => tt(k, v),
+        remote,
+      );
       if (!r.outputs.length) {
         setStep('files');
         setError({ code: 'failed', text: r.summary });
         return;
       }
-      setResult({ ...r, file: bundle(r.outputs, r.zipName) });
+      setResult({ ...r, file: bundle(r.outputs, r.zipName), server: onServer });
       setStep('done');
     } catch (e) {
       console.error(e);
       setStep('files');
       setError({ code: e instanceof ToolError ? e.code : 'failed' });
+    } finally {
+      setProgress(null);
     }
   };
 
@@ -291,14 +360,28 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
   const errorText = (code: PageError, name?: string) => {
     switch (code) {
       case 'wrong-type':
-        return t(tool.accept === 'pdf' ? 'errors.notPdfType' : 'errors.notImageType', {
-          name: name ?? '',
-        });
+        return t(
+          tool.accept === 'pdf'
+            ? 'errors.notPdfType'
+            : tool.accept === 'word'
+              ? 'errors.notWordType'
+              : 'errors.notImageType',
+          { name: name ?? '' },
+        );
       case 'too-big':
         return t('errors.tooBig', {
           name: name ?? '',
-          limit: formatBytes(tool.maxBytes, locale),
+          limit: formatBytes(tool.server === 'always' ? tool.maxBytes : SERVER_MAX, locale),
         });
+      case 'rate-limited':
+      case 'busy':
+      case 'server-too-big':
+      case 'server-down':
+      case 'convert-failed':
+      case 'timeout':
+      case 'too-many-pages':
+      case 'captcha':
+        return t(`errors.${camel(code)}`);
       case 'not-pdf':
         return t('errors.notPdf', { name: name ?? '' });
       case 'bad-image':
@@ -314,7 +397,9 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
   const accept =
     tool.accept === 'pdf'
       ? 'application/pdf,.pdf'
-      : 'image/*,.jpg,.jpeg,.png,.gif,.bmp,.webp,.tif,.tiff';
+      : tool.accept === 'word'
+        ? '.docx,.doc,.odt,.rtf'
+        : 'image/*,.jpg,.jpeg,.png,.gif,.bmp,.webp,.tif,.tiff';
   const fileInput = (
     <input
       ref={inputRef}
@@ -332,8 +417,15 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
     />
   );
   const chooseLabel = t(
-    tool.accept === 'image' ? 'chooseImages' : tool.multiple ? 'choosePdfs' : 'choosePdf',
+    tool.accept === 'image'
+      ? 'chooseImages'
+      : tool.accept === 'word'
+        ? 'chooseWord'
+        : tool.multiple
+          ? 'choosePdfs'
+          : 'choosePdf',
   );
+  const privacy = t(onServer || result?.server ? 'privacyServer' : 'privacy');
   const errorLine = error && (
     <p role="alert" className="font-semibold text-red-700">
       {error.text ?? errorText(error.code, error.name)}
@@ -376,7 +468,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
             </button>
           </div>
         </div>
-        <p className="text-center text-sm text-black/60">{t('privacy')}</p>
+        <p className="text-center text-sm text-black/60">{privacy}</p>
       </main>
     );
   }
@@ -407,7 +499,15 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
           ) : (
             <>
               <p className="font-semibold">
-                {t(tool.accept === 'image' ? 'dropImages' : tool.multiple ? 'dropPdfs' : 'dropPdf')}
+                {t(
+                  tool.accept === 'image'
+                    ? 'dropImages'
+                    : tool.accept === 'word'
+                      ? 'dropWord'
+                      : tool.multiple
+                        ? 'dropPdfs'
+                        : 'dropPdf',
+                )}
               </p>
               <p className="text-sm text-black/60">{t('or')}</p>
               <Button onClick={() => inputRef.current?.click()} disabled={!ready}>
@@ -418,7 +518,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
           {fileInput}
         </div>
         {errorLine}
-        <p className="text-sm text-black/60">{t('privacy')}</p>
+        <p className="text-sm text-black/60">{privacy}</p>
       </main>
     );
   }
@@ -500,6 +600,11 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
           className="flex h-fit flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/10 lg:sticky lg:top-6"
         >
           {Options && <Options {...props} />}
+          {tool.server !== 'always' && onServer && (
+            <p className="rounded-lg bg-brand-blue/5 p-3 text-sm" data-testid="server-notice">
+              {t('serverNotice')}
+            </p>
+          )}
           {problem && <p className="text-sm text-black/70">{problem}</p>}
           {errorLine}
           <Button
@@ -510,11 +615,17 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
             {working ? t('working') : tt('action')}
           </Button>
           {working && (
-            <p role="status" className="sr-only">
-              {t('working')}
+            <p
+              role="status"
+              className={progress ? 'text-center text-sm text-black/70' : 'sr-only'}
+              data-testid="work-status"
+            >
+              {progress
+                ? t(`server.${progress.stage}`, { percent: progress.percent ?? 0 })
+                : t('working')}
             </p>
           )}
-          <p className="text-xs text-black/60">{t('privacy')}</p>
+          <p className="text-xs text-black/60">{privacy}</p>
         </aside>
       </div>
     </main>
@@ -592,6 +703,8 @@ function FileList({
             <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-black/5">
               {f.kind === 'image' && f.url ? (
                 <img src={f.url} alt="" className="max-h-16 max-w-14 object-contain" />
+              ) : f.kind === 'word' ? (
+                <Icon d={ICONS.doc} />
               ) : f.locked ? (
                 <Icon d={ICONS.lock} />
               ) : (

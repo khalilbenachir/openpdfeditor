@@ -239,11 +239,20 @@
     "errors": {
       "notPdfType": "{name} não é um PDF.",
       "notImageType": "{name} não é uma imagem.",
-      "tooBig": "{name} tem mais de {limit}, o máximo que processamos no seu dispositivo por enquanto.",
+      "tooBig": "{name} passa de {limit}, o máximo que conseguimos processar.",
       "notPdf": "{name} não é um PDF que possamos abrir.",
       "badImage": "{name} não é uma imagem que possamos ler.",
       "password": "Um arquivo precisa primeiro da senha.",
-      "failed": "Algo deu errado. Tente novamente."
+      "failed": "Algo deu errado. Tente novamente.",
+      "notWordType": "{name} não é um documento do Word (.docx, .doc, .odt ou .rtf).",
+      "rateLimited": "Você processou muitos arquivos nos nossos servidores nesta hora. Tente novamente mais tarde.",
+      "busy": "Nossos servidores estão muito ocupados agora. Tente novamente mais tarde.",
+      "serverTooBig": "Estes arquivos são grandes demais para os nossos servidores.",
+      "serverDown": "Não conseguimos acessar nossos servidores. Verifique sua conexão e tente novamente.",
+      "convertFailed": "Não conseguimos converter este documento. Ele pode estar danificado ou em um formato que não sabemos ler.",
+      "timeout": "Este arquivo demorou demais para ser processado. Tente um arquivo menor.",
+      "tooManyPages": "Este arquivo tem páginas demais para ser processado.",
+      "captcha": "Não conseguimos confirmar que você é uma pessoa. Recarregue a página e tente novamente."
     },
     "merge": {
       "metaTitle": "Juntar arquivos PDF online · OpenPDFEditor",
@@ -374,6 +383,23 @@
       "none": "Nenhuma",
       "small": "Pequena",
       "big": "Grande"
+    },
+    "dropWord": "Solte aqui um documento do Word",
+    "chooseWord": "Escolher um arquivo do Word",
+    "privacyServer": "Seus arquivos são enviados aos nossos servidores por uma conexão criptografada e excluídos em até uma hora.",
+    "serverNotice": "Este arquivo é grande demais para o seu dispositivo, então será processado nos nossos servidores e excluído em até uma hora.",
+    "server": {
+      "uploading": "Enviando… {percent}%",
+      "queued": "Aguardando um servidor livre…",
+      "running": "Processando…",
+      "downloading": "Baixando seu arquivo…"
+    },
+    "wordToPdf": {
+      "metaTitle": "Converter Word em PDF online · OpenPDFEditor",
+      "title": "Word para PDF",
+      "subtitle": "Transforme um documento do Word (DOCX, DOC, ODT ou RTF) em um PDF que fica igual em qualquer lugar.",
+      "action": "Converter em PDF",
+      "done": "Seu PDF está pronto"
     }
   }
 }

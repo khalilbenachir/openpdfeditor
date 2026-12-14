@@ -239,11 +239,20 @@
     "errors": {
       "notPdfType": "{name} is geen PDF.",
       "notImageType": "{name} is geen afbeelding.",
-      "tooBig": "{name} is groter dan {limit}, het maximum dat we nu op je apparaat kunnen verwerken.",
+      "tooBig": "{name} is groter dan {limit}, het maximum dat we aankunnen.",
       "notPdf": "{name} is geen PDF die we kunnen openen.",
       "badImage": "{name} is geen afbeelding die we kunnen lezen.",
       "password": "Een bestand heeft eerst zijn wachtwoord nodig.",
-      "failed": "Er ging iets mis. Probeer het opnieuw."
+      "failed": "Er ging iets mis. Probeer het opnieuw.",
+      "notWordType": "{name} is geen Word-document (.docx, .doc, .odt of .rtf).",
+      "rateLimited": "Je hebt dit uur veel bestanden via onze servers verwerkt. Probeer het later opnieuw.",
+      "busy": "Onze servers zijn nu erg druk. Probeer het later opnieuw.",
+      "serverTooBig": "Deze bestanden zijn te groot voor onze servers.",
+      "serverDown": "We konden onze servers niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+      "convertFailed": "We konden dit document niet omzetten. Het is misschien beschadigd of in een indeling die we niet kunnen lezen.",
+      "timeout": "Het verwerken van dit bestand duurde te lang. Probeer een kleiner bestand.",
+      "tooManyPages": "Dit bestand heeft te veel pagina’s om te verwerken.",
+      "captcha": "We konden niet bevestigen dat je een persoon bent. Laad de pagina opnieuw en probeer het nog eens."
     },
     "merge": {
       "metaTitle": "PDF-bestanden online samenvoegen · OpenPDFEditor",
@@ -374,6 +383,23 @@
       "none": "Geen",
       "small": "Klein",
       "big": "Groot"
+    },
+    "dropWord": "Sleep hier een Word-document naartoe",
+    "chooseWord": "Kies een Word-bestand",
+    "privacyServer": "Je bestanden gaan via een versleutelde verbinding naar onze servers en worden binnen een uur verwijderd.",
+    "serverNotice": "Dit bestand is te groot voor je apparaat. Het wordt op onze servers verwerkt en binnen een uur verwijderd.",
+    "server": {
+      "uploading": "Uploaden… {percent}%",
+      "queued": "Wachten op een vrije server…",
+      "running": "Bezig…",
+      "downloading": "Je bestand ophalen…"
+    },
+    "wordToPdf": {
+      "metaTitle": "Word naar PDF omzetten · OpenPDFEditor",
+      "title": "Word naar PDF",
+      "subtitle": "Zet een Word-document (DOCX, DOC, ODT of RTF) om in een PDF die er overal hetzelfde uitziet.",
+      "action": "Omzetten naar PDF",
+      "done": "Je PDF is klaar"
     }
   }
 }

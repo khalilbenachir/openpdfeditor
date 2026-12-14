@@ -1,11 +1,13 @@
-/** Files picked on a tool page, and what the page gives back. Nothing here leaves the device. */
+/** Files picked on a tool page, and what the page gives back. */
 import { zipSync } from 'fflate';
 
 export type ToolFile = {
   id: string;
   name: string;
   bytes: Uint8Array;
-  kind: 'pdf' | 'image';
+  kind: 'pdf' | 'image' | 'word';
+  /** Too large for the device: the tool runs on the server. */
+  server?: boolean;
   /** PDFs: page count and page sizes, once the file is open. */
   pages?: number;
   sizes?: [number, number][];
@@ -28,6 +30,7 @@ export const newId = () => `f${Date.now().toString(36)}${(counter++).toString(36
 export const baseName = (name: string) => name.replace(/\.[^./\\]+$/, '') || 'file';
 
 export const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+export const isWord = (f: File) => /\.(docx|doc|odt|rtf)$/i.test(f.name);
 export const isImage = (f: File) =>
   f.type.startsWith('image/') || /\.(jpe?g|png|gif|bmp|webp|tiff?|avif)$/i.test(f.name);
 
