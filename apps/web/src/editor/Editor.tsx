@@ -56,6 +56,10 @@ type Props = {
   initial: EditorDoc;
   password?: string;
   onClose: () => void;
+  /** Tools shown in the tool rail (all by default). The Sign tool shows only the signing ones. */
+  tools?: readonly Tool[];
+  /** Added to the downloaded file name ("-edited" by default). */
+  suffix?: string;
 };
 
 const DEFAULT_STYLE: Style = {
@@ -138,6 +142,8 @@ export function Editor({
   initial,
   password,
   onClose,
+  tools: shownTools,
+  suffix = '-edited',
 }: Props) {
   const t = useTranslations('editPdf.viewer');
   const te = useTranslations('editPdf.editor');
@@ -470,7 +476,7 @@ export function Editor({
       );
       const a = document.createElement('a');
       a.href = url;
-      a.download = fileName.replace(/\.pdf$/i, '') + '-edited.pdf';
+      a.download = fileName.replace(/\.pdf$/i, '') + suffix + '.pdf';
       document.body.append(a);
       a.click();
       a.remove();
@@ -783,32 +789,34 @@ export function Editor({
             aria-orientation="vertical"
             className="flex w-14 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-e border-black/10 bg-white py-2"
           >
-            {TOOLS.map(({ id, icon }) => (
-              <button
-                key={id}
-                type="button"
-                className={`${btn} ${tool === id ? 'bg-brand-blue/10 text-brand-blue ring-1 ring-brand-blue' : ''}`}
-                aria-pressed={tool === id}
-                aria-label={te(`toolNames.${id}`)}
-                data-tip={te(`toolNames.${id}`)}
-                data-tip-side="end"
-                onClick={(e) => chooseTool(id, e)}
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+            {TOOLS.filter(({ id }) => !shownTools || shownTools.includes(id)).map(
+              ({ id, icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`${btn} ${tool === id ? 'bg-brand-blue/10 text-brand-blue ring-1 ring-brand-blue' : ''}`}
+                  aria-pressed={tool === id}
+                  aria-label={te(`toolNames.${id}`)}
+                  data-tip={te(`toolNames.${id}`)}
+                  data-tip-side="end"
+                  onClick={(e) => chooseTool(id, e)}
                 >
-                  {icon}
-                </svg>
-              </button>
-            ))}
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    {icon}
+                  </svg>
+                </button>
+              ),
+            )}
             <input
               ref={imageInput}
               type="file"

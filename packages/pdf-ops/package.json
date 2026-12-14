@@ -10,7 +10,8 @@
     "./node": "./src/node.ts",
     "./fonts/*": "./fonts/*",
     "./view": "./src/view.ts",
-    "./sfnt": "./src/sfnt.ts"
+    "./sfnt": "./src/sfnt.ts",
+    "./ranges": "./src/ranges.ts"
   },
   "scripts": {
     "lint": "eslint .",

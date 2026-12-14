@@ -6,6 +6,7 @@ import { Button } from '@ope/ui';
 import { Editor } from '@/editor/Editor';
 import { fileId, getDraft, latestDraft, type Draft } from '@/editor/drafts';
 import { initialDoc, type EditorDoc } from '@/editor/model';
+import type { Tool } from '@/editor/context';
 import { PdfEngine } from './engine';
 
 type Loaded = {
@@ -24,9 +25,26 @@ type State =
   | { step: 'restore'; file: Loaded; draft: Draft }
   | { step: 'edit'; file: Loaded; session: number };
 
-/** The /edit-pdf tool: pick a file, unlock it if needed, then view it. Files never leave the device. */
-export function EditPdfApp() {
+/** The signing tools: signature, initials, text, date and marks. */
+const SIGN_TOOLS: readonly Tool[] = [
+  'select',
+  'sign',
+  'initials',
+  'text',
+  'date',
+  'check',
+  'cross',
+];
+
+/**
+ * The /edit-pdf tool (and /sign-pdf, the same editor with only the signing tools):
+ * pick a file, unlock it if needed, then edit it. Files never leave the device.
+ */
+export function EditPdfApp({ mode = 'edit' }: { mode?: 'edit' | 'sign' }) {
   const t = useTranslations('editPdf');
+  const tm = useTranslations(mode === 'sign' ? 'signPdf' : 'editPdf');
+  // Sign drafts are kept apart from Edit PDF drafts of the same file.
+  const prefix = mode === 'sign' ? 'sign:' : '';
   const [engine, setEngine] = useState<PdfEngine | null>(null);
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<State>({ step: 'pick' });
@@ -37,10 +55,10 @@ export function EditPdfApp() {
   // Offer to continue the last draft on this device (after a reload, for example).
   useEffect(() => {
     if (state.step !== 'pick') return;
-    latestDraft()
+    latestDraft(prefix)
       .then((d) => setResume(d ?? null))
       .catch(() => setResume(null));
-  }, [state.step]);
+  }, [state.step, prefix]);
 
   // Start the worker (and download the WASM) as soon as the tool page opens.
   useEffect(() => {
@@ -58,7 +76,7 @@ export function EditPdfApp() {
         await engine.ready;
         const result = await engine.open(bytes, password);
         if (result.status === 'ok') {
-          const id = restore?.id ?? (await fileId(bytes));
+          const id = restore?.id ?? prefix + (await fileId(bytes));
           const file: Loaded = {
             name,
             bytes,
@@ -94,7 +112,7 @@ export function EditPdfApp() {
         setState({ step: 'pick', error: 'failed' });
       }
     },
-    [engine],
+    [engine, prefix],
   );
 
   const openFile = useCallback(
@@ -125,6 +143,8 @@ export function EditPdfApp() {
         initial={f.doc}
         password={f.password}
         onClose={() => setState({ step: 'pick' })}
+        tools={mode === 'sign' ? SIGN_TOOLS : undefined}
+        suffix={mode === 'sign' ? '-signed' : '-edited'}
       />
     );
   }
@@ -210,8 +230,8 @@ export function EditPdfApp() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">{t('title')}</h1>
-        <p className="text-lg text-black/70">{t('subtitle')}</p>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight">{tm('title')}</h1>
+        <p className="text-lg text-black/70">{tm('subtitle')}</p>
       </div>
       <div
         onDragOver={(e) => {

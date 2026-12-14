@@ -15,6 +15,7 @@ Each executor: read the plan fully before starting, honour its STOP conditions, 
 | 005  | Edit PDF, Add mode (editor shell, add tools, sign, pages, undo, autosave, download) | 4 | P1 | L | 004 | DONE |
 | 006  | Edit PDF, existing text (blocks, change, move, delete, Arabic, font notice, scans) | 5 | P1 | L | 005 | DONE |
 | 007  | Edit PDF, images, forms and notes (existing images, fill and flatten, sticky notes) | 6 | P1 | L | 006 | DONE |
+| 008  | Page tools (merge, split, organize, compress, protect, unlock, PDF to JPG, JPG to PDF, sign) | 7 | P1 | L | 007 | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 

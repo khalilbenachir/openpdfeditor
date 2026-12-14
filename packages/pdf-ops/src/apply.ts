@@ -3,6 +3,7 @@
  * Runs unchanged in Node (workers) and in a browser Web Worker.
  */
 import * as mupdf from 'mupdf';
+import { PdfOpsError } from './errors';
 import { embeddedFontFile, fontInfo } from './blocks';
 import { coverage, postscriptName } from './sfnt';
 import {
@@ -73,15 +74,7 @@ export type OpReport = {
 
 export type ApplyResult = { pdf: Uint8Array; reports: OpReport[] };
 
-export class PdfOpsError extends Error {
-  constructor(
-    message: string,
-    readonly opIndex?: number,
-  ) {
-    super(message);
-    this.name = 'PdfOpsError';
-  }
-}
+export { PdfOpsError };
 
 type CharInfo = {
   c: string;

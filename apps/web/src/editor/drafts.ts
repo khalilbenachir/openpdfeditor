@@ -63,9 +63,12 @@ export const getDraft = (id: string) =>
 export const deleteDraft = (id: string) => tx('drafts', 'readwrite', (s) => s.delete(id));
 
 /** The most recently saved draft, for "Continue where you left off". */
-export async function latestDraft(): Promise<Draft | undefined> {
+/** The newest draft whose id starts with `prefix` ("sign:" for the Sign tool, "" for Edit PDF). */
+export async function latestDraft(prefix = ''): Promise<Draft | undefined> {
   const all = await tx<Draft[]>('drafts', 'readonly', (s) => s.getAll());
-  return all.sort((a, b) => b.savedAt - a.savedAt)[0];
+  return all
+    .filter((d) => (prefix ? d.id.startsWith(prefix) : !d.id.includes(':')))
+    .sort((a, b) => b.savedAt - a.savedAt)[0];
 }
 
 export type SavedSignature = {

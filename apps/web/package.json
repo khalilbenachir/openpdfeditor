@@ -18,11 +18,12 @@
   "dependencies": {
     "@ope/pdf-ops": "workspace:*",
     "@ope/ui": "workspace:*",
+    "fflate": "^0.8.4",
+    "mupdf": "^1.28.6",
     "next": "^16.5.1",
     "next-intl": "^4.17.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "mupdf": "^1.28.6"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@ope/config": "workspace:*",

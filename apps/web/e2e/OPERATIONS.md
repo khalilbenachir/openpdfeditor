@@ -21,3 +21,11 @@ Every operation needs an E2E test that opens a real corpus PDF, performs the act
 | Images in the file: move, resize, rotate, delete, replace, cropped image                                      | `editor/pdf-images.spec.ts` | PASS (chromium, mobile)                             |
 | Forms: fill text and check boxes, flatten                                                                     | `editor/forms.spec.ts`    | PASS (chromium, mobile)                              |
 | Sticky note (comment), hover labels on icon buttons                                                           | `editor/notes.spec.ts`    | PASS (chromium, mobile; hover skipped on the phone)  |
+| Merge: order, remove, locked file, not a PDF | `tools/merge.spec.ts` | PASS (chromium, mobile) |
+| Split: by ranges, ranges in one file, every N pages, by size | `tools/split.spec.ts` | PASS (chromium, mobile) |
+| Organize: move, rotate, delete, blank page, rotate all, reset | `tools/organize.spec.ts` | PASS (chromium, mobile) |
+| Compress: extreme, recommended, low | `tools/compress.spec.ts` | PASS (chromium, mobile) |
+| Protect and Unlock | `tools/protect.spec.ts` | PASS (chromium, mobile) |
+| PDF to JPG: pages (normal, high), pictures in the PDF | `tools/pdf-to-jpg.spec.ts` | PASS (chromium, mobile) |
+| JPG to PDF: fit, A4 with margin, Letter portrait, not an image | `tools/jpg-to-pdf.spec.ts` | PASS (chromium, mobile) |
+| Sign PDF (signing tools only) | `tools/sign.spec.ts` | PASS (chromium, mobile) |
