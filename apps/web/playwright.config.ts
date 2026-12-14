@@ -10,6 +10,14 @@ const port = 3100;
 const server = !!process.env.E2E_SERVER;
 const serverOnly = /\/server\//;
 
+/**
+ * With E2E_ACCOUNTS=1 (the API running with the fake payment provider, see
+ * e2e/OPERATIONS.md), only the accounts and billing tests run: they switch the
+ * paywall for the whole site, so nothing else may run beside them.
+ */
+const accounts = !!process.env.E2E_ACCOUNTS;
+const accountsOnly = /\/account\//;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -17,33 +25,41 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${port}` },
-  testIgnore: server ? undefined : serverOnly,
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    ...(server
-      ? [
-          {
-            name: 'chromium-server',
-            testMatch: /\/tools\/.*\.spec\.ts/,
-            use: {
-              ...devices['Desktop Chrome'],
-              storageState: {
-                cookies: [],
-                origins: [
-                  {
-                    origin: `http://localhost:${port}`,
-                    localStorage: [{ name: 'ope.deviceMaxBytes', value: '1' }],
+  testIgnore: accounts ? undefined : server ? accountsOnly : [serverOnly, accountsOnly],
+  projects: accounts
+    ? [
+        {
+          name: 'accounts',
+          testMatch: /\/account\/.*\.spec\.ts/,
+          use: { ...devices['Desktop Chrome'] },
+        },
+      ]
+    : [
+        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+        { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        { name: 'mobile', use: { ...devices['Pixel 7'] } },
+        ...(server
+          ? [
+              {
+                name: 'chromium-server',
+                testMatch: /\/tools\/.*\.spec\.ts/,
+                use: {
+                  ...devices['Desktop Chrome'],
+                  storageState: {
+                    cookies: [],
+                    origins: [
+                      {
+                        origin: `http://localhost:${port}`,
+                        localStorage: [{ name: 'ope.deviceMaxBytes', value: '1' }],
+                      },
+                    ],
                   },
-                ],
+                },
               },
-            },
-          },
-        ]
-      : []),
-  ],
+            ]
+          : []),
+      ],
   webServer: {
     command: `pnpm start --port ${port}`,
     url: `http://localhost:${port}/en`,

@@ -26,6 +26,9 @@ import {
   type Output,
   type ToolFile,
 } from './files';
+import { isDenial } from '@ope/billing';
+import { usePaywall } from '@/account/Paywall';
+import { SaveToFiles } from '@/account/SaveToFiles';
 import { RemoteToolsClient, type ServerProgress } from './server';
 import { Thumb } from './Thumb';
 
@@ -175,6 +178,7 @@ export function IconButton({
 /** One tool page: pick files, set options, run on the device, download. */
 export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
   const t = useTranslations('tools');
+  const paywall = usePaywall();
   const tt = useTranslations(`tools.${tool.id}`);
   const locale = useLocale();
   const [client, setClient] = useState<ToolsClient | null>(null);
@@ -317,6 +321,12 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
   const run = async () => {
     if (!client) return;
     setError(null);
+    // On the device the paywall is asked here; a server job is checked by the API.
+    if (
+      !onServer &&
+      !(await paywall.gate(tool.id, Math.max(0, ...files.map((f) => f.bytes.length))))
+    )
+      return;
     setStep('working');
     const remote = new RemoteToolsClient(setProgress);
     try {
@@ -337,6 +347,10 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
     } catch (e) {
       console.error(e);
       setStep('files');
+      if (e instanceof ToolError && e.code === 'paywall') {
+        paywall.show(isDenial(e.message) ? e.message : 'upgrade');
+        return;
+      }
       setError({ code: e instanceof ToolError ? e.code : 'failed' });
     } finally {
       setProgress(null);
@@ -448,6 +462,14 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
           <Button className="mx-auto min-w-48 text-lg" onClick={() => saveFile(result.file)}>
             {t('download')}
           </Button>
+          <SaveToFiles
+            className="justify-center"
+            get={async () => ({
+              name: result.file.name,
+              bytes: result.file.bytes,
+              type: result.file.mime,
+            })}
+          />
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
@@ -543,6 +565,7 @@ export function ToolApp<O>({ tool }: { tool: ToolDef<O> }) {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
+      {paywall.dialog}
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-extrabold tracking-tight">{tt('title')}</h1>
         <p className="text-black/70">{tt('subtitle')}</p>

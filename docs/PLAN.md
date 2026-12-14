@@ -256,9 +256,9 @@ Done when:
 **Goal:** people can sign in and pay, and one setting switches the site from the free window to paid plans. This must be finished before launch, because the free window is short.
 
 Work:
-- Accounts: email magic link + Google via Auth.js, `users` and `sessions` tables in Postgres. Drafts and saved files belong to the user (drafts are the same op list).
+- Accounts: email magic link + Google, `users` and `sessions` tables in Postgres. (Built in the NestJS API instead of Auth.js, so the API, which checks plans, owns the session; see plans/011.) Drafts and saved files belong to the user (drafts are the same op list).
 - Plans and limits in one config file (`packages/billing/src/plans.ts`): plan names, prices, monthly limits (for example files per day, max file size, server jobs per month). Keep prices out of code paths so they can change without a release.
-- Checkout and subscriptions through a payment provider, with a webhook in `apps/api` that updates the user's plan. Prefer a merchant of record (Paddle or Lemon Squeezy) so sales tax and VAT are handled for you; Stripe is the alternative if you handle tax yourself. Decide before starting this phase.
+- Checkout and subscriptions through a payment provider, with a webhook in `apps/api` that updates the user's plan. Prefer a merchant of record (Paddle or Lemon Squeezy) so sales tax and VAT are handled for you; Stripe is the alternative if you handle tax yourself. Decided 2026-12-14: Paddle.
 - Entitlement check in one place: browser tools ask "can this user download?" before applying the op list; server jobs check the same rule in the API.
 - `PAYWALL_MODE` setting with three values: `off` (free window, everything open), `soft` (banner with the end date), `on` (limits enforced). Switching needs no deploy.
 - Pricing page and account page (plan, invoices, cancel). Use "[YOUR PRICE]" placeholders in designs until prices are decided.

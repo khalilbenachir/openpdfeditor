@@ -46,6 +46,8 @@ export const API_ERRORS = [
   'not-found',
   'not-uploaded',
   'wrong-state',
+  /** The paywall refused it; `message` is the reason (sign-in, upgrade, ...). */
+  'paywall',
 ] as const;
 export type ApiError = (typeof API_ERRORS)[number];
 

@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
+    "settings": "node dist/settings-cli.js",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch dist/main.js",
     "lint": "eslint .",
     "typecheck": "tsc",
@@ -15,10 +16,12 @@
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
+    "@ope/billing": "workspace:*",
     "@ope/jobs": "workspace:*",
     "bullmq": "^6.7.14",
     "express": "^5.3.0",
     "ioredis": "^6.1.1",
+    "nodemailer": "^10.6.6",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -29,6 +32,7 @@
     "@swc/core": "^1.16.30",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
     "unplugin-swc": "^2.0.0"

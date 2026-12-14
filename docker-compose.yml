@@ -77,6 +77,14 @@ services:
       <<: *env
       S3_CREATE_BUCKET: '1'
       PORT: '4000'
+      # Accounts and billing on a development computer: sign-in links are
+      # printed to the log, and checkout is the fake provider's test page.
+      WEB_URL: ${WEB_URL:-http://localhost:3000}
+      API_PUBLIC_URL: http://localhost:4000
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-fake}
+      DEV_OUTBOX: ${DEV_OUTBOX:-0}
+      SETTINGS_CACHE_MS: ${SETTINGS_CACHE_MS:-15000}
+      PAYWALL_MODE: ${PAYWALL_MODE:-off}
     ports: ['4000:4000']
     depends_on:
       postgres: { condition: service_healthy }

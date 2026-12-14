@@ -13,6 +13,7 @@ const STATUS: Record<ApiError, number> = {
   'not-found': 404,
   'not-uploaded': 409,
   'wrong-state': 409,
+  paywall: 402,
 };
 
 /** An API refusal with a code the web app turns into a message. */

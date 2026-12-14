@@ -10,7 +10,9 @@ import {
   type ServerTool,
 } from '@ope/jobs';
 import { inputKey, type JobRow, type QueueJobData, type StoredFile } from '@ope/jobs/server';
+import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
+import { EntitlementsService } from '../accounts/entitlements.service';
 import { Services } from '../services';
 import { fail } from './errors';
 import { LimitsService } from './limits.service';
@@ -40,10 +42,12 @@ export class JobsService {
     private readonly s: Services,
     private readonly limits: LimitsService,
     private readonly turnstile: TurnstileService,
+    private readonly entitlements: EntitlementsService,
   ) {}
 
   /** Checks the request, counts it against the limits, and hands out upload links. */
-  async create(body: unknown, ip: string): Promise<CreateJobResponse> {
+  async create(body: unknown, req: Request): Promise<CreateJobResponse> {
+    const ip = req.ip ?? 'unknown';
     const parsed = createJobBody.safeParse(body);
     if (!parsed.success) throw fail('bad-request', parsed.error.issues[0]?.message);
     const { tool, files, turnstileToken } = parsed.data;
@@ -68,6 +72,12 @@ export class JobsService {
     await this.turnstile.check(turnstileToken, ip);
     const ipHash = this.limits.ipHash(ip);
     await this.limits.take(ipHash);
+    // The same rule the browser tools ask before a download; counts the job when it passes.
+    const d = await this.entitlements.use(req, {
+      maxBytes: Math.max(...files.map((f) => f.size)),
+      server: true,
+    });
+    if (!d.ok) throw fail('paywall', d.reason);
 
     const id = randomUUID();
     const inputs: StoredFile[] = files.map((f, i) => ({

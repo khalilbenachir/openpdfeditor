@@ -27,7 +27,7 @@ export class JobsController {
   @Post()
   @HttpCode(201)
   create(@Body() body: unknown, @Req() req: Request): Promise<CreateJobResponse> {
-    return this.jobs.create(body, req.ip ?? 'unknown');
+    return this.jobs.create(body, req);
   }
 
   /** Step 2: after the uploads. */

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { openPdf } from '../helpers/pdf';
-import { PAGES } from './pages';
+import { PAGES, PRIVATE_PAGES } from './pages';
 
 /** WCAG 2.2 AA (and the A and 2.0/2.1 rules it includes). */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
@@ -23,7 +23,7 @@ test.describe('axe: zero WCAG 2.2 AA violations', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium only');
 
   for (const locale of ['en', 'ar']) {
-    for (const path of PAGES) {
+    for (const path of [...PAGES, ...PRIVATE_PAGES]) {
       test(`/${locale}${path}`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(`/${locale}${path}`);

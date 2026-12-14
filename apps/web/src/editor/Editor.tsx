@@ -44,6 +44,8 @@ import { PageCanvas, clickItem } from './PageCanvas';
 import { PagePanel } from './PagePanel';
 import { PropertiesPanel } from './PropertiesPanel';
 import { SignatureDialog } from './SignatureDialog';
+import { usePaywall } from '@/account/Paywall';
+import { SaveToFiles } from '@/account/SaveToFiles';
 
 type Props = {
   engine: PdfEngine;
@@ -159,6 +161,9 @@ export function Editor({
     kind: 'busy' | 'error' | 'done' | 'info';
     text: string;
   } | null>(null);
+  const paywall = usePaywall();
+  /** The last downloaded file, for "Save to my files". */
+  const [lastOut, setLastOut] = useState<Uint8Array | null>(null);
   const [showPages, setShowPages] = useState(true);
   const [showProps, setShowProps] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -467,10 +472,13 @@ export function Editor({
   // ----- download -----
   const download = async () => {
     setEditingState(null);
+    // The paywall is asked before the changes are applied.
+    if (!(await paywall.gate('edit', bytes.byteLength))) return;
     setStatus({ kind: 'busy', text: te('download.busy') });
     try {
       const { ops, assets } = toOps(doc, pageCount, realFontBytes);
       const { pdf } = await engine.apply(ops, assets, password);
+      setLastOut(pdf);
       const url = URL.createObjectURL(
         new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),
       );
@@ -779,8 +787,19 @@ export function Editor({
             data-testid="editor-status"
           >
             {status.text}
+            {status.kind === 'done' && lastOut && (
+              <SaveToFiles
+                className="ms-3"
+                get={async () => ({
+                  name: fileName.replace(/\.pdf$/i, '') + suffix + '.pdf',
+                  bytes: lastOut,
+                  type: 'application/pdf',
+                })}
+              />
+            )}
           </p>
         )}
+        {paywall.dialog}
 
         <div className="relative flex min-h-0 flex-1">
           <div

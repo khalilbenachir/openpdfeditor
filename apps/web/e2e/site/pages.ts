@@ -13,6 +13,9 @@ export const TOOL_SLUGS = [
   'word-to-pdf',
 ];
 
-export const PAGES = ['', ...TOOL_SLUGS.map((s) => `/${s}`), '/blog', '/privacy'];
+export const PAGES = ['', ...TOOL_SLUGS.map((s) => `/${s}`), '/pricing', '/blog', '/privacy'];
+
+/** Pages that are not indexed but must still pass axe. */
+export const PRIVATE_PAGES = ['/signin', '/signin/verify', '/account', '/checkout'];
 
 export const LOCALES = ['en', 'fr', 'es', 'pt', 'nl', 'ar'];

@@ -8,7 +8,7 @@ import { SiteHeader } from '@/site/SiteHeader';
 type Props = { params: Promise<{ locale: string }> };
 
 /** Change this date when the policy changes. */
-const UPDATED = new Date('2026-12-14T12:00:00Z');
+const UPDATED = new Date('2026-12-14T16:00:00Z');
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const SECTIONS = ['device', 'drafts', 'server', 'data', 'source'] as const;
+const SECTIONS = ['device', 'drafts', 'server', 'data', 'account', 'source'] as const;
 
 export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params;

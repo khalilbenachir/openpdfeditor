@@ -6,7 +6,7 @@ import { TOOL_PAGES } from '@/tools/list';
 
 /** One sitemap with every page in every language, each with its hreflang alternates. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ['', ...TOOL_PAGES.map((t) => `/${t.slug}`), '/blog', '/privacy'];
+  const pages = ['', ...TOOL_PAGES.map((t) => `/${t.slug}`), '/pricing', '/blog', '/privacy'];
   const entries: MetadataRoute.Sitemap = [];
   for (const path of pages) {
     for (const locale of locales) {

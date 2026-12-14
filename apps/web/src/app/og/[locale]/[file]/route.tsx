@@ -10,7 +10,7 @@ import { TOOL_PAGES } from '@/tools/list';
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 
-const PAGES = ['home', 'blog', 'privacy', ...TOOL_PAGES.map((t) => t.slug)] as const;
+const PAGES = ['home', 'blog', 'privacy', 'pricing', ...TOOL_PAGES.map((t) => t.slug)] as const;
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => PAGES.map((p) => ({ locale, file: `${p}.png` })));
@@ -33,14 +33,18 @@ export async function GET(
       ? t('blog.title')
       : page === 'privacy'
         ? t('privacyPage.title')
-        : t('home.hero.title');
+        : page === 'pricing'
+          ? t('account.pricing.title')
+          : t('home.hero.title');
   const subtitle = tool
     ? t(`${tool.ns}.subtitle`)
     : page === 'blog'
       ? t('blog.subtitle')
       : page === 'privacy'
         ? t('privacyPage.metaDescription')
-        : t('home.hero.subtitle');
+        : page === 'pricing'
+          ? t('account.pricing.subtitle')
+          : t('home.hero.subtitle');
   const rtl = directionOf(locale as Locale) === 'rtl';
   // The image renderer has no bidi support: lay Arabic out word by word, right to left.
   const words = (text: string, gap: number) =>

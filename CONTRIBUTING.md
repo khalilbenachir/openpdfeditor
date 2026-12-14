@@ -39,6 +39,23 @@ The defaults in `packages/jobs/src/server/config.ts` match the compose file, so 
 
 Server E2E tests: with the stack up, `RATE_LIMIT_PER_HOUR=100000 docker compose up -d` (the tests make more than 30 jobs), then `E2E_SERVER=1 pnpm e2e`. That adds `e2e/server/` and runs every page tool test again as `chromium-server`, with a 1-byte device limit so each one goes through the server.
 
+Accounts and billing E2E tests: run the API with the fake payment provider and the test outbox, then only those tests (they switch the paywall for the whole site):
+
+```sh
+pnpm --filter api build && cd apps/api
+DEV_OUTBOX=1 BILLING_PROVIDER=fake SETTINGS_CACHE_MS=0 WEB_URL=http://localhost:3100 node dist/main.js &
+cd ../web && E2E_ACCOUNTS=1 pnpm e2e
+```
+
+Paywall and plans (no deploy needed; the API picks a change up within 15 seconds):
+
+```sh
+pnpm --filter api settings show
+pnpm --filter api settings paywall soft --ends 2027-02-01   # off | soft | on
+pnpm --filter api settings plans '{"pro":{"price":{"month":"€7","year":"€60"}}}'
+pnpm --filter api settings plans reset
+```
+
 Turn all server jobs off: `docker compose exec redis redis-cli set ope:server-jobs:off 1` (`del` to turn them on). In production the bucket also needs a lifecycle rule that deletes `jobs/` after a day, as a backup to the sweeper: `docker/r2-lifecycle.json`.
 
 ## Layout

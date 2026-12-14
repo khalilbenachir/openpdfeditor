@@ -35,13 +35,15 @@ export type ServerErrorCode =
   | 'convert-failed'
   | 'timeout'
   | 'too-many-pages'
-  | 'captcha';
+  | 'captcha'
+  | 'paywall';
 
 const API_CODES: Partial<Record<ApiError, ServerErrorCode>> = {
   'rate-limited': 'rate-limited',
   busy: 'busy',
   'too-big': 'server-too-big',
   captcha: 'captcha',
+  paywall: 'paywall',
 };
 
 function jobErrorToTool(code: JobError | undefined): ToolError {
@@ -65,6 +67,8 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     r = await fetch(`${API_URL}${path}`, {
       ...init,
+      // The session cookie: the API checks the plan before a job.
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...init?.headers },
     });
   } catch {

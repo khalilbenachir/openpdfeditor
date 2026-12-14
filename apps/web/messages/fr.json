@@ -406,7 +406,8 @@
       "tools": "Outils",
       "features": "Fonctions",
       "privacy": "Confidentialité",
-      "blog": "Blog"
+      "blog": "Blog",
+      "pricing": "Tarifs"
     },
     "cta": "Modifier un PDF",
     "footer": {
@@ -672,9 +673,171 @@
     "serverTitle": "Les fichiers traités sur nos serveurs",
     "serverBody": "Word en PDF, et les fichiers trop gros pour votre appareil, sont envoyés à nos serveurs par une connexion chiffrée. Ils sont traités automatiquement, personne ne les regarde, et ils sont supprimés dans l'heure.",
     "dataTitle": "Ce que nous gardons",
-    "dataBody": "Pour éviter les abus, nous comptons les tâches par adresse réseau pendant une heure, grâce à une empreinte à sens unique, jamais l'adresse elle-même. Nous n'utilisons ni publicité ni cookies de suivi. Le seul cookie mémorise la langue choisie.",
+    "dataBody": "Pour éviter les abus, nous comptons les tâches par adresse réseau pendant une heure, grâce à une empreinte à sens unique, jamais l'adresse elle-même. Nous n'utilisons ni publicité ni cookies de suivi. Sans compte, le seul cookie mémorise la langue choisie.",
+    "accountTitle": "Comptes et paiements",
+    "accountBody": "Un compte est facultatif jusqu'à la fin de la période de lancement. Il conserve votre adresse e-mail, votre offre, le nombre de fichiers traités chaque jour (un nombre, jamais les fichiers) et les fichiers que vous choisissez d'enregistrer, jusqu'à ce que vous les supprimiez ou supprimiez le compte. La connexion dépose un cookie qui vous garde connecté 30 jours. Les paiements sont gérés par Paddle, notre revendeur : nous ne voyons jamais votre numéro de carte. Vous pouvez supprimer votre compte et tout son contenu depuis la page du compte.",
     "sourceTitle": "Vérifiez par vous-même",
     "sourceBody": "Tout le code source est public sous licence AGPL. Chacun peut lire exactement ce que le site fait d'un fichier.",
     "sourceLink": "Lire le code source"
+  },
+  "account": {
+    "header": {
+      "signIn": "Se connecter",
+      "account": "Compte"
+    },
+    "banner": {
+      "withDate": "Tous les outils sont ouverts à tous jusqu'au {date}.",
+      "noDate": "Tous les outils sont ouverts à tous pour une courte période.",
+      "link": "Voir les offres"
+    },
+    "paywall": {
+      "signInTitle": "Connectez-vous pour télécharger",
+      "signInBody": "Créez un compte ou connectez-vous pour continuer à utiliser les outils. Cela prend quelques secondes.",
+      "upgradeTitle": "Passez à Pro pour continuer",
+      "upgradeBody": "Vous avez atteint la limite de votre offre. Pro lève la limite quotidienne et accepte des fichiers plus lourds.",
+      "tooBigTitle": "Ce fichier est trop lourd",
+      "tooBigBody": "Ce fichier dépasse la taille permise par votre offre. Essayez un fichier plus petit.",
+      "dailyTitle": "Limite quotidienne atteinte",
+      "dailyBody": "Vous avez utilisé vos fichiers du jour. Vous pourrez continuer demain.",
+      "monthlyTitle": "Limite mensuelle atteinte",
+      "monthlyBody": "Vous avez utilisé vos traitements serveur du mois. Ils reviennent au début du mois prochain.",
+      "signInButton": "Se connecter",
+      "plansButton": "Voir les offres",
+      "comeBack": "Cela s'ouvre dans un nouvel onglet. Vos fichiers restent ici : revenez et réessayez.",
+      "close": "Fermer"
+    },
+    "files": {
+      "save": "Enregistrer dans mes fichiers",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "open": "Ouvrir mes fichiers",
+      "full": "Votre espace est plein. Supprimez des fichiers ou passez à Pro pour plus d'espace.",
+      "failed": "Impossible d'enregistrer ce fichier. Veuillez réessayer."
+    },
+    "signin": {
+      "metaTitle": "Connexion | OpenPDFEditor",
+      "metaDescription": "Connectez-vous à OpenPDFEditor avec votre e-mail ou votre compte Google.",
+      "title": "Se connecter",
+      "subtitle": "Nouveau ? La connexion crée votre compte.",
+      "google": "Continuer avec Google",
+      "or": "ou",
+      "email": "Adresse e-mail",
+      "sendLink": "Recevoir un lien de connexion",
+      "note": "Pas de mot de passe. Nous vous envoyons un lien valable une fois, pendant 15 minutes.",
+      "sentTitle": "Consultez vos e-mails",
+      "sentBody": "Nous avons envoyé un lien de connexion à {email}. Ouvrez-le sur cet appareil pour vous connecter.",
+      "otherEmail": "Utiliser une autre adresse",
+      "already": "Vous êtes connecté avec {email}",
+      "continue": "Continuer",
+      "errors": {
+        "badEmail": "Veuillez saisir une adresse e-mail valide.",
+        "tooMany": "Trop d'e-mails de connexion. Patientez un moment puis réessayez.",
+        "offline": "Impossible de joindre nos serveurs. Vérifiez votre connexion et réessayez.",
+        "failed": "Une erreur s'est produite. Veuillez réessayer.",
+        "google": "La connexion avec Google n'a pas fonctionné. Réessayez ou utilisez votre e-mail."
+      }
+    },
+    "verify": {
+      "working": "Connexion en cours…",
+      "failedTitle": "Ce lien ne fonctionne pas",
+      "failedBody": "Les liens de connexion fonctionnent une fois, pendant 15 minutes. Demandez-en un nouveau.",
+      "again": "Recevoir un nouveau lien"
+    },
+    "account": {
+      "metaTitle": "Votre compte | OpenPDFEditor",
+      "metaDescription": "Votre offre, vos fichiers enregistrés et les réglages de votre compte.",
+      "loading": "Chargement…",
+      "signedOutTitle": "Vous êtes déconnecté",
+      "signedOutBody": "Connectez-vous pour voir votre offre et vos fichiers enregistrés.",
+      "signIn": "Se connecter",
+      "title": "Votre compte",
+      "signOut": "Se déconnecter",
+      "activating": "Votre paiement est passé. Votre offre s'active dans quelques secondes…",
+      "thanks": "Merci ! Votre offre Pro est active.",
+      "planTitle": "Offre",
+      "planBasic": "Basic",
+      "planPro": "Pro",
+      "billedMonthly": "facturation mensuelle",
+      "billedYearly": "facturation annuelle",
+      "renewsOn": "Renouvellement le {date}.",
+      "endsOn": "Résiliée. Pro reste actif jusqu'au {date}.",
+      "pastDue": "Votre dernier paiement n'est pas passé. Veuillez mettre à jour votre moyen de paiement.",
+      "seePlans": "Voir les offres",
+      "cancel": "Résilier l'offre",
+      "cancelNote": "Si vous résiliez, vous gardez Pro jusqu'à la fin de la période payée.",
+      "resume": "Garder mon offre",
+      "invoices": "Factures et moyen de paiement",
+      "actionFailed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+      "usageTitle": "Utilisation",
+      "usageOpen": "Tous les outils sont ouverts à tous en ce moment, sans limite.",
+      "usageFiles": "Fichiers aujourd'hui : {used} sur {limit}",
+      "usageFilesUnlimited": "Fichiers aujourd'hui : {used}",
+      "usageServer": "Traitements serveur ce mois-ci : {used} sur {limit}",
+      "usageServerUnlimited": "Traitements serveur ce mois-ci : {used}",
+      "usageMaxFile": "Fichier le plus lourd : {n} Mo",
+      "filesTitle": "Mes fichiers",
+      "storage": "{used} utilisés sur {limit}",
+      "filesEmpty": "Les fichiers que vous enregistrez depuis un outil apparaissent ici.",
+      "filesUpgrade": "Passez à Pro pour garder vos fichiers ici.",
+      "filesFailed": "Impossible de charger vos fichiers.",
+      "download": "Télécharger",
+      "delete": "Supprimer",
+      "deleteFile": "Supprimer {name}",
+      "deleteTitle": "Supprimer le compte",
+      "deleteBody": "Supprime votre compte, vos fichiers enregistrés et tout abonnement. C'est définitif.",
+      "deleteButton": "Supprimer mon compte",
+      "deleteConfirmTitle": "Supprimer votre compte ?",
+      "deleteConfirmBody": "Vos fichiers enregistrés sont supprimés et tout abonnement s'arrête aujourd'hui, sans remboursement du reste de la période.",
+      "keep": "Garder mon compte",
+      "deleteForever": "Supprimer définitivement"
+    },
+    "pricing": {
+      "metaTitle": "Tarifs | OpenPDFEditor",
+      "metaDescription": "Les offres OpenPDFEditor : modifier, signer, fusionner, diviser, compresser et convertir des PDF. Sans engagement.",
+      "title": "Des tarifs simples",
+      "subtitle": "Tous les outils, dans toutes les offres. Choisissez selon vos besoins.",
+      "launchNote": "Pendant la période de lancement, tous les outils sont ouverts à tous, sans limite.",
+      "billingPeriod": "Période de facturation",
+      "monthly": "Mensuel",
+      "yearly": "Annuel",
+      "perMonth": "/ mois",
+      "perYear": "/ an",
+      "basic": {
+        "name": "Basic",
+        "tagline": "Pour quelques fichiers de temps en temps.",
+        "price": "Inclus avec un compte",
+        "cta": "Créer un compte"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Pour celles et ceux qui travaillent avec des PDF tous les jours.",
+        "cta": "Passer à Pro"
+      },
+      "current": "Votre offre",
+      "included": "Inclus dans Pro",
+      "soon": "Bientôt disponible",
+      "already": "Vous avez déjà Pro.",
+      "failed": "Impossible d'ouvrir le paiement. Veuillez réessayer.",
+      "taxNote": "Prix TTC lorsque la taxe s'applique. Paiements gérés par Paddle. Résiliable à tout moment."
+    },
+    "limits": {
+      "filesPerDay": "{n, plural, one {# fichier par jour} other {# fichiers par jour}}",
+      "filesUnlimited": "Fichiers illimités",
+      "maxFile": "Fichiers jusqu'à {n} Mo",
+      "serverPerMonth": "{n, plural, one {# conversion Word ou gros fichier par mois} other {# conversions Word ou gros fichiers par mois}}",
+      "serverUnlimited": "Conversions Word et gros fichiers illimités",
+      "storageMb": "{n} Mo de fichiers enregistrés",
+      "storageGb": "{n} Go de fichiers enregistrés",
+      "noStorage": "Pas de fichiers enregistrés"
+    },
+    "checkout": {
+      "metaTitle": "Paiement | OpenPDFEditor",
+      "metaDescription": "Paiement sécurisé par Paddle.",
+      "title": "Paiement",
+      "opening": "Ouverture du paiement sécurisé…",
+      "missing": "Ce lien de paiement est incomplet. Revenez aux offres et réessayez.",
+      "failed": "Le paiement n'a pas pu se charger. Vérifiez votre connexion ou désactivez un bloqueur pour cette page.",
+      "back": "Retour aux offres"
+    }
   }
 }

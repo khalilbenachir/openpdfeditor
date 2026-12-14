@@ -18,6 +18,7 @@ Each executor: read the plan fully before starting, honour its STOP conditions, 
 | 008  | Page tools (merge, split, organize, compress, protect, unlock, PDF to JPG, JPG to PDF, sign) | 7 | P1 | L | 007 | DONE |
 | 009  | Server pipeline (NestJS API, BullMQ workers, Word to PDF, large-file fallback, Docker Compose) | 8 | P1 | L | 008 | DONE |
 | 010  | Site, SEO, i18n, accessibility (landing, tool pages, blog, metadata, OG images, sitemap, translations, RTL, axe, PWA) | 9 | P1 | L | 009 | DONE |
+| 011  | Accounts and billing (email link + Google sign-in, plans, paywall switch, Paddle, saved files) | 10 | P1 | L | 009 | DONE (Paddle sandbox keys still to add) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 

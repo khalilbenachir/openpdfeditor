@@ -406,7 +406,8 @@
       "tools": "Tools",
       "features": "Functies",
       "privacy": "Privacy",
-      "blog": "Blog"
+      "blog": "Blog",
+      "pricing": "Prijzen"
     },
     "cta": "Pdf bewerken",
     "footer": {
@@ -672,9 +673,171 @@
     "serverTitle": "Bestanden die we op onze servers verwerken",
     "serverBody": "Word naar PDF, en bestanden die te groot zijn voor je apparaat, gaan via een versleutelde verbinding naar onze servers. Ze worden automatisch verwerkt, niemand bekijkt ze, en ze worden binnen een uur verwijderd.",
     "dataTitle": "Wat we bewaren",
-    "dataBody": "Om misbruik te voorkomen tellen we een uur lang de taken per netwerkadres, met een eenrichtingshash, nooit het adres zelf. We gebruiken geen advertenties of trackingcookies. De enige cookie onthoudt de taal die je kiest.",
+    "dataBody": "Om misbruik te voorkomen tellen we een uur lang de taken per netwerkadres, met een eenrichtingshash, nooit het adres zelf. We gebruiken geen advertenties of trackingcookies. Zonder account onthoudt de enige cookie de taal die je kiest.",
+    "accountTitle": "Accounts en betalingen",
+    "accountBody": "Een account is optioneel tot de lanceringsperiode afloopt. Het bewaart je e-mailadres, je abonnement, hoeveel bestanden je per dag verwerkte (een aantal, nooit de bestanden) en de bestanden die je zelf opslaat, tot je ze of het account verwijdert. Inloggen zet één cookie die je 30 dagen ingelogd houdt. Betalingen lopen via Paddle, onze wederverkoper: wij zien je kaartnummer nooit. Je kunt je account en alles erin verwijderen op de accountpagina.",
     "sourceTitle": "Controleer het zelf",
     "sourceBody": "Alle broncode is openbaar onder de AGPL-licentie. Iedereen kan precies lezen wat de site met een bestand doet.",
     "sourceLink": "Lees de broncode"
+  },
+  "account": {
+    "header": {
+      "signIn": "Inloggen",
+      "account": "Account"
+    },
+    "banner": {
+      "withDate": "Alle tools staan voor iedereen open tot {date}.",
+      "noDate": "Alle tools staan korte tijd voor iedereen open.",
+      "link": "Bekijk abonnementen"
+    },
+    "paywall": {
+      "signInTitle": "Log in om te downloaden",
+      "signInBody": "Maak een account aan of log in om de tools te blijven gebruiken. Het duurt maar een paar seconden.",
+      "upgradeTitle": "Upgrade om door te gaan",
+      "upgradeBody": "Je hebt de limiet van je abonnement bereikt. Pro heft de daglimiet op en kan grotere bestanden aan.",
+      "tooBigTitle": "Dit bestand is te groot",
+      "tooBigBody": "Dit bestand is groter dan je abonnement toestaat. Probeer een kleiner bestand.",
+      "dailyTitle": "Daglimiet bereikt",
+      "dailyBody": "Je hebt de bestanden van vandaag gebruikt. Morgen kun je verder.",
+      "monthlyTitle": "Maandlimiet bereikt",
+      "monthlyBody": "Je hebt de serverjobs van deze maand gebruikt. Begin volgende maand zijn ze er weer.",
+      "signInButton": "Inloggen",
+      "plansButton": "Bekijk abonnementen",
+      "comeBack": "Dit opent in een nieuw tabblad. Je bestanden blijven hier: kom terug en probeer het opnieuw.",
+      "close": "Sluiten"
+    },
+    "files": {
+      "save": "Opslaan in mijn bestanden",
+      "saving": "Opslaan…",
+      "saved": "Opgeslagen",
+      "open": "Mijn bestanden openen",
+      "full": "Je opslag is vol. Verwijder bestanden of upgrade voor meer ruimte.",
+      "failed": "We konden dit bestand niet opslaan. Probeer het opnieuw."
+    },
+    "signin": {
+      "metaTitle": "Inloggen | OpenPDFEditor",
+      "metaDescription": "Log in bij OpenPDFEditor met je e-mailadres of Google-account.",
+      "title": "Inloggen",
+      "subtitle": "Nieuw hier? Door in te loggen maak je je account aan.",
+      "google": "Doorgaan met Google",
+      "or": "of",
+      "email": "E-mailadres",
+      "sendLink": "Stuur me een inloglink",
+      "note": "Geen wachtwoord nodig. We sturen je een link die één keer werkt, 15 minuten lang.",
+      "sentTitle": "Kijk in je e-mail",
+      "sentBody": "We hebben een inloglink naar {email} gestuurd. Open hem op dit apparaat om in te loggen.",
+      "otherEmail": "Een ander e-mailadres gebruiken",
+      "already": "Je bent ingelogd als {email}",
+      "continue": "Doorgaan",
+      "errors": {
+        "badEmail": "Vul een geldig e-mailadres in.",
+        "tooMany": "Te veel inlogmails. Wacht even en probeer het opnieuw.",
+        "offline": "We konden onze servers niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+        "failed": "Er ging iets mis. Probeer het opnieuw.",
+        "google": "Inloggen met Google lukte niet. Probeer het opnieuw of gebruik je e-mailadres."
+      }
+    },
+    "verify": {
+      "working": "Bezig met inloggen…",
+      "failedTitle": "Deze link werkt niet",
+      "failedBody": "Inloglinks werken één keer en 15 minuten lang. Vraag een nieuwe aan.",
+      "again": "Nieuwe link aanvragen"
+    },
+    "account": {
+      "metaTitle": "Je account | OpenPDFEditor",
+      "metaDescription": "Je abonnement, je opgeslagen bestanden en je accountinstellingen.",
+      "loading": "Laden…",
+      "signedOutTitle": "Je bent uitgelogd",
+      "signedOutBody": "Log in om je abonnement en je opgeslagen bestanden te zien.",
+      "signIn": "Inloggen",
+      "title": "Je account",
+      "signOut": "Uitloggen",
+      "activating": "Je betaling is gelukt. Je abonnement wordt over een paar seconden actief…",
+      "thanks": "Bedankt! Je Pro-abonnement is actief.",
+      "planTitle": "Abonnement",
+      "planBasic": "Basic",
+      "planPro": "Pro",
+      "billedMonthly": "maandelijks gefactureerd",
+      "billedYearly": "jaarlijks gefactureerd",
+      "renewsOn": "Wordt verlengd op {date}.",
+      "endsOn": "Opgezegd. Pro blijft actief tot {date}.",
+      "pastDue": "Je laatste betaling is niet gelukt. Werk je betaalmethode bij.",
+      "seePlans": "Bekijk abonnementen",
+      "cancel": "Abonnement opzeggen",
+      "cancelNote": "Als je opzegt, houd je Pro tot het einde van de betaalde periode.",
+      "resume": "Abonnement houden",
+      "invoices": "Facturen en betaalmethode",
+      "actionFailed": "Dat lukte niet. Probeer het opnieuw.",
+      "usageTitle": "Gebruik",
+      "usageOpen": "Alle tools staan nu voor iedereen open, zonder limieten.",
+      "usageFiles": "Bestanden vandaag: {used} van {limit}",
+      "usageFilesUnlimited": "Bestanden vandaag: {used}",
+      "usageServer": "Serverjobs deze maand: {used} van {limit}",
+      "usageServerUnlimited": "Serverjobs deze maand: {used}",
+      "usageMaxFile": "Grootste bestand: {n} MB",
+      "filesTitle": "Mijn bestanden",
+      "storage": "{used} van {limit} gebruikt",
+      "filesEmpty": "Bestanden die je vanuit een tool opslaat, verschijnen hier.",
+      "filesUpgrade": "Upgrade om je bestanden hier te bewaren.",
+      "filesFailed": "We konden je bestanden niet laden.",
+      "download": "Downloaden",
+      "delete": "Verwijderen",
+      "deleteFile": "{name} verwijderen",
+      "deleteTitle": "Account verwijderen",
+      "deleteBody": "Verwijdert je account, je opgeslagen bestanden en een eventueel abonnement. Dit kan niet ongedaan worden gemaakt.",
+      "deleteButton": "Mijn account verwijderen",
+      "deleteConfirmTitle": "Je account verwijderen?",
+      "deleteConfirmBody": "Je opgeslagen bestanden worden verwijderd en een eventueel abonnement stopt vandaag, zonder terugbetaling voor de rest van de periode.",
+      "keep": "Account houden",
+      "deleteForever": "Definitief verwijderen"
+    },
+    "pricing": {
+      "metaTitle": "Prijzen | OpenPDFEditor",
+      "metaDescription": "Abonnementen van OpenPDFEditor: pdf's bewerken, ondertekenen, samenvoegen, splitsen, comprimeren en omzetten. Altijd opzegbaar.",
+      "title": "Eenvoudige prijzen",
+      "subtitle": "Alle tools in elk abonnement. Kies hoeveel je nodig hebt.",
+      "launchNote": "Tijdens de lanceringsperiode staan alle tools voor iedereen open, zonder limieten.",
+      "billingPeriod": "Factuurperiode",
+      "monthly": "Maandelijks",
+      "yearly": "Jaarlijks",
+      "perMonth": "/ maand",
+      "perYear": "/ jaar",
+      "basic": {
+        "name": "Basic",
+        "tagline": "Voor af en toe een paar bestanden.",
+        "price": "Inbegrepen bij een account",
+        "cta": "Account aanmaken"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Voor wie elke dag met pdf's werkt.",
+        "cta": "Pro nemen"
+      },
+      "current": "Je abonnement",
+      "included": "Inbegrepen in Pro",
+      "soon": "Binnenkort",
+      "already": "Je hebt Pro al.",
+      "failed": "We konden de betaalpagina niet openen. Probeer het opnieuw.",
+      "taxNote": "Prijzen zijn inclusief btw waar die geldt. Betalingen lopen via Paddle. Altijd opzegbaar."
+    },
+    "limits": {
+      "filesPerDay": "{n, plural, one {# bestand per dag} other {# bestanden per dag}}",
+      "filesUnlimited": "Onbeperkt bestanden",
+      "maxFile": "Bestanden tot {n} MB",
+      "serverPerMonth": "{n, plural, one {# Word-omzetting of groot bestand per maand} other {# Word-omzettingen of grote bestanden per maand}}",
+      "serverUnlimited": "Onbeperkt Word-omzettingen en grote bestanden",
+      "storageMb": "{n} MB aan opgeslagen bestanden",
+      "storageGb": "{n} GB aan opgeslagen bestanden",
+      "noStorage": "Geen opgeslagen bestanden"
+    },
+    "checkout": {
+      "metaTitle": "Afrekenen | OpenPDFEditor",
+      "metaDescription": "Veilig afrekenen via Paddle.",
+      "title": "Afrekenen",
+      "opening": "De veilige betaalpagina wordt geopend…",
+      "missing": "Deze betaallink is niet compleet. Ga terug naar de abonnementen en probeer het opnieuw.",
+      "failed": "De betaalpagina kon niet laden. Controleer je verbinding of zet een blocker uit voor deze pagina.",
+      "back": "Terug naar abonnementen"
+    }
   }
 }
