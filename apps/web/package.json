@@ -25,6 +25,7 @@
     "@ope/jobs": "workspace:*",
     "@ope/pdf-ops": "workspace:*",
     "@ope/ui": "workspace:*",
+    "@sentry/nextjs": "^11.27.0",
     "fflate": "^0.8.4",
     "marked": "^18.4.1",
     "mupdf": "^1.28.6",

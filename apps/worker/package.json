@@ -22,10 +22,12 @@
   "dependencies": {
     "@ope/jobs": "workspace:*",
     "@ope/pdf-ops": "workspace:*",
+    "@sentry/node": "^11.27.0",
     "bullmq": "^6.7.14",
     "harfbuzzjs": "^1.6.4",
     "ioredis": "^6.1.1",
     "mupdf": "^1.28.6",
+    "prom-client": "^15.1.3",
     "zod": "^4.6.7"
   }
 }

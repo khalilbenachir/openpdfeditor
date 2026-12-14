@@ -674,6 +674,8 @@
     "serverBody": "Word para PDF, e arquivos grandes demais para o seu dispositivo, são enviados aos nossos servidores por uma conexão criptografada. Eles são processados automaticamente, ninguém os vê, e são excluídos em até uma hora.",
     "dataTitle": "O que guardamos",
     "dataBody": "Para evitar abusos, contamos as tarefas por endereço de rede durante uma hora, usando um hash de mão única, nunca o próprio endereço. Não usamos publicidade nem cookies de rastreamento. Sem conta, o único cookie lembra o idioma escolhido.",
+    "servicesTitle": "Serviços que usamos",
+    "servicesBody": "A Cloudflare entrega este site, verifica que as tarefas no servidor vêm de uma pessoa (Turnstile) e armazena os arquivos durante o processamento, na UE. O Sentry recebe relatórios de erro para que possamos corrigir falhas: o erro e onde ele aconteceu no nosso código, nunca seus arquivos, seu endereço ou seus cookies. A Paddle cuida dos pagamentos dos planos pagos.",
     "accountTitle": "Contas e pagamentos",
     "accountBody": "A conta é opcional até o fim do período de lançamento. Ela guarda seu e-mail, seu plano, quantos arquivos você processou por dia (um número, nunca os arquivos) e os arquivos que você decidir salvar, até você apagá-los ou excluir a conta. Ao entrar, um cookie mantém você conectado por 30 dias. Os pagamentos são processados pela Paddle, nossa revendedora: nunca vemos o número do seu cartão. Você pode excluir sua conta e tudo nela na página da conta.",
     "sourceTitle": "Confira você mesmo",

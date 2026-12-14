@@ -674,6 +674,8 @@
     "serverBody": "Word naar PDF, en bestanden die te groot zijn voor je apparaat, gaan via een versleutelde verbinding naar onze servers. Ze worden automatisch verwerkt, niemand bekijkt ze, en ze worden binnen een uur verwijderd.",
     "dataTitle": "Wat we bewaren",
     "dataBody": "Om misbruik te voorkomen tellen we een uur lang de taken per netwerkadres, met een eenrichtingshash, nooit het adres zelf. We gebruiken geen advertenties of trackingcookies. Zonder account onthoudt de enige cookie de taal die je kiest.",
+    "servicesTitle": "Diensten die we gebruiken",
+    "servicesBody": "Cloudflare levert deze site, controleert dat servertaken van een mens komen (Turnstile) en bewaart bestanden tijdens de verwerking, in de EU. Sentry ontvangt foutmeldingen zodat we bugs kunnen oplossen: de fout en waar in onze code die optrad, nooit je bestanden, je adres of je cookies. Paddle verwerkt betalingen voor betaalde abonnementen.",
     "accountTitle": "Accounts en betalingen",
     "accountBody": "Een account is optioneel tot de lanceringsperiode afloopt. Het bewaart je e-mailadres, je abonnement, hoeveel bestanden je per dag verwerkte (een aantal, nooit de bestanden) en de bestanden die je zelf opslaat, tot je ze of het account verwijdert. Inloggen zet één cookie die je 30 dagen ingelogd houdt. Betalingen lopen via Paddle, onze wederverkoper: wij zien je kaartnummer nooit. Je kunt je account en alles erin verwijderen op de accountpagina.",
     "sourceTitle": "Controleer het zelf",

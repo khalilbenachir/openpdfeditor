@@ -18,10 +18,12 @@
     "@nestjs/platform-express": "^12.6.3",
     "@ope/billing": "workspace:*",
     "@ope/jobs": "workspace:*",
+    "@sentry/nestjs": "^11.27.0",
     "bullmq": "^6.7.14",
     "express": "^5.3.0",
     "ioredis": "^6.1.1",
     "nodemailer": "^10.6.6",
+    "prom-client": "^15.1.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"

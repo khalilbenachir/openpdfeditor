@@ -9,3 +9,6 @@
 corpus
 spikes/edit-text/out
 apps/web/public/fonts
+deploy/.env
+deploy/certs
+loadtest/results

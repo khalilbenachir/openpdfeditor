@@ -10,6 +10,8 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { Agent as HttpAgent } from 'node:http';
+import { Agent as HttpsAgent } from 'node:https';
 import type { Config } from './config.js';
 
 /** Where a job's files go. Everything of one job sits under one prefix. */
@@ -36,7 +38,7 @@ export class Storage {
       requestChecksumCalculation: 'WHEN_REQUIRED' as const,
       responseChecksumValidation: 'WHEN_REQUIRED' as const,
     };
-    this.s3 = new S3Client({ ...base, endpoint: cfg.endpoint });
+    this.s3 = new S3Client({ ...base, endpoint: cfg.endpoint, ...proxied() });
     this.signer = new S3Client({ ...base, endpoint: cfg.publicEndpoint ?? cfg.endpoint });
     this.bucket = cfg.bucket;
   }
@@ -157,4 +159,24 @@ export class Storage {
 export function contentDisposition(name: string): string {
   const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
+
+/**
+ * In production the workers have no route to the internet except an egress proxy
+ * that only lets storage (and error reports) through. The SDK makes its own
+ * agents, which ignore NODE_USE_ENV_PROXY, so hand it agents that use the proxy.
+ */
+function proxied() {
+  if (!process.env.HTTPS_PROXY && !process.env.HTTP_PROXY) return {};
+  const proxyEnv = {
+    HTTPS_PROXY: process.env.HTTPS_PROXY,
+    HTTP_PROXY: process.env.HTTP_PROXY,
+    NO_PROXY: process.env.NO_PROXY,
+  };
+  return {
+    requestHandler: {
+      httpAgent: new HttpAgent({ keepAlive: true, proxyEnv }),
+      httpsAgent: new HttpsAgent({ keepAlive: true, proxyEnv }),
+    },
+  };
 }

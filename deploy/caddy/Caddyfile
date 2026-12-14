@@ -1,0 +1,54 @@
+# Caddy in front of the site and the API. Only Cloudflare talks to it:
+# the visitor's address comes from CF-Connecting-IP, which is believed only
+# from Cloudflare's own ranges, and anything else is dropped.
+{
+	admin off
+	servers {
+		trusted_proxies static {$CLOUDFLARE_IPS}
+		client_ip_headers CF-Connecting-IP
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+(origin) {
+	tls {$CADDY_TLS}
+	@direct not remote_ip {$CLOUDFLARE_IPS}
+	abort @direct
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+{$DOMAIN} {
+	import origin
+	encode zstd gzip
+	header X-Frame-Options SAMEORIGIN
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+www.{$DOMAIN} {
+	import origin
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+api.{$DOMAIN} {
+	import origin
+	# JSON and the Paddle webhook only; files go straight to R2.
+	request_body {
+		max_size 2MB
+	}
+	header X-Frame-Options DENY
+	reverse_proxy api:4000 {
+		header_up X-Forwarded-For {client_ip}
+		# Job progress is a server-sent event stream.
+		flush_interval -1
+	}
+}

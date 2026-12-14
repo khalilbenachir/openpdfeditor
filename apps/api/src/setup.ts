@@ -2,6 +2,7 @@ import { ForbiddenException, type INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { migrateDb } from '@ope/jobs/server';
 import { json, raw, urlencoded, type NextFunction, type Request, type Response } from 'express';
+import { areaOf, MetricsService } from './metrics';
 import { Services } from './services';
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -17,6 +18,14 @@ export async function setupApp(app: INestApplication, opts: { prepare?: boolean 
   // The API's own pages (the fake test checkout) post forms to it.
   const selfOrigin = new URL(s.accountsConfig.apiPublicUrl).origin;
   express.set('trust proxy', Number(process.env.TRUST_PROXY ?? 0));
+
+  const metrics = app.get(MetricsService, { strict: false });
+  express.use((req: Request, res: Response, next: NextFunction) => {
+    res.on('finish', () =>
+      metrics.responses.inc({ area: areaOf(req.path), status: String(res.statusCode) }),
+    );
+    next();
+  });
 
   // The session cookie is SameSite=Lax, which sibling subdomains still send:
   // a request that changes something must come from the site (or carry no Origin: not a browser).

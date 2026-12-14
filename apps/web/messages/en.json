@@ -582,6 +582,8 @@
     "serverBody": "Word to PDF, and files too large for your device, are sent to our servers over an encrypted connection. They are processed automatically, nobody looks at them, and they are deleted within an hour.",
     "dataTitle": "What we keep",
     "dataBody": "To stop abuse we count jobs per network address for one hour, using a one-way hash, never the address itself. We do not use advertising or tracking cookies. Without an account, the only cookie remembers the language you chose.",
+    "servicesTitle": "Services we use",
+    "servicesBody": "Cloudflare delivers this site, checks that server jobs come from a person (Turnstile) and stores files during processing, in the EU. Sentry receives error reports so we can fix bugs: the error and where in our code it happened, never your files, your address or your cookies. Paddle handles payments for paid plans.",
     "accountTitle": "Accounts and payments",
     "accountBody": "An account is optional until the launch period ends. It keeps your email address, your plan, how many files you processed each day (a count, never the files), and the files you choose to save, until you delete them or the account. Signing in sets one cookie that keeps you signed in for 30 days. Payments are handled by Paddle, our reseller: we never see your card number. You can delete your account and everything in it from the account page.",
     "sourceTitle": "Check it yourself",

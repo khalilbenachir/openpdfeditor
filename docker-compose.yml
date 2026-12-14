@@ -25,11 +25,15 @@ x-env: &env
 
 # What every worker container gets: no root, no extra rights, read-only files.
 x-sandbox: &sandbox
+  # A real init as PID 1: LibreOffice leaves child processes (gpgconf, soffice)
+  # that Node never reaps; without it the zombies hit pids_limit and every
+  # conversion fails with "Cannot fork" (found in the Phase 11 load test).
+  init: true
   read_only: true
   user: '1000:1000'
   cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
-  pids_limit: 256
+  pids_limit: 512
   networks: [backend]
   restart: unless-stopped
 

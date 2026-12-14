@@ -19,3 +19,9 @@ playwright-report/
 spikes/edit-text/out/
 spikes/edit-text/fonts/*.ttf
 apps/web/public/fonts/
+
+# Production secrets on the server
+deploy/.env
+deploy/.env.bak
+deploy/certs/
+loadtest/results/

@@ -674,6 +674,8 @@
     "serverBody": "Word a PDF, y los archivos demasiado grandes para tu dispositivo, se envían a nuestros servidores por una conexión cifrada. Se procesan automáticamente, nadie los mira y se borran en menos de una hora.",
     "dataTitle": "Qué guardamos",
     "dataBody": "Para evitar abusos contamos los trabajos por dirección de red durante una hora, con un hash unidireccional, nunca la dirección en sí. No usamos publicidad ni cookies de seguimiento. Sin cuenta, la única cookie recuerda el idioma que elegiste.",
+    "servicesTitle": "Servicios que usamos",
+    "servicesBody": "Cloudflare entrega este sitio, comprueba que las tareas del servidor vienen de una persona (Turnstile) y guarda los archivos mientras se procesan, en la UE. Sentry recibe informes de errores para que podamos corregirlos: el error y dónde ocurrió en nuestro código, nunca tus archivos, tu dirección ni tus cookies. Paddle gestiona los pagos de los planes de pago.",
     "accountTitle": "Cuentas y pagos",
     "accountBody": "La cuenta es opcional hasta que termine el periodo de lanzamiento. Guarda tu correo, tu plan, cuántos archivos procesaste cada día (un número, nunca los archivos) y los archivos que decidas guardar, hasta que los borres o borres la cuenta. Al iniciar sesión se guarda una cookie que mantiene la sesión 30 días. Los pagos los gestiona Paddle, nuestro revendedor: nunca vemos el número de tu tarjeta. Puedes eliminar tu cuenta y todo su contenido desde la página de la cuenta.",
     "sourceTitle": "Compruébalo tú mismo",

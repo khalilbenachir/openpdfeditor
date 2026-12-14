@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const SECTIONS = ['device', 'drafts', 'server', 'data', 'account', 'source'] as const;
+const SECTIONS = ['device', 'drafts', 'server', 'data', 'services', 'account', 'source'] as const;
 
 export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params;

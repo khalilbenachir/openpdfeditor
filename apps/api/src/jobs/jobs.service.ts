@@ -13,6 +13,7 @@ import { inputKey, type JobRow, type QueueJobData, type StoredFile } from '@ope/
 import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 import { EntitlementsService } from '../accounts/entitlements.service';
+import { MetricsService } from '../metrics';
 import { Services } from '../services';
 import { fail } from './errors';
 import { LimitsService } from './limits.service';
@@ -43,6 +44,7 @@ export class JobsService {
     private readonly limits: LimitsService,
     private readonly turnstile: TurnstileService,
     private readonly entitlements: EntitlementsService,
+    private readonly metrics: MetricsService,
   ) {}
 
   /** Checks the request, counts it against the limits, and hands out upload links. */
@@ -94,6 +96,7 @@ export class JobsService {
       'EX',
       this.s.config.fileTtlSeconds,
     );
+    this.metrics.created.inc({ tool });
     const uploads = await Promise.all(inputs.map((f) => this.s.storage.uploadUrl(f.key, f.size)));
     return { id, uploads, expiresAt: expiresAt.toISOString() };
   }

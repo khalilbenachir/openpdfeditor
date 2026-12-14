@@ -1,0 +1,9 @@
+[
+  {
+    "AllowedOrigins": ["https://openpdfeditor.com"],
+    "AllowedMethods": ["PUT", "GET"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]

@@ -272,6 +272,8 @@ Done when:
 
 ## Phase 11: Launch
 
+Status 2026-12-14: everything that needs no account is done (plan 012, `deploy/`, `loadtest/`, `docs/LAUNCH.md`, `docs/RUNBOOK.md`). Going live waits on the domain, Cloudflare, Hetzner, Sentry, SMTP and Paddle steps in `docs/LAUNCH.md`.
+
 Work:
 - Hosting: web on Cloudflare; API, Postgres, Redis and workers on Hetzner (or OVH) with Docker; backups.
 - Cloudflare WAF and Turnstile, Sentry for browser and server errors, basic Grafana dashboard (queue length, job times, failures).
