@@ -129,3 +129,83 @@ export function unicodeRange(points: Set<number>): string {
   }
   return parts.join(', ');
 }
+
+/** CID → text from a ToUnicode CMap (bfchar and bfrange sections). */
+export function parseToUnicode(cmap: string): Map<number, string> {
+  const out = new Map<number, string>();
+  const hex = (h: string) => parseInt(h, 16);
+  const text = (h: string) => {
+    let s = '';
+    for (let i = 0; i + 4 <= h.length; i += 4) s += String.fromCharCode(hex(h.slice(i, i + 4)));
+    return s;
+  };
+  for (const block of cmap.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
+    for (const m of block[1]!.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]*)>/g))
+      out.set(hex(m[1]!), text(m[2]!));
+  }
+  for (const block of cmap.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+    const body = block[1]!;
+    for (const m of body.matchAll(
+      /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[0-9a-fA-F]+>|\[[^\]]*\])/g,
+    )) {
+      const lo = hex(m[1]!);
+      const hi = Math.min(hex(m[2]!), lo + 0xffff);
+      if (m[3]!.startsWith('[')) {
+        const items = [...m[3]!.matchAll(/<([0-9a-fA-F]*)>/g)].map((x) => text(x[1]!));
+        items.forEach((t, i) => lo + i <= hi && out.set(lo + i, t));
+      } else {
+        const base = m[3]!.slice(1, -1);
+        const head = base.slice(0, -4);
+        const last = hex(base.slice(-4));
+        for (let c = lo; c <= hi; c++) out.set(c, text(head) + String.fromCharCode(last + c - lo));
+      }
+    }
+  }
+  return out;
+}
+
+/** A cmap table (Windows Unicode BMP, format 4) mapping code points to glyph ids. */
+export function buildCmap(map: Map<number, number>): Uint8Array {
+  const points = [...map.keys()].filter((c) => c < 0xffff).sort((a, b) => a - b);
+  const segs = points.length + 1;
+  const sub = 16 + segs * 8;
+  const out = new Uint8Array(12 + sub);
+  const v = new DataView(out.buffer);
+  v.setUint16(2, 1); // one subtable
+  v.setUint16(4, 3);
+  v.setUint16(6, 1);
+  v.setUint32(8, 12);
+  const o = 12;
+  v.setUint16(o, 4);
+  v.setUint16(o + 2, sub);
+  v.setUint16(o + 6, segs * 2);
+  let p = 1;
+  while (p * 2 <= segs) p *= 2;
+  v.setUint16(o + 8, p * 2);
+  v.setUint16(o + 10, Math.log2(p));
+  v.setUint16(o + 12, segs * 2 - p * 2);
+  const ends = o + 14;
+  const starts = ends + segs * 2 + 2;
+  const deltas = starts + segs * 2;
+  points.forEach((c, i) => {
+    v.setUint16(ends + i * 2, c);
+    v.setUint16(starts + i * 2, c);
+    v.setUint16(deltas + i * 2, (map.get(c)! - c) & 0xffff);
+  });
+  const last = points.length;
+  v.setUint16(ends + last * 2, 0xffff);
+  v.setUint16(starts + last * 2, 0xffff);
+  v.setUint16(deltas + last * 2, 1);
+  return out;
+}
+
+export function hasTable(data: Uint8Array, tag: string): boolean {
+  return tables(data).has(tag);
+}
+
+/** A minimal 'post' table (version 3: no glyph names), which browsers require. */
+export function minimalPost(): Uint8Array {
+  const out = new Uint8Array(32);
+  new DataView(out.buffer).setUint32(0, 0x00030000);
+  return out;
+}

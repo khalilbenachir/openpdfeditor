@@ -31,6 +31,7 @@ Let people change, move and delete text that is already in the PDF, in its origi
 - The editor loads the PDF's own TrueType/OpenType fonts into the browser (`fontFile` request). Fonts embedded by Word have misaligned tables that browsers refuse, so `repackSfnt` rewrites them; when two fonts share a name, the one with a Unicode map wins. The own font is used only when it has every letter (`needsFallback` with the block's font name), else the same similar font as the PDF.
 - One-line, start-aligned text stays on one line and grows to the right (saved with `moveText` at the original start), and keeps the tracking of spaced-out headings.
 - Typing a letter the embedded font lacks used to switch the whole text to the similar font. Now only those letters use it (`layoutMixed`), in the PDF and on screen. `sfnt.ts` reads which letters a subset font really has (cmap plus non-empty outlines; Word maps every letter but keeps only used outlines), and the browser font gets that `unicode-range`. The similar font is picked by name (`fontInfo`), so Poppins and Helvetica no longer fall back to a serif.
+- Word often embeds fonts as CID subsets with no Unicode map and no 'post' table; browsers refuse those. `embeddedFontFile` now builds a cmap from the PDF's ToUnicode map (and CIDToGIDMap), adds a minimal 'post', and, among fonts with the same name, picks the one that covers the block's text.
 
 ## Known limits
 

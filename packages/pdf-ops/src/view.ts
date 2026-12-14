@@ -114,16 +114,27 @@ export class ViewDocument {
     return quads.map((q) => [...q]);
   }
 
+  private pageTexts = new Map<number, PageText>();
+
   /** Editable text blocks of a page, and whether it looks like a scan. */
   blocks(index: number): PageText {
-    return pageText(this.page(index), index);
+    let t = this.pageTexts.get(index);
+    if (!t) {
+      t = pageText(this.page(index), index);
+      this.pageTexts.set(index, t);
+    }
+    return t;
   }
 
-  /** True when `text` cannot be drawn with the font of the text under `quads`. */
   /** The embedded font file a browser can load, for showing existing text in its own font. */
   fontFile(index: number, name: string): FontFile | null {
     try {
-      const file = embeddedFontFile(this.page(index), name);
+      // The text this font draws on the page decides between fonts that share a name.
+      const text = this.blocks(index)
+        .blocks.filter((b) => b.font.name === name)
+        .map((b) => b.text)
+        .join('');
+      const file = embeddedFontFile(this.page(index), name, text);
       if (!file) return null;
       // The browser needs the bytes and the unicode-range only.
       return { data: file.data, format: file.format, unicodeRange: file.unicodeRange };
@@ -132,6 +143,7 @@ export class ViewDocument {
     }
   }
 
+  /** True when `text` cannot be drawn with the font of the text under `quads`. */
   needsFallback(index: number, quads: Quad[], text: string, fontName?: string): boolean {
     return needsFallback(this.page(index), quads, text, fontName);
   }

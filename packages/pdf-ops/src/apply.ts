@@ -383,7 +383,7 @@ async function runOp(s: Session, op: Op, index: number): Promise<OpReport> {
       const wrapWidth = op.type === 'replaceText' && op.fit === 'wrap' ? boxWidth / op.size : null;
       let own: { font: mupdf.Font; covered?: Set<number> } | null = null;
       if (op.font.source === 'embedded') {
-        const file = embeddedFontFile(page, op.font.family);
+        const file = embeddedFontFile(page, op.font.family, original.map((c) => c.c).join(''));
         if (file) {
           try {
             own = { font: new mupdf.Font(op.font.family, file.data), covered: file.covered };

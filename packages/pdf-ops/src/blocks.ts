@@ -6,7 +6,7 @@
  * with the style needed to redraw it.
  */
 import * as mupdf from 'mupdf';
-import { coverage, unicodeRange } from './sfnt';
+import { buildCmap, coverage, hasTable, minimalPost, parseToUnicode, unicodeRange } from './sfnt';
 import type { Color, Quad, Rect } from './schema';
 
 export type BlockFont = {
@@ -365,7 +365,7 @@ export function needsFallback(
     },
   });
   stext.destroy();
-  const file = named ? embeddedFontFile(page, named) : null;
+  const file = named ? embeddedFontFile(page, named, text) : null;
   if (file?.covered) {
     for (const ch of text) {
       if (ch === '\n' || ch === ' ') continue;
@@ -398,12 +398,44 @@ export type FontFile = {
 
 const stripSubset = (n: string) => n.replace(/^[A-Z]{6}\+/, '');
 
+/** Unicode → glyph id for a Type0 (CID) font, from its ToUnicode map and CIDToGIDMap. */
+function cidCmap(font: mupdf.PDFObject): Uint8Array | null {
+  try {
+    const toUnicode = font.get('ToUnicode');
+    const descendants = font.get('DescendantFonts');
+    if (!toUnicode.isStream() || !descendants.isArray()) return null;
+    const cidFont = descendants.get(0);
+    const cidToGid = cidFont.get('CIDToGIDMap');
+    let gidOf = (cid: number) => cid;
+    if (cidToGid.isStream()) {
+      const m = cidToGid.readStream().asUint8Array();
+      gidOf = (cid) => (cid * 2 + 1 < m.length ? (m[cid * 2]! << 8) | m[cid * 2 + 1]! : 0);
+    }
+    const map = new Map<number, number>();
+    for (const [cid, text] of parseToUnicode(toUnicode.readStream().asString())) {
+      const cps = [...text];
+      if (cps.length !== 1) continue;
+      const gid = gidOf(cid);
+      const cp = cps[0]!.codePointAt(0)!;
+      if (gid > 0 && !map.has(cp)) map.set(cp, gid);
+    }
+    return map.size ? buildCmap(map) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The embedded font file of the font called `name` on a page (searched in the page
  * resources and its form XObjects), when a browser can load it: TrueType (FontFile2)
  * or OpenType (FontFile3/OpenType). Bare CFF and Type 1 fonts return null.
  */
-export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | null {
+export function embeddedFontFile(
+  page: mupdf.Page,
+  name: string,
+  /** Text the font should draw: among fonts of the same name, the one covering most of it wins. */
+  text = '',
+): FontFile | null {
   if (!(page instanceof mupdf.PDFPage)) return null;
   const want = stripSubset(name);
   const seen = new Set<string>();
@@ -416,8 +448,17 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     }
     if (!desc.isDictionary()) return null;
     const ff2 = desc.get('FontFile2');
-    if (ff2.isStream())
-      return { data: repackSfnt(ff2.readStream().asUint8Array().slice()), format: 'truetype' };
+    if (ff2.isStream()) {
+      const raw = ff2.readStream().asUint8Array().slice();
+      // Word often embeds CID fonts with no Unicode map: build one from the PDF's own
+      // ToUnicode map, so browsers and our layout can find letters in it.
+      const extra: Record<string, Uint8Array> = {};
+      const cmap = hasTable(raw, 'cmap') ? null : cidCmap(font);
+      if (cmap) extra.cmap = cmap;
+      // Browsers also refuse fonts without a 'post' table, which Word leaves out.
+      if (!hasTable(raw, 'post')) extra.post = minimalPost();
+      return { data: repackSfnt(raw, extra), format: 'truetype' };
+    }
     const ff3 = desc.get('FontFile3');
     if (ff3.isStream() && ff3.get('Subtype').isName() && ff3.get('Subtype').asName() === 'OpenType')
       return { data: repackSfnt(ff3.readStream().asUint8Array().slice()), format: 'opentype' };
@@ -429,15 +470,24 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     const fonts = res.get('Font');
     if (fonts.isDictionary()) {
       fonts.forEach((f) => {
-        if ((found && hasCmap(found.data)) || !f.isDictionary()) return;
+        if (!f.isDictionary()) return;
         const base = f.get('BaseFont');
         // MuPDF cuts long font names, so a long name may be only the start of BaseFont.
         const got = base.isName() ? stripSubset(base.asName()) : '';
-        // Two fonts can share a name (Word embeds Calibri twice): prefer one with a
-        // Unicode map, which the browser needs to find letters.
+        // Two fonts can share a name (Word embeds Calibri twice, a small CID subset and a
+        // larger simple one): keep the one that can draw the most letters.
         if (got === want || (want.length >= 20 && got.startsWith(want))) {
-          const file = fromFont(f);
-          if (file && (!found || (!hasCmap(found.data) && hasCmap(file.data)))) found = file;
+          const file = fromFont(f) as FontFile | null;
+          if (!file) return;
+          file.covered = coverage(file.data) ?? undefined;
+          const wanted = [...new Set(text)].map((c) => c.codePointAt(0)!);
+          const size = (x: FontFile | null) => {
+            if (!x) return 0;
+            if (!x.covered) return hasCmap(x.data) ? 1 : 0;
+            const hits = wanted.filter((c) => x.covered!.has(c)).length;
+            return hits * 100000 + x.covered.size;
+          };
+          if (!found || size(file) > size(found)) found = file;
         }
       });
     }
@@ -456,13 +506,7 @@ export function embeddedFontFile(page: mupdf.Page, name: string): FontFile | nul
     return found;
   };
   const file = search(page.getObject().getInheritable('Resources'), 0) as FontFile | null;
-  if (file) {
-    const covered = coverage(file.data);
-    if (covered) {
-      file.covered = covered;
-      file.unicodeRange = unicodeRange(covered);
-    }
-  }
+  if (file?.covered) file.unicodeRange = unicodeRange(file.covered);
   return file;
 }
 
@@ -479,7 +523,7 @@ function hasCmap(data: Uint8Array): boolean {
   return false;
 }
 
-export function repackSfnt(data: Uint8Array): Uint8Array {
+export function repackSfnt(data: Uint8Array, extra?: Record<string, Uint8Array>): Uint8Array {
   const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const count = v.getUint16(4);
   if (12 + count * 16 > data.length) return data;
@@ -491,13 +535,25 @@ export function repackSfnt(data: Uint8Array): Uint8Array {
     if (offset + length > data.length) return data;
     tables.push({ tag: v.getUint32(at), bytes: data.subarray(offset, offset + length) });
   }
+  for (const [tag, bytes] of Object.entries(extra ?? {})) {
+    const code = [...tag].reduce((n, ch) => (n << 8) | ch.charCodeAt(0), 0) >>> 0;
+    const at = tables.findIndex((t) => t.tag === code);
+    if (at >= 0) tables.splice(at, 1);
+    tables.push({ tag: code, bytes });
+  }
   tables.sort((a, b) => a.tag - b.tag);
   const pad = (n: number) => (n + 3) & ~3;
-  const headerSize = 12 + count * 16;
+  const headerSize = 12 + tables.length * 16;
   const total = tables.reduce((n, t) => n + pad(t.bytes.length), headerSize);
   const out = new Uint8Array(total);
   const w = new DataView(out.buffer);
-  out.set(data.subarray(0, 12));
+  out.set(data.subarray(0, 4));
+  let range = 1;
+  while (range * 2 <= tables.length) range *= 2;
+  w.setUint16(4, tables.length);
+  w.setUint16(6, range * 16);
+  w.setUint16(8, Math.log2(range));
+  w.setUint16(10, tables.length * 16 - range * 16);
   const sum = (bytes: Uint8Array) => {
     let s = 0;
     const padded = new Uint8Array(pad(bytes.length));
