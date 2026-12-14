@@ -1,10 +1,12 @@
 name: CI
 
+# Builds are off while we develop: nothing runs on push, pull request or a
+# schedule. Start a run by hand from the Actions tab ("Run workflow").
+# When production deploys exist, add the trigger back here, for example:
+#   push:
+#     branches: [main]
 on:
-  push:
-  pull_request:
-  schedule:
-    - cron: '0 3 * * *' # nightly: all browsers
+  workflow_dispatch:
 
 jobs:
   check:
