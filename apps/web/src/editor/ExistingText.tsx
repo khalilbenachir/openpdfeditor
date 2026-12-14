@@ -15,6 +15,7 @@ import {
   tracking,
 } from './existing';
 import { toHex } from './geometry';
+import { realCovers } from './realFonts';
 import { type ExistingItem, type Item, type PageEntry } from './model';
 
 /** With the Edit text tool: an outline over every text block of the page. Click one to edit it. */
@@ -82,9 +83,11 @@ export function BlockLayer({ entry, items }: { entry: PageEntry; items: Item[] }
                   sampleBackground(entry.key, entry.size[0], b.bbox),
                 );
                 // Can the file's own font draw this block's text? (Blocks that mix fonts may not.)
-                item.fontReplaced = await api.engine
-                  .needsFallback(entry.source!, b.quads, item.text, b.font.name)
-                  .catch(() => false);
+                item.fontReplaced =
+                  !realCovers(b.font.name, item.text) &&
+                  (await api.engine
+                    .needsFallback(entry.source!, b.quads, item.text, b.font.name)
+                    .catch(() => false));
                 api.add(item, { edit: true });
               }}
             />
@@ -110,8 +113,10 @@ export function ExistingEditor({ item, source }: { item: ExistingItem; source: n
     const n = ++checks.current;
     void api.engine
       .needsFallback(source, o.quads, text, o.font.name)
-      .then((v) => {
+      .then((missing) => {
         if (n !== checks.current) return;
+        // Letters the file lacks come from the real family when we have it: no look-alike.
+        const v = missing && !realCovers(o.font.name, text);
         api.update(item.id, { fontReplaced: v }, false);
         if (v && notify) api.notify(t('props.fontReplaced'));
       })

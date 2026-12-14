@@ -1,9 +1,16 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { useEditor } from './context';
 import { fromHex, toHex } from './geometry';
+import {
+  realCovers,
+  realFontSource,
+  realFontsVersion,
+  setUploadedFont,
+  subscribeRealFonts,
+} from './realFonts';
 import {
   align,
   isBox,
@@ -32,6 +39,20 @@ export function PropertiesPanel({ open }: { open: boolean }) {
   const { doc, selected, style, setStyle } = api;
   const items = doc.items.filter((i) => selected.has(i.id));
   const first = items[0];
+  useSyncExternalStore(subscribeRealFonts, realFontsVersion, realFontsVersion);
+
+  const uploadFont = async (file: File | undefined) => {
+    if (!file || first?.kind !== 'existing') return;
+    const font = first.original.font;
+    const ok = await setUploadedFont(font, new Uint8Array(await file.arrayBuffer()));
+    if (!ok) return api.notify(t('fontBad'), 'error');
+    // Every block in this font now has its missing letters drawn in the real family.
+    for (const i of api.doc.items) {
+      if (i.kind === 'existing' && i.original.font.name === font.name && i.fontReplaced)
+        api.update(i.id, { fontReplaced: !realCovers(font.name, i.text) }, false);
+    }
+    api.notify(t('fontUploaded', { name: font.name.replace(/^[A-Z]{6}\+/, '') }), 'info');
+  };
 
   // Apply a patch to every selected item (one undo step), or to the default style.
   const patch = (p: Partial<Item> & Record<string, unknown>) => {
@@ -251,6 +272,26 @@ export function PropertiesPanel({ open }: { open: boolean }) {
               {t('fontReplaced')}
             </p>
           )}
+          <div className="flex flex-col gap-1 text-xs text-black/70" data-testid="font-source">
+            <span>
+              {t('fontName', { name: first.original.font.name.replace(/^[A-Z]{6}\+/, '') })}
+              {realFontSource(first.original.font.name) === 'web' && ` · ${t('fontWeb')}`}
+              {realFontSource(first.original.font.name) === 'upload' && ` · ${t('fontYours')}`}
+            </span>
+            <label className="cursor-pointer font-semibold text-brand-blue underline-offset-2 hover:underline">
+              {t('uploadFont')}
+              <input
+                type="file"
+                accept=".ttf,.otf,font/ttf,font/otf"
+                className="sr-only"
+                data-testid="upload-font"
+                onChange={(e) => {
+                  void uploadFont(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
         </>
       )}
 

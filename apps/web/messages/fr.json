@@ -151,7 +151,13 @@
         "forward": "Avancer",
         "backward": "Reculer",
         "delete": "Supprimer",
-        "fontReplaced": "Certaines lettres ne sont pas dans la police d’origine : une police proche est utilisée pour elles."
+        "fontReplaced": "Certaines lettres ne sont pas dans la police d’origine : une police proche est utilisée pour elles.",
+        "fontName": "Police : {name}",
+        "fontWeb": "police complète chargée",
+        "fontYours": "votre fichier de police",
+        "uploadFont": "Importer le fichier de la police d’origine (.ttf, .otf)",
+        "fontUploaded": "Votre fichier de police {name} est utilisé pour les nouvelles lettres.",
+        "fontBad": "Ce fichier n’est pas une police utilisable. Choisissez un fichier .ttf ou .otf."
       },
       "sign": {
         "title": "Ajouter votre signature",

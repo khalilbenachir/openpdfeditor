@@ -9,7 +9,8 @@
     "./schema": "./src/schema.ts",
     "./node": "./src/node.ts",
     "./fonts/*": "./fonts/*",
-    "./view": "./src/view.ts"
+    "./view": "./src/view.ts",
+    "./sfnt": "./src/sfnt.ts"
   },
   "scripts": {
     "lint": "eslint .",

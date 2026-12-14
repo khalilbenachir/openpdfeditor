@@ -32,8 +32,11 @@ Let people change, move and delete text that is already in the PDF, in its origi
 - One-line, start-aligned text stays on one line and grows to the right (saved with `moveText` at the original start), and keeps the tracking of spaced-out headings.
 - Typing a letter the embedded font lacks used to switch the whole text to the similar font. Now only those letters use it (`layoutMixed`), in the PDF and on screen. `sfnt.ts` reads which letters a subset font really has (cmap plus non-empty outlines; Word maps every letter but keeps only used outlines), and the browser font gets that `unicode-range`. The similar font is picked by name (`fontInfo`), so Poppins and Helvetica no longer fall back to a serif.
 - Word often embeds fonts as CID subsets with no Unicode map and no 'post' table; browsers refuse those. `embeddedFontFile` now builds a cmap from the PDF's ToUnicode map (and CIDToGIDMap), adds a minimal 'post', and, among fonts with the same name, picks the one that covers the block's text.
+- Letters the file's font lacks now use, in order: the real family (free fonts such as Poppins load by name from Fontsource, or the user uploads the font file in the properties panel), then a look-alike with the same widths (Carlito for Calibri, Caladea for Cambria, Liberation for Arial, Times and Courier). The screen and the PDF use the same order.
 
 ## Known limits
+
+- A block that mixes styles ("**When:** 10:00") is edited in one style: the block's main font.
 
 - In Arabic lines, brackets and numbers can read in the wrong order ("]2[").
 - A first-line indent is lost when a changed paragraph re-wraps.

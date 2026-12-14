@@ -1,5 +1,6 @@
 'use client';
 
+import { realFontBytes } from './realFonts';
 import {
   useCallback,
   useEffect,
@@ -428,7 +429,7 @@ export function Editor({
     setEditingState(null);
     setStatus({ kind: 'busy', text: te('download.busy') });
     try {
-      const { ops, assets } = toOps(doc, pageCount);
+      const { ops, assets } = toOps(doc, pageCount, realFontBytes);
       const { pdf } = await engine.apply(ops, assets, password);
       const url = URL.createObjectURL(
         new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),

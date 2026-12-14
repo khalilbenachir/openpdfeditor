@@ -225,7 +225,7 @@ export function isChanged(item: ExistingItem): boolean {
   );
 }
 
-function existingOps(item: ExistingItem, page: number): OpInput[] {
+function existingOps(item: ExistingItem, page: number, fonts: RealFonts): OpInput[] {
   if (!isChanged(item)) return [];
   const o = item.original;
   const quads = o.quads as [number, number, number, number, number, number, number, number][];
@@ -241,6 +241,8 @@ function existingOps(item: ExistingItem, page: number): OpInput[] {
       family: o.font.name,
       weight: o.font.bold ? 700 : 400,
       italic: o.font.italic,
+      // The real family (loaded by name or uploaded) draws letters the file's subset lacks.
+      ...(fonts(o.font.name) ? { asset: fontAssetId(o.font.name) } : {}),
     },
   };
   const dx = item.x - o.bbox[0];
@@ -266,10 +268,10 @@ function existingOps(item: ExistingItem, page: number): OpInput[] {
   ];
 }
 
-function itemOps(item: Item, page: number): OpInput[] {
+function itemOps(item: Item, page: number, fonts: RealFonts): OpInput[] {
   switch (item.kind) {
     case 'existing':
-      return existingOps(item, page);
+      return existingOps(item, page, fonts);
     case 'text':
       return [
         {
@@ -399,9 +401,14 @@ function itemOps(item: Item, page: number): OpInput[] {
  * at the end, draw every item on its page, rotate, then delete and reorder
  * pages to match the page panel.
  */
+/** Font files of the real families, by PDF font name. */
+export type RealFonts = (name: string) => Uint8Array | undefined;
+export const fontAssetId = (name: string) => `font:${name}`;
+
 export function toOps(
   doc: EditorDoc,
   originalPageCount: number,
+  fonts: RealFonts = () => undefined,
 ): { ops: OpInput[]; assets: Record<string, Uint8Array> } {
   const ops: OpInput[] = [];
   const work = new Map<string, number>();
@@ -424,7 +431,7 @@ export function toOps(
     );
   for (const item of [...existing, ...doc.items.filter((i) => i.kind !== 'existing')]) {
     const page = work.get(item.page);
-    if (page !== undefined) ops.push(...itemOps(item, page));
+    if (page !== undefined) ops.push(...itemOps(item, page, fonts));
   }
   for (const p of doc.pages) {
     if (p.rotation)
@@ -449,6 +456,8 @@ export function toOps(
   const assets: Record<string, Uint8Array> = {};
   for (const item of doc.items) {
     if (item.kind === 'image') assets[item.asset] = doc.assets[item.asset]!.bytes;
+    if (item.kind === 'existing' && fonts(item.original.font.name))
+      assets[fontAssetId(item.original.font.name)] = fonts(item.original.font.name)!;
   }
   return { ops, assets };
 }

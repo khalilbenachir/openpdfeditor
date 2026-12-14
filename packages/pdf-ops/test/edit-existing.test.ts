@@ -2,7 +2,7 @@
  * Phase 5: change, move and delete existing text on every corpus file, using
  * the same text blocks the editor shows (pageText). Private files run when present.
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
 import { describe, expect, it } from 'vitest';
 import { pageText, type OpInput, type TextBlock } from '../src';
@@ -138,4 +138,60 @@ describe('Arabic replacement', () => {
       expect(line!.bbox[2]).toBeLessThanOrEqual(block.bbox[2] + 1);
     },
   );
+});
+
+describe('letters the embedded font lacks', () => {
+  const nist = () => corpusFile('public/nist-sp800-63b-large.pdf');
+  const block = (pdf: Uint8Array) =>
+    pageText(mupdf.Document.openDocument(pdf, 'application/pdf').loadPage(0), 0).blocks.find((b) =>
+      b.text.startsWith('The attached publication'),
+    )!;
+
+  it('keep Calibri for the letters it has and use Carlito (same widths) for the rest', async () => {
+    const pdf = nist();
+    const b = block(pdf);
+    const { reports } = await run(pdf, [
+      {
+        type: 'replaceText',
+        page: 0,
+        quads: b.quads,
+        text: b.text + ' Zoë quickly jumped.',
+        ...style(b),
+        align: b.align,
+        fit: 'wrap',
+      },
+    ]);
+    expect(reports[0]!.fontsUsed).toContain('Calibri');
+    expect(reports[0]!.fontsUsed!.some((f) => f.startsWith('Carlito'))).toBe(true);
+    expect(reports[0]!.fontReplaced).toBe(true);
+  });
+
+  it('use the real family from a font file before any look-alike', async () => {
+    const pdf = nist();
+    const b = block(pdf);
+    const realFamily = new Uint8Array(
+      readFileSync(new URL('../fonts/Carlito-Regular.ttf', import.meta.url)),
+    );
+    const { info, reports } = await run(
+      pdf,
+      [
+        {
+          type: 'replaceText',
+          page: 0,
+          quads: b.quads,
+          text: 'Zoë quickly jumped.',
+          ...style(b),
+          font: { ...style(b).font, asset: 'calibri-real' },
+          align: b.align,
+          fit: 'wrap',
+        },
+      ],
+      { 'calibri-real': realFamily },
+    );
+    expect(reports[0]!.fontsUsed).toContain('asset:calibri-real');
+    expect(reports[0]!.fontReplaced).toBe(false);
+    expect(info.pages[0]!.text.replace(/\s/g, '')).toContain('Zoëquicklyjumped.');
+    const line = info.pages[0]!.lines.find((l) => l.text.includes('quickly'))!;
+    expect(line.fonts.join(' ')).toContain('Carlito');
+  });
 });

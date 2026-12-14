@@ -151,7 +151,13 @@
         "forward": "Forward",
         "backward": "Backward",
         "delete": "Delete",
-        "fontReplaced": "Some letters aren't in the original font, so a similar font is used for them."
+        "fontReplaced": "Some letters aren't in the original font, so a similar font is used for them.",
+        "fontName": "Font: {name}",
+        "fontWeb": "full font loaded",
+        "fontYours": "your font file",
+        "uploadFont": "Upload the original font file (.ttf, .otf)",
+        "fontUploaded": "Using your {name} font file for new letters.",
+        "fontBad": "This file isn't a font we can use. Choose a .ttf or .otf file."
       },
       "sign": {
         "title": "Add your signature",

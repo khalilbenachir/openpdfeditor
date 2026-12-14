@@ -209,3 +209,29 @@ export function minimalPost(): Uint8Array {
   new DataView(out.buffer).setUint32(0, 0x00030000);
   return out;
 }
+
+/** The PostScript name of a font (name table, id 6), such as "Poppins-SemiBold". */
+export function postscriptName(data: Uint8Array): string | null {
+  try {
+    const name = tables(data).get('name');
+    if (!name) return null;
+    const v = new DataView(data.buffer, data.byteOffset + name.offset, name.length);
+    const count = v.getUint16(2);
+    const strings = v.getUint16(4);
+    for (let i = 0; i < count; i++) {
+      const r = 6 + i * 12;
+      if (v.getUint16(r + 6) !== 6) continue;
+      const platform = v.getUint16(r);
+      const len = v.getUint16(r + 8);
+      const off = strings + v.getUint16(r + 10);
+      let s = '';
+      if (platform === 3 || platform === 0)
+        for (let k = 0; k < len; k += 2) s += String.fromCharCode(v.getUint16(off + k));
+      else for (let k = 0; k < len; k++) s += String.fromCharCode(v.getUint8(off + k));
+      if (/^[\x21-\x7e]+$/.test(s)) return s;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

@@ -2,6 +2,7 @@
  * Fallback fonts. Most PDFs embed only the letters they use, so new text
  * usually needs a font of our own. Liberation fonts have the same widths as
  * Arial, Times New Roman and Courier New, so replaced text keeps its length.
+ * Carlito and Caladea match Calibri and Cambria the same way.
  * Arabic uses Noto Naskh Arabic. Files live in packages/pdf-ops/fonts/.
  */
 import type { FontSpec } from './schema';
@@ -25,6 +26,14 @@ export const FONT_FILES = [
   'NotoNaskhArabic-Regular.ttf',
   'NotoNaskhArabic-Bold.ttf',
   'Caveat.ttf',
+  'Carlito-Regular.ttf',
+  'Carlito-Bold.ttf',
+  'Carlito-Italic.ttf',
+  'Carlito-BoldItalic.ttf',
+  'Caladea-Regular.ttf',
+  'Caladea-Bold.ttf',
+  'Caladea-Italic.ttf',
+  'Caladea-BoldItalic.ttf',
 ] as const;
 export type FontFile = (typeof FONT_FILES)[number];
 
@@ -58,9 +67,16 @@ export function pickFallbackFont(
   else if (hints.serif && kind === 'sans' && !/sans/i.test(spec.family)) kind = 'serif';
   if (kind === 'handwriting') return 'Caveat.ttf';
   const italic = spec.italic || hints.italic === true;
-  const base = { sans: 'LiberationSans', serif: 'LiberationSerif', mono: 'LiberationMono' }[
-    kind as 'sans' | 'serif' | 'mono'
-  ];
+  // Look-alikes with the same letter widths: Carlito for Calibri, Caladea for Cambria,
+  // Liberation for Arial/Helvetica, Times and Courier.
+  const name = spec.family.toLowerCase();
+  const base = /calibri|carlito/.test(name)
+    ? 'Carlito'
+    : /cambria|caladea/.test(name)
+      ? 'Caladea'
+      : { sans: 'LiberationSans', serif: 'LiberationSerif', mono: 'LiberationMono' }[
+          kind as 'sans' | 'serif' | 'mono'
+        ];
   const style = bold && italic ? 'BoldItalic' : bold ? 'Bold' : italic ? 'Italic' : 'Regular';
   return `${base}-${style}.ttf` as FontFile;
 }

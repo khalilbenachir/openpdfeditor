@@ -151,7 +151,13 @@
         "forward": "Naar voren halen",
         "backward": "Naar achteren sturen",
         "delete": "Verwijderen",
-        "fontReplaced": "Sommige letters staan niet in het oorspronkelijke lettertype, dus daarvoor wordt een vergelijkbaar lettertype gebruikt."
+        "fontReplaced": "Sommige letters staan niet in het oorspronkelijke lettertype, dus daarvoor wordt een vergelijkbaar lettertype gebruikt.",
+        "fontName": "Lettertype: {name}",
+        "fontWeb": "volledig lettertype geladen",
+        "fontYours": "je eigen lettertypebestand",
+        "uploadFont": "Origineel lettertypebestand uploaden (.ttf, .otf)",
+        "fontUploaded": "Je lettertypebestand {name} wordt gebruikt voor nieuwe letters.",
+        "fontBad": "Dit bestand is geen bruikbaar lettertype. Kies een .ttf- of .otf-bestand."
       },
       "sign": {
         "title": "Je handtekening toevoegen",

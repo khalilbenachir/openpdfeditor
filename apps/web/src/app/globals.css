@@ -10,6 +10,63 @@
 }
 
 /* The same fonts the PDF engine embeds, so text looks the same on screen and in the download. */
+/* Look-alikes with the same letter widths as Calibri and Cambria, for editing Word files. */
+@font-face {
+  font-family: 'OPE Calibri';
+  src: url('/fonts/Carlito-Regular.ttf');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Calibri';
+  src: url('/fonts/Carlito-Bold.ttf');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Calibri';
+  src: url('/fonts/Carlito-Italic.ttf');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Calibri';
+  src: url('/fonts/Carlito-BoldItalic.ttf');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Cambria';
+  src: url('/fonts/Caladea-Regular.ttf');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Cambria';
+  src: url('/fonts/Caladea-Bold.ttf');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Cambria';
+  src: url('/fonts/Caladea-Italic.ttf');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OPE Cambria';
+  src: url('/fonts/Caladea-BoldItalic.ttf');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
 @font-face {
   font-family: 'OPE Sans';
   src: url('/fonts/LiberationSans-Regular.ttf');

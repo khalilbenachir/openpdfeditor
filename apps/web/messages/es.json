@@ -151,7 +151,13 @@
         "forward": "Adelante",
         "backward": "Atrás",
         "delete": "Eliminar",
-        "fontReplaced": "Algunas letras no están en la fuente original, así que se usa una fuente parecida para ellas."
+        "fontReplaced": "Algunas letras no están en la fuente original, así que se usa una fuente parecida para ellas.",
+        "fontName": "Fuente: {name}",
+        "fontWeb": "fuente completa cargada",
+        "fontYours": "tu archivo de fuente",
+        "uploadFont": "Subir el archivo de la fuente original (.ttf, .otf)",
+        "fontUploaded": "Se usa tu archivo de fuente {name} para las letras nuevas.",
+        "fontBad": "Este archivo no es una fuente que podamos usar. Elige un archivo .ttf u .otf."
       },
       "sign": {
         "title": "Añade tu firma",

@@ -12,7 +12,8 @@ const STRONG_LTR = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/;
 
 export type Glyph = { gid: number; x: number; y: number };
 /** Glyphs drawn with one font. `font` is a fallback file name or "embedded". */
-export type Piece = { font: FontFile | 'embedded'; glyphs: Glyph[]; text: string };
+/** `font` is "embedded", a bundled font file name, or "asset:<id>" for a font file the caller gave. */
+export type Piece = { font: string; glyphs: Glyph[]; text: string };
 export type LaidOutLine = { pieces: Piece[]; width: number; text: string };
 
 export function hasArabic(text: string): boolean {
@@ -111,53 +112,68 @@ export function layoutEmbedded(font: mupdf.Font, text: string): LaidOutLine | nu
   return { pieces: [{ font: 'embedded', glyphs, text }], width: pen, text };
 }
 
+/** A font to draw letters the embedded font lacks; `covered` limits it to letters it really has. */
+export type FallbackFont = { file: string; bytes: Uint8Array; covered?: Set<number> | null };
+
 /**
  * Lay out with an embedded font, drawing only the letters it lacks (a subset font)
- * with the fallback font, so the rest of the text keeps its original look.
+ * with the first fallback that has them (the real family when we have it, then a
+ * look-alike), so the rest of the text keeps its original look.
  */
 export function layoutMixed(
-  font: mupdf.Font,
+  font: mupdf.Font | null,
   text: string,
-  fallback: { file: FontFile; bytes: Uint8Array },
+  fallbacks: FallbackFont[],
   covered?: Set<number>,
 ): LaidOutLine {
   const pieces: Piece[] = [];
   let pen = 0;
-  let run: { embedded: boolean; text: string; glyphs: Glyph[]; start: number } | null = null;
+  type Run = { source: number; text: string; glyphs: Glyph[]; start: number };
+  let run: Run | null = null;
   const flush = () => {
     if (!run) return;
-    if (run.embedded) {
+    if (run.source < 0) {
       pieces.push({ font: 'embedded', glyphs: run.glyphs, text: run.text });
     } else {
-      const shaped = shape(fallback.bytes, run.text, false);
+      const f = fallbacks[run.source]!;
+      const shaped = shape(f.bytes, run.text, false);
+      const start = run.start;
       pieces.push({
-        font: fallback.file,
+        font: f.file,
         text: run.text,
-        glyphs: shaped.glyphs.map((g) => ({ ...g, x: g.x + run!.start })),
+        glyphs: shaped.glyphs.map((g) => ({ ...g, x: g.x + start })),
       });
-      pen = run.start + shaped.width;
+      pen = start + shaped.width;
     }
     run = null;
   };
   for (const ch of text) {
-    let gid: number;
-    try {
-      gid = font.encodeCharacter(ch);
-    } catch {
-      gid = 0;
+    const cp = ch.codePointAt(0)!;
+    let gid = 0;
+    if (font) {
+      try {
+        gid = font.encodeCharacter(ch);
+      } catch {
+        gid = 0;
+      }
     }
-    const advance = gid > 0 ? font.advanceGlyph(gid) : 0;
-    const has =
-      ch === ' ' ||
-      (gid > 0 &&
-        (advance > 0 || /\p{M}/u.test(ch)) &&
-        (!covered || covered.has(ch.codePointAt(0)!)));
-    if (!run || run.embedded !== has) {
+    const advance = gid > 0 ? font!.advanceGlyph(gid) : 0;
+    const embedded =
+      !!font &&
+      (ch === ' ' ||
+        (gid > 0 && (advance > 0 || /\p{M}/u.test(ch)) && (!covered || covered.has(cp))));
+    let source = -1;
+    if (!embedded) {
+      source = fallbacks.findIndex(
+        (f, k) => k === fallbacks.length - 1 || !f.covered || f.covered.has(cp),
+      );
+    }
+    if (!run || run.source !== source) {
       flush();
-      run = { embedded: has, text: '', glyphs: [], start: pen };
+      run = { source, text: '', glyphs: [], start: pen };
     }
     run.text += ch;
-    if (has) {
+    if (source < 0) {
       if (gid > 0) run.glyphs.push({ gid, x: pen, y: 0 });
       // Subset fonts from browsers often have no space glyph: leave a normal word gap.
       pen += gid > 0 ? advance : 0.278;

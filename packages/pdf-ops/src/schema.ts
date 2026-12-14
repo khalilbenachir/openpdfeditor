@@ -32,6 +32,11 @@ export const FontSpec = z.object({
   family: z.string().default('sans'),
   weight: z.number().int().min(100).max(900).default(400),
   italic: z.boolean().default(false),
+  /**
+   * Id of a font file in `assets` (TTF/OTF): the real family, given by the user or loaded by
+   * name. Used for the letters the embedded font lacks, before the bundled look-alikes.
+   */
+  asset: z.string().optional(),
 });
 
 const textStyle = {

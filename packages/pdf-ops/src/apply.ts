@@ -4,6 +4,7 @@
  */
 import * as mupdf from 'mupdf';
 import { embeddedFontFile, fontInfo } from './blocks';
+import { coverage, postscriptName } from './sfnt';
 import {
   PageWriter,
   insetQuadVertically,
@@ -14,7 +15,7 @@ import {
   unionRects,
   utf16Hex,
 } from './content';
-import { pickFallbackFont, type FallbackHints, type FontFile, type FontLoader } from './fonts';
+import { pickFallbackFont, type FallbackHints, type FontLoader } from './fonts';
 import {
   EditList,
   Op,
@@ -28,6 +29,7 @@ import {
 import {
   hasArabic,
   layoutMixed,
+  type FallbackFont,
   layoutFallback,
   resolveDirection,
   wrap,
@@ -116,7 +118,7 @@ function redactText(page: mupdf.PDFPage, quads: Quad[]): number {
 class Session {
   readonly doc: mupdf.PDFDocument;
   private writers = new Map<number, PageWriter>();
-  private fontBytes = new Map<FontFile, Uint8Array>();
+  private fontBytes = new Map<string, Uint8Array>();
   private fontRefs = new Map<string, mupdf.PDFObject>();
   private pageCache = new Map<number, mupdf.PDFPage>();
 
@@ -164,8 +166,13 @@ class Session {
     this.pageCache.clear();
   }
 
-  async font(file: FontFile): Promise<Uint8Array> {
+  async font(file: string): Promise<Uint8Array> {
     let bytes = this.fontBytes.get(file);
+    if (!bytes && file.startsWith('asset:')) {
+      bytes = this.options.assets?.[file.slice(6)];
+      if (!bytes) throw new PdfOpsError(`Missing font asset ${file.slice(6)}`);
+      this.fontBytes.set(file, bytes);
+    }
     if (!bytes) {
       if (!this.options.loadFont)
         throw new PdfOpsError(`No font loader given (needed for ${file})`);
@@ -194,7 +201,13 @@ class Session {
 
 type TextOp = {
   text: string;
-  font: { source: 'embedded' | 'fallback'; family: string; weight: number; italic: boolean };
+  font: {
+    source: 'embedded' | 'fallback';
+    family: string;
+    weight: number;
+    italic: boolean;
+    asset?: string;
+  };
   size: number;
   color: Color;
   dir: 'ltr' | 'rtl' | 'auto';
@@ -243,17 +256,30 @@ async function layoutText(
     file: arabicFile,
     bytes: hasArabic(op.text) ? await s.font(arabicFile) : latin.bytes,
   };
-  if (wantEmbedded && !hasArabic(op.text)) {
+  // The real family given as a font file (uploaded or loaded by name), then the look-alike.
+  const fallbacks: FallbackFont[] = [];
+  if (op.font.asset) {
+    const bytes = await s.font(`asset:${op.font.asset}`);
+    fallbacks.push({ file: `asset:${op.font.asset}`, bytes, covered: coverage(bytes) });
+  }
+  fallbacks.push(latin);
+  if ((wantEmbedded || op.font.asset) && !hasArabic(op.text)) {
     // The font file found by name (with a Unicode map and known outlines), else the glyphs' font.
-    const font = own?.font ?? original!.font;
+    const font = wantEmbedded ? (own?.font ?? original!.font) : null;
     const covered = own?.covered;
-    const measure = (t: string) => layoutMixed(font, t, latin, covered).width;
-    const lines = split(measure).map((t) => layoutMixed(font, t, latin, covered));
-    const fallbackUsed = lines.some((l) => l.pieces.some((p) => p.font !== 'embedded'));
+    const measure = (t: string) => layoutMixed(font, t, fallbacks, covered).width;
+    const lines = split(measure).map((t) => layoutMixed(font, t, fallbacks, covered));
+    const lookAlikeUsed = lines.some((l) => l.pieces.some((p) => p.font === latin.file));
     const used = new Set(
-      lines.flatMap((l) => l.pieces.map((p) => (p.font === 'embedded' ? font.getName() : p.font))),
+      lines.flatMap((l) => l.pieces.map((p) => (p.font === 'embedded' ? font!.getName() : p.font))),
     );
-    return { lines, dir, embedded: font, fontsUsed: [...used], fontReplaced: fallbackUsed };
+    return {
+      lines,
+      dir,
+      embedded: font ?? undefined,
+      fontsUsed: [...used],
+      fontReplaced: lookAlikeUsed,
+    };
   }
 
   const measure = (t: string) => layoutFallback(t, dir, latin, arabic).width;
@@ -288,7 +314,9 @@ async function drawLines(
       } else {
         const file = piece.font;
         const bytes = await s.font(file);
-        ref = s.fontRef(file, () => new mupdf.Font(file, bytes));
+        // A font file the caller gave is named after itself in the PDF ("Poppins-SemiBold").
+        const label = file.startsWith('asset:') ? (postscriptName(bytes) ?? file.slice(6)) : file;
+        ref = s.fontRef(file, () => new mupdf.Font(label, bytes));
       }
       const name = w.resource(
         'Font',

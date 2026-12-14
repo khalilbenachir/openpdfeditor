@@ -2,6 +2,7 @@
 
 import type { PageText, TextBlock } from '@ope/pdf-ops/view';
 import type { PdfEngine } from '@/viewer/engine';
+import { loadWebFont, realFamilyCss, realFontsVersion, subscribeRealFonts } from './realFonts';
 import { CSS_FAMILY, newId, type ExistingItem, type OriginalText, type RGB } from './model';
 
 /**
@@ -135,6 +136,8 @@ export function loadFont(
     fontsEngine = engine;
     resetFonts();
   }
+  // The full family, for letters the file's subset lacks.
+  void loadWebFont(font);
   const key = name;
   let p = loading.get(key);
   if (!p) {
@@ -174,18 +177,30 @@ function resetFonts() {
 
 export function subscribeFonts(l: () => void) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  const stop = subscribeRealFonts(l);
+  return () => {
+    listeners.delete(l);
+    stop();
+  };
 }
-export const fontsVersion = () => version;
+export const fontsVersion = () => `${version}:${realFontsVersion()}`;
 
 /** CSS for drawing text in the original font: the file's own font when loaded, else a close one. */
 export function originalFontCss(font: OriginalText['font']): React.CSSProperties {
   // The file's own font first; letters it lacks (subset fonts hold only the letters the
   // document used) come from the similar font, letter by letter, as in the saved PDF.
   const own = families.get(font.name);
-  const fallback = CSS_FAMILY[font.family];
+  const real = realFamilyCss(font.name);
+  const chain = [
+    own && `'${own}'`,
+    // Then the real family (loaded by name or uploaded), then a look-alike with the same widths.
+    real && `'${real}'`,
+    /calibri|carlito/i.test(font.name) && "'OPE Calibri'",
+    /cambria|caladea/i.test(font.name) && "'OPE Cambria'",
+    CSS_FAMILY[font.family],
+  ].filter(Boolean);
   return {
-    fontFamily: own ? `'${own}', ${fallback}` : fallback,
+    fontFamily: chain.join(', '),
     fontWeight: font.bold ? 700 : 400,
     fontStyle: font.italic ? 'italic' : 'normal',
     // The own font is declared bold or italic already: never fake it a second time.

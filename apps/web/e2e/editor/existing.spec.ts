@@ -1,5 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { download, downloadAndInspect, inspectPdf, lineWith, openEditor, tool } from './helpers';
+import {
+  download,
+  downloadAndInspect,
+  inspectPdf,
+  lineWith,
+  openEditor,
+  showProperties,
+  tool,
+} from './helpers';
 
 const compact = (s: string) => s.replace(/\s+/g, '');
 
@@ -144,6 +154,69 @@ test.describe('edit existing text', () => {
     // The letters the font has stay in it; only the missing ones use the similar font.
     expect(fonts.join(' ')).toMatch(/Helvetica-Bold/);
     expect(fonts.join(' ')).toMatch(/LiberationSans-Bold/);
+  });
+
+  test('loads the full family of a free font by name for letters the file lacks', async ({
+    page,
+  }) => {
+    // The font service is stubbed: a known font file stands in for Poppins, so the test is
+    // offline and the PDF shows which font drew the new letters.
+    const stand = readFileSync(
+      new URL('../../../../packages/pdf-ops/fonts/Carlito-Regular.ttf', import.meta.url),
+    );
+    const asked: string[] = [];
+    await page.route('https://api.fontsource.org/v1/fonts/**', (r) => {
+      asked.push(new URL(r.request().url()).pathname);
+      return r.fulfill({ json: { weights: [400, 600, 700], styles: ['normal', 'italic'] } });
+    });
+    await page.route('https://cdn.jsdelivr.net/fontsource/**', (r) =>
+      r.fulfill({ body: stand, contentType: 'font/ttf' }),
+    );
+    await openEditor(page, 'public/flyer-designed-webfonts.pdf');
+    const input = await editBlock(page, 'When: 10:00 to 17:00');
+    await expect
+      .poll(() => input.evaluate((el) => getComputedStyle(el).fontFamily))
+      .toContain('ope-real-');
+    expect(asked).toContain('/v1/fonts/poppins');
+    await input.fill('When: 10:00 to 17:00, quiz & jazz');
+    await input.press('Escape');
+    await showProperties(page);
+    await expect(page.getByTestId('font-source')).toContainText('full font loaded');
+    await expect(page.getByTestId('font-replaced')).toHaveCount(0);
+    const pdf = await downloadAndInspect(page);
+    const fonts = pdf.pages[0]!.lines.filter((l) => compact(l.text).includes('quiz'))
+      .flatMap((l) => l.fonts)
+      .join(' ');
+    // The file's own Poppins for its letters, the full family for the rest, no look-alike.
+    expect(fonts).toContain('Poppins');
+    expect(fonts).toContain('Carlito');
+    expect(fonts).not.toContain('Liberation');
+  });
+
+  test('uses a font file the user uploads for letters the file lacks', async ({ page }) => {
+    await openEditor(page, 'public/invoice-generated.pdf');
+    const input = await editBlock(page, 'INVOICE');
+    await input.fill('INVOICE RECEIPT');
+    await input.press('Escape');
+    await showProperties(page);
+    await expect(page.getByTestId('font-replaced')).toBeVisible();
+    // Any real font file will do: Caladea stands in for the original Helvetica Bold.
+    await page
+      .getByTestId('upload-font')
+      .setInputFiles(
+        fileURLToPath(
+          new URL('../../../../packages/pdf-ops/fonts/Caladea-Bold.ttf', import.meta.url),
+        ),
+      );
+    await expect(page.getByTestId('font-source')).toContainText('your font file');
+    await expect(page.getByTestId('font-replaced')).toHaveCount(0);
+    const pdf = await downloadAndInspect(page);
+    const fonts = pdf.pages[0]!.lines.filter((l) => /INVOICE|RECEIPT/.test(compact(l.text)))
+      .flatMap((l) => l.fonts)
+      .join(' ');
+    expect(fonts).toMatch(/Helvetica-Bold/);
+    expect(fonts).toMatch(/Caladea/);
+    expect(fonts).not.toMatch(/LiberationSans/);
   });
 
   test('says a scanned page is an image', async ({ page }) => {
